@@ -1,0 +1,1075 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Хүний нөөц — Байгууллагын нэгдсэн систем</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- ══ MOBILE OVERLAY ══ -->
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">🏛</div>
+    <div class="logo-texts">
+      <div class="logo-tag">Dashboard v2.1</div>
+      <div class="logo-name">Байгууллагын нэгдсэн систем</div>
+    </div>
+    <button class="collapse-btn" id="collapse-btn" onclick="toggleSidebar()" title="Sidebar хумих">‹</button>
+  </div>
+
+  <!-- Search -->
+  <div class="sidebar-search" style="position:relative;">
+    <div class="search-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="sidebar-search" placeholder="Хайх..." oninput="handleSearch(this.value)" onfocus="showSearchResults()" onblur="setTimeout(hideSearchResults,200)" />
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Нүүр</div>
+    <div class="nav-item active" onclick="showPage('home', this)">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-text">Нийт тойм</span>
+      <span class="nav-tooltip">Нийт тойм</span>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Хэлтсүүд</div>
+
+    <!-- Хүний нөөц -->
+    <div class="nav-group" id="group-hr">
+      <div class="nav-item-parent" onclick="toggleGroup('hr', 'hr')" id="parent-hr">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text">Хүний нөөц</span>
+        <span class="nav-badge">42</span>
+        <span class="file-dot" id="nav-dot-hr" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хүний нөөцийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-hr">
+        <div class="sub-item active" onclick="showSubPage('hr', 'hr-overview', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-staff', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Ажилтны бүртгэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-training', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Сургалт хөгжил</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-docs', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Бичиг хэрэг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-archive', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Архив</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-procurement', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Худалдан авалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-report', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тайлан биелэлт</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хуулийн -->
+    <div class="nav-group" id="group-legal">
+      <div class="nav-item-parent" onclick="toggleGroup('legal', 'legal')" id="parent-legal">
+        <span class="nav-icon">⚖️</span>
+        <span class="nav-text">Хуулийн</span>
+        <span class="nav-badge">18</span>
+        <span class="file-dot" id="nav-dot-legal" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хуулийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-legal">
+        <div class="sub-item active" onclick="showSubPage('legal', 'legal-overview', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-regulations', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Дүрэм журам тушаал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-contracts', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Гэрээ хэлцэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-disputes', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Маргаан өргөдөл гомдол</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- МТ -->
+    <div class="nav-group" id="group-it">
+      <div class="nav-item-parent" onclick="toggleGroup('it', 'it')" id="parent-it">
+        <span class="nav-icon">💻</span>
+        <span class="nav-text">Мэдээлэл, технологи</span>
+        <span class="nav-badge">31</span>
+        <span class="file-dot" id="nav-dot-it" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">МТ хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-it">
+        <div class="sub-item active" onclick="showSubPage('it', 'it-overview', this, 'group-it')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-helpdesk', this, 'group-it')">
+          <span class="sub-dot"></span><span>Helpdesk</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-callpro', this, 'group-it')">
+          <span class="sub-dot"></span><span>Callpro дуудлага</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-social', this, 'group-it')">
+          <span class="sub-dot"></span><span>Сошиал медиа</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Санхүү -->
+    <div class="nav-group" id="group-finance">
+      <div class="nav-item-parent" onclick="toggleGroup('finance', 'finance')" id="parent-finance">
+        <span class="nav-icon">💰</span>
+        <span class="nav-text">Санхүүгийн</span>
+        <span class="nav-badge">24</span>
+        <span class="file-dot" id="nav-dot-finance" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Санхүүгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-finance">
+        <div class="sub-item active" onclick="showSubPage('finance', 'finance-overview', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-budget', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Төсөв, зардал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-income', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Орлого, ашиг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-report', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Санхүүгийн тайлан</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хөрөнгийн -->
+    <div class="nav-group" id="group-asset">
+      <div class="nav-item-parent" onclick="toggleGroup('asset', 'asset')" id="parent-asset">
+        <span class="nav-icon">🏛️</span>
+        <span class="nav-text">Хөрөнгийн удирдлага</span>
+        <span class="nav-badge">19</span>
+        <span class="file-dot" id="nav-dot-asset" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хөрөнгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-asset">
+        <div class="sub-item active" onclick="showSubPage('asset', 'asset-overview', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-list', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Хөрөнгийн бүртгэл</span><span class="sub-badge">19</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-maintenance', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Засвар, үйлчилгээ</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-depreciation', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Элэгдэл тооцоо</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Барилга -->
+    <div class="nav-group" id="group-construction">
+      <div class="nav-item-parent" onclick="toggleGroup('construction', 'construction')" id="parent-construction">
+        <span class="nav-icon">🏗️</span>
+        <span class="nav-text">Барилга, захиалагч</span>
+        <span class="nav-badge">35</span>
+        <span class="file-dot" id="nav-dot-construction" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Барилга хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-construction">
+        <div class="sub-item active" onclick="showSubPage('construction', 'const-overview', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-objects', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Объектийн жагсаалт</span><span class="sub-badge">35</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-progress', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гүйцэтгэлийн явц</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-contracts', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гэрээ, захиалга</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Төслийн менежмент -->
+    <div class="nav-group" id="group-pm">
+      <div class="nav-item-parent" onclick="toggleGroup('pm', 'pm')" id="parent-pm">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">Төслийн менежмент</span>
+        <span class="nav-badge">28</span>
+        <span class="file-dot" id="nav-dot-pm" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Төслийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-pm">
+        <div class="sub-item active" onclick="showSubPage('pm', 'pm-overview', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-active', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Идэвхтэй төслүүд</span><span class="sub-badge">28</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-timeline', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Хуваарь</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-resources', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Нөөц хуваарилалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-risk', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Эрсдэлийн удирдлага</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Газрын -->
+    <div class="nav-group" id="group-land">
+      <div class="nav-item-parent" onclick="toggleGroup('land', 'land')" id="parent-land">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-text">Газрын менежмент</span>
+        <span class="nav-badge">22</span>
+        <span class="file-dot" id="nav-dot-land" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Газрын хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-land">
+        <div class="sub-item active" onclick="showSubPage('land', 'land-overview', this, 'group-land')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-register', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын бүртгэл</span><span class="sub-badge">22</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-map', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын зураг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-lease', this, 'group-land')">
+          <span class="sub-dot"></span><span>Эзэмшил, хэрэглээ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Тохиргоо</div>
+    <div class="nav-item" onclick="showPage('config', this)">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-text">Google Sheets тохиргоо</span>
+      <span class="nav-tooltip">Тохиргоо</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="live-dot"></span>
+    <div class="sidebar-footer-text">
+      <div class="sidebar-clock" id="sidebar-clock"></div>
+      <div style="font-size:10px;margin-top:1px;" id="sidebar-date"></div>
+    </div>
+  </div>
+</aside>
+
+
+<!-- ══ MAIN ══ -->
+<main class="main" id="main">
+    <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-titles">
+        <div class="topbar-page" id="topbar-title">Нийт тойм</div>
+        <div class="topbar-crumb" id="topbar-crumb">home / overview</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <!-- Print -->
+      <button class="tb-btn" onclick="window.print()" title="Хэвлэх">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span class="hide-sm">Хэвлэх</span>
+      </button>
+
+      <!-- Upload -->
+      <button class="tb-btn" id="upload-trigger" onclick="openUploadModal()" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hide-sm">Файл</span>
+      </button>
+
+      <!-- Sheets link -->
+      <a class="tb-btn accent" id="global-sheets-btn" href="#" target="_blank" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" width="13" height="13">
+          <rect width="24" height="24" rx="4" fill="#0F9D58"/>
+          <rect x="5" y="7" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="11" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="15" width="9" height="2" rx="1" fill="white"/>
+        </svg>
+        <span class="hide-sm">Sheets</span>
+      </a>
+
+      <!-- Notifications -->
+      <div class="topbar-notif-wrap">
+        <button class="tb-btn notif-btn" id="notif-btn" onclick="toggleNotif()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-badge" id="notif-count">3</span>
+        </button>
+        <div class="notif-panel" id="notif-panel">
+          <div class="notif-header">
+            <span class="notif-title">Мэдэгдэл</span>
+            <span class="notif-clear" onclick="clearNotifs()">Бүгдийг унших</span>
+          </div>
+          <div id="notif-list">
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent4);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Барилгын хэлтэс 2 объект хоцрогдолтой байна</div>
+                <div class="notif-time">10 минутын өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent3);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Санхүүгийн гүйцэтгэл -5% буурсан байна</div>
+                <div class="notif-time">1 цагийн өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent2);"></div>
+              <div class="notif-body">
+                <div class="notif-text">МТ систем 99.8% ажиллагаатай — Шилдэг</div>
+                <div class="notif-time">3 цагийн өмнө</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme -->
+      <button class="tb-btn" id="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀</span>
+        <span id="theme-label" class="hide-sm">Цайлган</span>
+      </button>
+
+      <!-- User -->
+      <div class="user-badge" onclick="toggleUserMenu()" id="user-badge-wrap">
+        <div class="user-avatar" id="user-avatar" style="background:var(--accent);">A</div>
+        <span id="user-badge-name" class="hide-sm">Admin</span>
+        <div class="user-menu" id="user-menu">
+          <div class="user-menu-header">
+            <div class="user-menu-name" id="umenu-name">Администратор</div>
+            <div class="user-menu-role" id="umenu-role">admin · Бүх хэлтэс</div>
+          </div>
+          <div class="user-menu-item" onclick="toggleTheme();closeUserMenu()">
+            <span id="umenu-theme-icon">☀</span> Өнгөний горим
+          </div>
+          <div class="user-menu-item danger" onclick="doLogout()">
+            <span>⎋</span> Гарах
+          </div>
+        </div>
+      </div>
+
+      <div class="tag" id="topbar-date"></div>
+      <div class="tag" id="live-last-update" style="display:none;background:rgba(45,212,160,0.08);border-color:rgba(45,212,160,0.3);color:var(--accent2);cursor:pointer;" onclick="fetchLiveData(true)" title="Дарж одоо шинэчилнэ"></div>
+    </div>
+  </div>
+
+
+  <div class="page" id="page-hr">
+    <!-- Sub-page tabs -->
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="showSubTab('hr','hr-overview',this)">📊 Тойм</div>
+      <div class="sub-tab" onclick="showSubTab('hr','hr-staff',this)">👤 Ажилтны бүртгэл</div>
+      <div class="sub-tab" onclick="showSubTab('hr','hr-payroll',this)">💰 Цалин хөлс</div>
+      <div class="sub-tab" onclick="showSubTab('hr','hr-training',this)">🎓 Сургалт хөгжил</div>
+      <div class="sub-tab" onclick="showSubTab('hr','hr-docs',this)">📄 Бичиг хэрэг</div>
+      <div class="sub-tab" onclick="showSubTab('hr','hr-archive',this)">📁 Архив</div>
+      <div class="sub-tab" onclick="showSubTab('hr','hr-procurement',this)">🛒 Худалдан авалт</div>
+      <div class="sub-tab" onclick="showSubTab('hr','hr-report',this)">📊 Тайлан биелэлт</div>
+    </div>
+
+    <!-- Тойм -->
+    <div class="sub-page active" id="subp-hr-overview">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📊 KPI шинэчлэх — Хүний нөөц',section:'HR',kpiMode:true,fields:[{id:'totalEmployees',label:'Нийт ажилтан',type:'number',placeholder:'42'},{id:'approvedHeadcount',label:'Батлагдсан орон тоо',type:'number',placeholder:'45'},{id:'trainingCoverage',label:'Сургалтын хамрагдалт %',placeholder:'91'},{id:'attendance',label:'Ирц %',placeholder:'96'},{id:'turnover',label:'Халалтын эргэлт %',type:'number',placeholder:'4.2'},{id:'avgSalary',label:'Дундаж цалин ₮',type:'number',placeholder:'2850000'},{id:'openPositions',label:'Нээлттэй орон тоо',type:'number',placeholder:'8'},{id:'performance',label:'Гүйцэтгэл %',type:'number',placeholder:'85'}]})">📊 KPI шинэчлэх</button>
+        <button class="tbl-action-btn" onclick="openChartPanel({title:'📈 Хүний нөөц — Бүх график',section:'HR',pageId:'hr',charts:[{key:'movement',canvasId:'hr-bar',datasets:[{name:'Ажилд орсон',fallback:[3,5,6,8]},{name:'Чөлөөлөгдсөн',fallback:[1,2,1,2]}]},{key:'payroll',canvasId:'hr-line',datasets:[{name:'Цалингийн зардал',fallback:[210,215,218,222]}]},{key:'deptDist',canvasId:'hr-dept-pie',type:'dist',datasets:[{name:'ХН',fallback:[5]},{name:'Хуулийн',fallback:[18]},{name:'МТ',fallback:[31]},{name:'Санхүү',fallback:[12]},{name:'Хөрөнгө',fallback:[19]},{name:'Барилга',fallback:[35]},{name:'Төсөл',fallback:[28]},{name:'Газрын',fallback:[22]}]},{key:'ageDist',canvasId:'hr-age-bar',type:'dist',datasets:[{name:'18-25',fallback:[8]},{name:'26-35',fallback:[72]},{name:'36-45',fallback:[68]},{name:'46-55',fallback:[42]},{name:'56+',fallback:[18]}]}]})">📈 График шинэчлэх</button>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card c-green"><div class="metric-label">Нийт ажилтан</div><div class="metric-value" data-live="hr.kpis.totalEmployees" data-fmt="num">42</div><div class="metric-sub">Батлагдсан орон тоо: <span data-live="hr.kpis.approvedHeadcount" data-fmt="num">45</span></div><div class="metric-trend trend-up">↑ +8 энэ улирал</div></div>
+        <div class="metric-card c-blue"><div class="metric-label">Сургалтын хамрагдалт</div><div class="metric-value" data-live="hr.kpis.trainingCoverage" data-fmt="percent">91%</div><div class="metric-sub">38 ажилтан хамрагдсан</div><div class="metric-trend trend-up">↑ +5%</div></div>
+        <div class="metric-card c-purple"><div class="metric-label">Ажлын ирц</div><div class="metric-value" data-live="hr.kpis.attendance" data-fmt="percent">96%</div><div class="metric-sub">Сарын дундаж</div><div class="metric-trend trend-up">↑ Хэвийн</div></div>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--accent4);margin-bottom:18px;">
+        <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+          <span>🚨 Бичиг хэрэг — Хугацаа хэтэрсэн <span style="color:var(--accent4);font-weight:700;">9</span></span>
+          <button class="tbl-action-btn" style="font-size:11px;padding:4px 10px;" onclick="var t=document.querySelector('.sub-tab[onclick*=\'hr-docs\']');if(t)t.click();">Бичиг хэрэг →</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Гарчиг</th><th>Төрөл</th><th>Биелэх хугацаа</th><th>Хариуцагч</th><th>Хоцорсон хоног</th></tr></thead>
+          <tbody>
+            <tr><td>ТШ-2025-004</td><td>Хэлтэс хоорондын харилцааны журам</td><td>Дүрэм</td><td><span style="color:var(--accent4);">2025.02.28</span></td><td>Б. Болд</td><td><span class="badge badge-danger">+65 хоног</span></td></tr>
+            <tr><td>З-2025-038</td><td>Санхүүгийн тайлан хүргүүлэх</td><td>Захидал</td><td><span style="color:var(--accent4);">2025.03.05</span></td><td>О. Номун</td><td><span class="badge badge-danger">+60 хоног</span></td></tr>
+            <tr><td>ТШ-2025-009</td><td>Ажилтны гарын авлага шинэчлэл</td><td>Тушаал</td><td><span style="color:var(--accent4);">2025.03.20</span></td><td>Д. Сарнай</td><td><span class="badge badge-danger">+45 хоног</span></td></tr>
+            <tr><td>З-2025-041</td><td>Нийгмийн даатгалын мэдэгдэл</td><td>Захидал</td><td><span style="color:var(--accent4);">2025.03.31</span></td><td>Т. Мөнх</td><td><span class="badge badge-danger">+34 хоног</span></td></tr>
+            <tr><td colspan="6" style="text-align:center;color:var(--text3);font-size:12px;padding:8px;">болон 5 бусад баримт — <a href="#" onclick="var t=document.querySelector('.sub-tab[onclick*=\'hr-docs\']');if(t)t.click();return false;" style="color:var(--accent2);">Бичиг хэрэг хуудсанд харах</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Хэлтсээр хуваарилалт <span>ажилтны тоо</span></div>
+          <div class="chart-wrap"><canvas id="hr-dept-pie"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Насны бүлэг <span>тархалт</span></div>
+          <div class="chart-wrap"><canvas id="hr-age-bar"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+          <div class="card-title">Сүүлийн үйл ажиллагаа <span>HR</span></div>
+          <div class="activity-feed">
+            <div class="activity-item">
+              <div class="activity-icon ai-green">✅</div>
+              <div class="activity-content">
+                <div class="activity-title">Д.Энхтуяа МТ Хэлтэст шинээр томилогдов</div>
+                <div class="activity-meta">Ажилд авах · Гэрээ G-2025-018</div>
+              </div>
+              <div class="activity-time">2 цагийн өмнө</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon ai-blue">🎓</div>
+              <div class="activity-content">
+                <div class="activity-title">"Манлайллын сургалт" 12 оролцогчтой дуусав</div>
+                <div class="activity-meta">Сургалт · Гэрчилгээ олгосон: 12</div>
+              </div>
+              <div class="activity-time">Өчигдөр</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon ai-amber">💵</div>
+              <div class="activity-content">
+                <div class="activity-title">1-р сарын цалин олгогдов (42 ажилтан)</div>
+                <div class="activity-meta">Цалин хөлс · ₮222M</div>
+              </div>
+              <div class="activity-time">3 өдрийн өмнө</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon ai-purple">📝</div>
+              <div class="activity-content">
+                <div class="activity-title">Нээлттэй ажлын байр шинэчлэгдэв: "Хуульч"</div>
+                <div class="activity-meta">Ажилд авах · 12 өргөдөл</div>
+              </div>
+              <div class="activity-time">5 өдрийн өмнө</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon ai-red">⚠️</div>
+              <div class="activity-content">
+                <div class="activity-title">Б.Сумъяа хүсэлтээр ажлаас чөлөөлөгдөв</div>
+                <div class="activity-meta">Ажилтны хөдөлгөөн</div>
+              </div>
+              <div class="activity-time">1 долоо хоногийн өмнө</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon ai-blue">🎂</div>
+              <div class="activity-content">
+                <div class="activity-title">Энэ сарын төрсөн өдрийн эзэд (5 ажилтан)</div>
+                <div class="activity-meta">Мэдэгдэл</div>
+              </div>
+              <div class="activity-time">Өнөөдөр</div>
+            </div>
+          </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Хэлтэсээр KPI <span>дэлгэрэнгүй</span></span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Хэлтэс</th><th>Ажилтан</th><th>Орон тоо</th><th>Гүйцэтгэл</th><th>Сургалт</th><th>Ирц</th><th>Цалин (M₮)</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td>👥 Хүний нөөц</td>
+              <td data-live="hr.kpis.dkpi_hn_emp">5</td>
+              <td data-live="hr.kpis.dkpi_hn_hc">6</td>
+              <td><div class="progress-inline" data-live-progress="hr.kpis.dkpi_hn_perf"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:94%;"></div></div><span class="progress-inline-val">94%</span></div></td>
+              <td data-live="hr.kpis.dkpi_hn_train">100%</td>
+              <td data-live="hr.kpis.dkpi_hn_att">98%</td>
+              <td data-live="hr.kpis.dkpi_hn_sal">26</td>
+              <td><button class="tbl-action-btn" style="padding:4px 8px;font-size:11px;" onclick="openRecordModal({title:'✏️ ХН хэлтэс KPI засах',section:'HR',kpiMode:true,fields:[{id:'dkpi_hn_emp',label:'Ажилтан',type:'number',placeholder:'5'},{id:'dkpi_hn_hc',label:'Орон тоо',type:'number',placeholder:'6'},{id:'dkpi_hn_perf',label:'Гүйцэтгэл %',type:'number',placeholder:'94'},{id:'dkpi_hn_train',label:'Сургалт %',type:'number',placeholder:'100'},{id:'dkpi_hn_att',label:'Ирц %',type:'number',placeholder:'98'},{id:'dkpi_hn_sal',label:'Цалин M₮',type:'number',placeholder:'26'}]})">✏️</button></td>
+            </tr>
+            <tr>
+              <td>⚖ Хуулийн</td>
+              <td data-live="hr.kpis.dkpi_legal_emp">18</td>
+              <td data-live="hr.kpis.dkpi_legal_hc">20</td>
+              <td><div class="progress-inline" data-live-progress="hr.kpis.dkpi_legal_perf"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:88%;"></div></div><span class="progress-inline-val">88%</span></div></td>
+              <td data-live="hr.kpis.dkpi_legal_train">94%</td>
+              <td data-live="hr.kpis.dkpi_legal_att">97%</td>
+              <td data-live="hr.kpis.dkpi_legal_sal">95</td>
+              <td><button class="tbl-action-btn" style="padding:4px 8px;font-size:11px;" onclick="openRecordModal({title:'✏️ Хуулийн хэлтэс KPI засах',section:'HR',kpiMode:true,fields:[{id:'dkpi_legal_emp',label:'Ажилтан',type:'number',placeholder:'18'},{id:'dkpi_legal_hc',label:'Орон тоо',type:'number',placeholder:'20'},{id:'dkpi_legal_perf',label:'Гүйцэтгэл %',type:'number',placeholder:'88'},{id:'dkpi_legal_train',label:'Сургалт %',type:'number',placeholder:'94'},{id:'dkpi_legal_att',label:'Ирц %',type:'number',placeholder:'97'},{id:'dkpi_legal_sal',label:'Цалин M₮',type:'number',placeholder:'95'}]})">✏️</button></td>
+            </tr>
+            <tr>
+              <td>💻 МТ</td>
+              <td data-live="hr.kpis.dkpi_it_emp">31</td>
+              <td data-live="hr.kpis.dkpi_it_hc">32</td>
+              <td><div class="progress-inline" data-live-progress="hr.kpis.dkpi_it_perf"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:96%;"></div></div><span class="progress-inline-val">96%</span></div></td>
+              <td data-live="hr.kpis.dkpi_it_train">91%</td>
+              <td data-live="hr.kpis.dkpi_it_att">96%</td>
+              <td data-live="hr.kpis.dkpi_it_sal">180</td>
+              <td><button class="tbl-action-btn" style="padding:4px 8px;font-size:11px;" onclick="openRecordModal({title:'✏️ МТ хэлтэс KPI засах',section:'HR',kpiMode:true,fields:[{id:'dkpi_it_emp',label:'Ажилтан',type:'number',placeholder:'31'},{id:'dkpi_it_hc',label:'Орон тоо',type:'number',placeholder:'32'},{id:'dkpi_it_perf',label:'Гүйцэтгэл %',type:'number',placeholder:'96'},{id:'dkpi_it_train',label:'Сургалт %',type:'number',placeholder:'91'},{id:'dkpi_it_att',label:'Ирц %',type:'number',placeholder:'96'},{id:'dkpi_it_sal',label:'Цалин M₮',type:'number',placeholder:'180'}]})">✏️</button></td>
+            </tr>
+            <tr>
+              <td>💰 Санхүү</td>
+              <td data-live="hr.kpis.dkpi_fin_emp">12</td>
+              <td data-live="hr.kpis.dkpi_fin_hc">14</td>
+              <td><div class="progress-inline" data-live-progress="hr.kpis.dkpi_fin_perf"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:86%;"></div></div><span class="progress-inline-val">86%</span></div></td>
+              <td data-live="hr.kpis.dkpi_fin_train">100%</td>
+              <td data-live="hr.kpis.dkpi_fin_att">97%</td>
+              <td data-live="hr.kpis.dkpi_fin_sal">68</td>
+              <td><button class="tbl-action-btn" style="padding:4px 8px;font-size:11px;" onclick="openRecordModal({title:'✏️ Санхүү хэлтэс KPI засах',section:'HR',kpiMode:true,fields:[{id:'dkpi_fin_emp',label:'Ажилтан',type:'number',placeholder:'12'},{id:'dkpi_fin_hc',label:'Орон тоо',type:'number',placeholder:'14'},{id:'dkpi_fin_perf',label:'Гүйцэтгэл %',type:'number',placeholder:'86'},{id:'dkpi_fin_train',label:'Сургалт %',type:'number',placeholder:'100'},{id:'dkpi_fin_att',label:'Ирц %',type:'number',placeholder:'97'},{id:'dkpi_fin_sal',label:'Цалин M₮',type:'number',placeholder:'68'}]})">✏️</button></td>
+            </tr>
+            <tr>
+              <td>🏛 Хөрөнгө</td>
+              <td data-live="hr.kpis.dkpi_asset_emp">19</td>
+              <td data-live="hr.kpis.dkpi_asset_hc">20</td>
+              <td><div class="progress-inline" data-live-progress="hr.kpis.dkpi_asset_perf"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:81%;"></div></div><span class="progress-inline-val">81%</span></div></td>
+              <td data-live="hr.kpis.dkpi_asset_train">84%</td>
+              <td data-live="hr.kpis.dkpi_asset_att">94%</td>
+              <td data-live="hr.kpis.dkpi_asset_sal">78</td>
+              <td><button class="tbl-action-btn" style="padding:4px 8px;font-size:11px;" onclick="openRecordModal({title:'✏️ Хөрөнгө хэлтэс KPI засах',section:'HR',kpiMode:true,fields:[{id:'dkpi_asset_emp',label:'Ажилтан',type:'number',placeholder:'19'},{id:'dkpi_asset_hc',label:'Орон тоо',type:'number',placeholder:'20'},{id:'dkpi_asset_perf',label:'Гүйцэтгэл %',type:'number',placeholder:'81'},{id:'dkpi_asset_train',label:'Сургалт %',type:'number',placeholder:'84'},{id:'dkpi_asset_att',label:'Ирц %',type:'number',placeholder:'94'},{id:'dkpi_asset_sal',label:'Цалин M₮',type:'number',placeholder:'78'}]})">✏️</button></td>
+            </tr>
+            <tr>
+              <td>🏗 Барилга</td>
+              <td data-live="hr.kpis.dkpi_const_emp">35</td>
+              <td data-live="hr.kpis.dkpi_const_hc">38</td>
+              <td><div class="progress-inline" data-live-progress="hr.kpis.dkpi_const_perf"><div class="progress-inline-track"><div class="progress-inline-fill pf-red" style="width:61%;"></div></div><span class="progress-inline-val">61%</span></div></td>
+              <td data-live="hr.kpis.dkpi_const_train">78%</td>
+              <td data-live="hr.kpis.dkpi_const_att">92%</td>
+              <td data-live="hr.kpis.dkpi_const_sal">140</td>
+              <td><button class="tbl-action-btn" style="padding:4px 8px;font-size:11px;" onclick="openRecordModal({title:'✏️ Барилга хэлтэс KPI засах',section:'HR',kpiMode:true,fields:[{id:'dkpi_const_emp',label:'Ажилтан',type:'number',placeholder:'35'},{id:'dkpi_const_hc',label:'Орон тоо',type:'number',placeholder:'38'},{id:'dkpi_const_perf',label:'Гүйцэтгэл %',type:'number',placeholder:'61'},{id:'dkpi_const_train',label:'Сургалт %',type:'number',placeholder:'78'},{id:'dkpi_const_att',label:'Ирц %',type:'number',placeholder:'92'},{id:'dkpi_const_sal',label:'Цалин M₮',type:'number',placeholder:'140'}]})">✏️</button></td>
+            </tr>
+            <tr>
+              <td>📦 Төсөл</td>
+              <td data-live="hr.kpis.dkpi_pm_emp">28</td>
+              <td data-live="hr.kpis.dkpi_pm_hc">30</td>
+              <td><div class="progress-inline" data-live-progress="hr.kpis.dkpi_pm_perf"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:87%;"></div></div><span class="progress-inline-val">87%</span></div></td>
+              <td data-live="hr.kpis.dkpi_pm_train">89%</td>
+              <td data-live="hr.kpis.dkpi_pm_att">95%</td>
+              <td data-live="hr.kpis.dkpi_pm_sal">118</td>
+              <td><button class="tbl-action-btn" style="padding:4px 8px;font-size:11px;" onclick="openRecordModal({title:'✏️ Төсөл хэлтэс KPI засах',section:'HR',kpiMode:true,fields:[{id:'dkpi_pm_emp',label:'Ажилтан',type:'number',placeholder:'28'},{id:'dkpi_pm_hc',label:'Орон тоо',type:'number',placeholder:'30'},{id:'dkpi_pm_perf',label:'Гүйцэтгэл %',type:'number',placeholder:'87'},{id:'dkpi_pm_train',label:'Сургалт %',type:'number',placeholder:'89'},{id:'dkpi_pm_att',label:'Ирц %',type:'number',placeholder:'95'},{id:'dkpi_pm_sal',label:'Цалин M₮',type:'number',placeholder:'118'}]})">✏️</button></td>
+            </tr>
+            <tr>
+              <td>🌍 Газрын</td>
+              <td data-live="hr.kpis.dkpi_land_emp">22</td>
+              <td data-live="hr.kpis.dkpi_land_hc">24</td>
+              <td><div class="progress-inline" data-live-progress="hr.kpis.dkpi_land_perf"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:76%;"></div></div><span class="progress-inline-val">76%</span></div></td>
+              <td data-live="hr.kpis.dkpi_land_train">82%</td>
+              <td data-live="hr.kpis.dkpi_land_att">95%</td>
+              <td data-live="hr.kpis.dkpi_land_sal">87</td>
+              <td><button class="tbl-action-btn" style="padding:4px 8px;font-size:11px;" onclick="openRecordModal({title:'✏️ Газрын хэлтэс KPI засах',section:'HR',kpiMode:true,fields:[{id:'dkpi_land_emp',label:'Ажилтан',type:'number',placeholder:'22'},{id:'dkpi_land_hc',label:'Орон тоо',type:'number',placeholder:'24'},{id:'dkpi_land_perf',label:'Гүйцэтгэл %',type:'number',placeholder:'76'},{id:'dkpi_land_train',label:'Сургалт %',type:'number',placeholder:'82'},{id:'dkpi_land_att',label:'Ирц %',type:'number',placeholder:'95'},{id:'dkpi_land_sal',label:'Цалин M₮',type:'number',placeholder:'87'}]})">✏️</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Ажилтны бүртгэл -->
+    <div class="sub-page" id="subp-hr-staff">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'👤 Ажилтан нэмэх',section:'HR',block:'Staff',tableSelector:'#hr-staff-table',fields:[{id:'id',label:'Дугаар',placeholder:'004',required:true},{id:'name',label:'Овог нэр',placeholder:'Б. Баяр',required:true},{id:'position',label:'Албан тушаал',placeholder:'Мэргэжилтэн',required:true},{id:'department',label:'Хэлтэс',type:'select',options:['ХН','Хуулийн','МТ','Санхүү','Хөрөнгө','Барилга','Төсөл','Газрын']},{id:'startDate',label:'Ажилд орсон',type:'date'},{id:'attendance',label:'Ирц %',type:'number',placeholder:'95'},{id:'performance',label:'Гүйцэтгэл %',type:'number',placeholder:'80'},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Чөлөөтэй','Амралттай','Томилолт']}]})">➕ Ажилтан нэмэх</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:18px;">
+        <div class="status-card" style="flex:1;"><span class="status-icon">👔</span><div class="status-info"><div class="status-val">42</div><div class="status-lbl">Нийт ажилтан</div></div><span class="status-badge sb-ok">Идэвхтэй</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🆕</span><div class="status-info"><div class="status-val">3</div><div class="status-lbl">Сул орон тоо</div></div><span class="status-badge sb-warn">Нөхөх</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">📋</span><div class="status-info"><div class="status-val">45</div><div class="status-lbl">Батлагдсан ОТ</div></div><span class="status-badge sb-ok">Бүрэн</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🏖️</span><div class="status-info"><div class="status-val">4</div><div class="status-lbl">Чөлөөтэй</div></div><span class="status-badge sb-ok">Хэвийн</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ажилтны бүрэн жагсаалт <span>42 ажилтан</span></div>
+
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" id="hr-staff-search" placeholder="🔍 Нэр, албан тушаал, хэлтсээр хайх..." oninput="filterStaffTable()" />
+          <select class="tbl-filter" id="hr-staff-dept" onchange="filterStaffTable()">
+            <option value="">Бүх хэлтэс</option>
+            <option>ХН</option><option>Хуулийн</option><option>МТ</option><option>Санхүү</option><option>Хөрөнгө</option><option>Барилга</option><option>Төсөл</option><option>Газрын</option>
+          </select>
+          <select class="tbl-filter" id="hr-staff-status" onchange="filterStaffTable()">
+            <option value="">Бүх төлөв</option>
+            <option>Идэвхтэй</option><option>Чөлөөтэй</option><option>Амралттай</option><option>Томилолт</option>
+          </select>
+          <button class="tbl-action-btn primary" onclick="alert('CSV татаж буй...')">📥 CSV татах</button>
+          <button class="tbl-action-btn" onclick="openRecordModal({title:'👤 Ажилтан нэмэх',section:'HR',block:'Staff',tableSelector:'#hr-staff-table',fields:[{id:'id',label:'Дугаар',placeholder:'004',required:true},{id:'name',label:'Овог нэр',placeholder:'Б. Баяр',required:true},{id:'position',label:'Албан тушаал',placeholder:'Мэргэжилтэн',required:true},{id:'department',label:'Хэлтэс',type:'select',options:['ХН','Хуулийн','МТ','Санхүү','Хөрөнгө','Барилга','Төсөл','Газрын']},{id:'startDate',label:'Ажилд орсон',type:'date'},{id:'attendance',label:'Ирц %',type:'number',placeholder:'95'},{id:'performance',label:'Гүйцэтгэл %',type:'number',placeholder:'80'},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Чөлөөтэй','Амралттай','Томилолт']}]})">➕ Ажилтан нэмэх</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="hr-staff-table" data-live-table="hr.staff" data-live-cols="id,name,position,department,startDate,attendance,performance,status" data-live-local-section="HR" data-live-local-block="Staff">
+            <thead><tr>
+              <th class="sortable" onclick="sortTable('hr-staff-table', 0)">#</th>
+              <th class="sortable" onclick="sortTable('hr-staff-table', 1)">Овог нэр</th>
+              <th class="sortable" onclick="sortTable('hr-staff-table', 2)">Албан тушаал</th>
+              <th class="sortable" onclick="sortTable('hr-staff-table', 3)">Хэлтэс</th>
+              <th class="sortable" onclick="sortTable('hr-staff-table', 4)">Ажилд орсон</th>
+              <th class="sortable" onclick="sortTable('hr-staff-table', 5)">Ирц</th>
+              <th class="sortable" onclick="sortTable('hr-staff-table', 6)">Гүйцэтгэл</th>
+              <th>Төлөв</th>
+            </tr></thead>
+            <tbody>
+              <tr><td>001</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#4f8ef7;">ББ</span>Б. Болд</span></td><td>Захирал</td><td>ХН</td><td>2019.03.01</td><td>100%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:98%;"></div></div><span class="progress-inline-val">98</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>002</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#2dd4a0;">ДС</span>Д. Сарнай</span></td><td>Дэд захирал</td><td>ХН</td><td>2020.01.15</td><td>98%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:95%;"></div></div><span class="progress-inline-val">95</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>003</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#f5a623;">ГТ</span>Г. Төмөр</span></td><td>Инспектор</td><td>Хуулийн</td><td>2022.01.10</td><td>94%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:88%;"></div></div><span class="progress-inline-val">88</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>004</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#a78bfa;">ОН</span>О. Номун</span></td><td>Ахлах нягтлан</td><td>Санхүү</td><td>2020.09.01</td><td>100%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:96%;"></div></div><span class="progress-inline-val">96</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>005</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#f472b6;">ТМ</span>Т. Мөнх</span></td><td>HR туслах</td><td>ХН</td><td>2023.04.20</td><td>88%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:76%;"></div></div><span class="progress-inline-val">76</span></div></td><td><span class="badge badge-warn">Чөлөөтэй</span></td></tr>
+              <tr><td>006</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#e05c5c;">ЭБ</span>Э. Батбаяр</span></td><td>IT инженер</td><td>МТ</td><td>2021.05.10</td><td>97%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:92%;"></div></div><span class="progress-inline-val">92</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>007</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#4f8ef7;">АЖ</span>А. Жаргал</span></td><td>Систем админ</td><td>МТ</td><td>2020.08.15</td><td>99%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:94%;"></div></div><span class="progress-inline-val">94</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>008</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#2dd4a0;">НО</span>Н. Оюун</span></td><td>Ахлах хуульч</td><td>Хуулийн</td><td>2019.11.20</td><td>96%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:91%;"></div></div><span class="progress-inline-val">91</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>009</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#f5a623;">СБ</span>С. Бат-Эрдэнэ</span></td><td>Хуульч</td><td>Хуулийн</td><td>2021.02.14</td><td>93%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:84%;"></div></div><span class="progress-inline-val">84</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>010</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#a78bfa;">ЛА</span>Л. Алтай</span></td><td>Хуульч</td><td>Хуулийн</td><td>2022.07.01</td><td>95%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:87%;"></div></div><span class="progress-inline-val">87</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>011</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#f472b6;">ЦБ</span>Ц. Билэгт</span></td><td>Нягтлан бодогч</td><td>Санхүү</td><td>2021.09.15</td><td>98%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:93%;"></div></div><span class="progress-inline-val">93</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>012</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#e05c5c;">ПД</span>П. Дөлгөөн</span></td><td>Казначей</td><td>Санхүү</td><td>2020.03.10</td><td>95%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:88%;"></div></div><span class="progress-inline-val">88</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>013</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#4f8ef7;">БУ</span>Б. Уянга</span></td><td>Аудитор</td><td>Санхүү</td><td>2023.01.20</td><td>91%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:78%;"></div></div><span class="progress-inline-val">78</span></div></td><td><span class="badge badge-info">Амралттай</span></td></tr>
+              <tr><td>014</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#2dd4a0;">МН</span>М. Насанжаргал</span></td><td>Хөрөнгийн инженер</td><td>Хөрөнгө</td><td>2019.06.05</td><td>97%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:90%;"></div></div><span class="progress-inline-val">90</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>015</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#f5a623;">ДО</span>Д. Оюунтулга</span></td><td>Засварын мастер</td><td>Хөрөнгө</td><td>2018.11.12</td><td>99%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:94%;"></div></div><span class="progress-inline-val">94</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>016</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#a78bfa;">ХЭ</span>Х. Энхжин</span></td><td>Төслийн менежер</td><td>Төсөл</td><td>2020.05.01</td><td>96%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:92%;"></div></div><span class="progress-inline-val">92</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>017</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#f472b6;">НБ</span>Н. Болортуяа</span></td><td>Төслийн зохицуулагч</td><td>Төсөл</td><td>2022.03.28</td><td>94%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:85%;"></div></div><span class="progress-inline-val">85</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>018</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#e05c5c;">РГ</span>Р. Ганзориг</span></td><td>Барилгын инженер</td><td>Барилга</td><td>2019.08.20</td><td>92%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:72%;"></div></div><span class="progress-inline-val">72</span></div></td><td><span class="badge badge-info">Томилолт</span></td></tr>
+              <tr><td>019</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#4f8ef7;">ТБ</span>Т. Баярмаа</span></td><td>Барилгын мастер</td><td>Барилга</td><td>2021.06.10</td><td>95%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:89%;"></div></div><span class="progress-inline-val">89</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>020</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#2dd4a0;">ЖГ</span>Ж. Ганбат</span></td><td>Газрын мэргэжилтэн</td><td>Газрын</td><td>2020.04.15</td><td>98%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:93%;"></div></div><span class="progress-inline-val">93</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>021</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#f5a623;">УЗ</span>У. Зул</span></td><td>Газрын кадастр</td><td>Газрын</td><td>2023.02.01</td><td>96%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:82%;"></div></div><span class="progress-inline-val">82</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>022</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#a78bfa;">ОЦ</span>О. Цолмон</span></td><td>Нягтлан</td><td>ХН</td><td>2023.09.12</td><td>94%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:81%;"></div></div><span class="progress-inline-val">81</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>023</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#f472b6;">АД</span>А. Даваасүрэн</span></td><td>IT туслах</td><td>МТ</td><td>2024.02.10</td><td>97%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:87%;"></div></div><span class="progress-inline-val">87</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>024</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#e05c5c;">ГН</span>Г. Нарангэрэл</span></td><td>DevOps инженер</td><td>МТ</td><td>2022.11.05</td><td>98%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:95%;"></div></div><span class="progress-inline-val">95</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>025</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#4f8ef7;">ЭБ</span>Э. Батзориг</span></td><td>Мэдээллийн аюулгүй б.</td><td>МТ</td><td>2021.07.20</td><td>96%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:91%;"></div></div><span class="progress-inline-val">91</span></div></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+              <tr><td>026</td><td><span class="avatar-chip"><span class="avatar-circle" style="background:#2dd4a0;">СА</span>С. Амарсанаа</span></td><td>Хуульч</td><td>Хуулийн</td><td>2023.06.15</td><td>92%</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:79%;"></div></div><span class="progress-inline-val">79</span></div></td><td><span class="badge badge-warn">Чөлөөтэй</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tbl-pagination">
+          <div class="tbl-page-info">1–26 / 42 ажилтан</div>
+          <div class="tbl-page-ctrls">
+            <button class="tbl-page-btn" disabled>‹</button>
+            <button class="tbl-page-btn active">1</button>
+            <button class="tbl-page-btn">2</button>
+            <button class="tbl-page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Цалин хөлс -->
+    <div class="sub-page" id="subp-hr-payroll">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+        <button class="tbl-action-btn" onclick="openRecordModal({title:'💰 KPI шинэчлэх — Цалин хөлс',section:'HR',kpiMode:true,fields:[{id:'totalPayroll',label:'Нийт цалингийн сан',placeholder:'₮865M'},{id:'avgSalaryP',label:'Дундаж цалин',placeholder:'₮5.2M'},{id:'insurance',label:'НД шимтгэл',placeholder:'₮108M'},{id:'bonus',label:'Нэмэгдэл урамшуулал',placeholder:'₮42M'}]})">📊 KPI шинэчлэх</button>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card c-green"><div class="metric-label">Нийт цалингийн сан</div><div class="metric-value" data-live="hr.kpis.totalPayroll">₮865M</div><div class="metric-sub">2025 он</div><div class="metric-trend trend-flat">→ +2%</div></div>
+        <div class="metric-card c-blue"><div class="metric-label">Дундаж цалин</div><div class="metric-value" data-live="hr.kpis.avgSalaryP">₮5.2M</div><div class="metric-sub">Ажилтан тутам</div><div class="metric-trend trend-up">↑ +3%</div></div>
+        <div class="metric-card c-amber"><div class="metric-label">НД шимтгэл</div><div class="metric-value" data-live="hr.kpis.insurance">₮108M</div><div class="metric-sub">Жилийн нийт</div><div class="metric-trend trend-flat">→ Хэвийн</div></div>
+        <div class="metric-card c-purple"><div class="metric-label">Нэмэгдэл урамшуулал</div><div class="metric-value" data-live="hr.kpis.bonus">₮42M</div><div class="metric-sub">IV улирал</div><div class="metric-trend trend-up">↑ +8%</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Цалингийн бүтэц <span>сая₮</span></div>
+          <div class="chart-wrap"><canvas id="hr-payroll-stacked"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Цалингийн хуваарилалт <span>хэлтэсээр</span></div>
+          <div class="chart-wrap"><canvas id="hr-payroll-dept"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Цалингийн дэлгэрэнгүй <span>сая₮</span></div>
+        <table class="data-table">
+          <thead><tr><th>Төрөл</th><th>I улирал</th><th>II улирал</th><th>III улирал</th><th>IV улирал</th><th>Нийт</th></tr></thead>
+          <tbody>
+            <tr><td>Үндсэн цалин</td><td>180</td><td>182</td><td>185</td><td>188</td><td><strong>735</strong></td></tr>
+            <tr><td>Нэмэгдэл</td><td>20</td><td>22</td><td>22</td><td>24</td><td><strong>88</strong></td></tr>
+            <tr><td>Урамшуулал</td><td>10</td><td>11</td><td>11</td><td>10</td><td><strong>42</strong></td></tr>
+            <tr><td>Овертаймын хөлс</td><td>6</td><td>7</td><td>6</td><td>8</td><td><strong>27</strong></td></tr>
+            <tr><td>НД шимтгэл</td><td>26</td><td>27</td><td>27</td><td>28</td><td><strong>108</strong></td></tr>
+            <tr><td>ЭМД шимтгэл</td><td>8</td><td>8</td><td>8</td><td>9</td><td><strong>33</strong></td></tr>
+            <tr><td>Анги, амралтын төлбөр</td><td>5</td><td>4</td><td>6</td><td>5</td><td><strong>20</strong></td></tr>
+            <tr style="background:var(--bg3);font-weight:600;"><td><strong>Нийт</strong></td><td><strong>255</strong></td><td><strong>261</strong></td><td><strong>265</strong></td><td><strong>272</strong></td><td><strong>1,053</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Цалингийн хуваарь <span>IV улирал · 42 ажилтан</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Ажилтан хайх..." />
+          <select class="tbl-filter"><option>Бүх хэлтэс</option><option>ХН</option><option>МТ</option><option>Хуулийн</option><option>Санхүү</option></select>
+          <select class="tbl-filter"><option>Бүх түвшин</option><option>Удирдлага</option><option>Ахлах</option><option>Мэргэжилтэн</option><option>Туслах</option></select>
+          <button class="tbl-action-btn primary">📥 Payroll Excel</button>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'💰 Цалин бүртгэх',section:'HR',block:'Payroll',tableSelector:'#hr-payroll-table',fields:[{id:'employee',label:'Ажилтан',required:true,placeholder:'Б. Болд'},{id:'position',label:'Албан тушаал',placeholder:'Захирал'},{id:'base',label:'Үндсэн цалин',placeholder:'₮12M'},{id:'bonus',label:'Нэмэгдэл',placeholder:'₮2.5M'},{id:'reward',label:'Урамшуулал',placeholder:'₮1.5M'},{id:'insurance',label:'НД/ЭМД',placeholder:'₮1.6M'},{id:'tax',label:'Татвар',placeholder:'₮1.3M'},{id:'netSalary',label:'Цэвэр цалин',placeholder:'₮13.1M'}]})">➕ Цалин бүртгэх</button>
+        </div>
+        <table class="data-table" id="hr-payroll-table" data-live-table="hr.payroll" data-live-cols="employee,position,base,bonus,reward,insurance,tax,netSalary" data-live-local-section="HR" data-live-local-block="Payroll">
+          <thead><tr><th>Ажилтан</th><th>Албан тушаал</th><th>Үндсэн</th><th>Нэмэгдэл</th><th>Урамшуулал</th><th>НД/ЭМД</th><th>Татвар</th><th>Цэвэр цалин</th></tr></thead>
+          <tbody>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#4f8ef7;">ББ</span>Б. Болд</span></td><td>Захирал</td><td>12.0M</td><td>2.5M</td><td>1.5M</td><td>1.6M</td><td>1.3M</td><td><strong>13.1M</strong></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#2dd4a0;">ДС</span>Д. Сарнай</span></td><td>Дэд захирал</td><td>9.5M</td><td>1.8M</td><td>1.0M</td><td>1.2M</td><td>1.0M</td><td><strong>10.1M</strong></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#a78bfa;">ОН</span>О. Номун</span></td><td>Ахлах нягтлан</td><td>6.8M</td><td>1.2M</td><td>0.8M</td><td>0.9M</td><td>0.7M</td><td><strong>7.2M</strong></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#f5a623;">ГТ</span>Г. Төмөр</span></td><td>Инспектор</td><td>5.5M</td><td>0.8M</td><td>0.5M</td><td>0.7M</td><td>0.55M</td><td><strong>5.55M</strong></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#e05c5c;">ЭБ</span>Э. Батбаяр</span></td><td>IT инженер</td><td>6.2M</td><td>1.1M</td><td>0.6M</td><td>0.8M</td><td>0.65M</td><td><strong>6.45M</strong></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#f472b6;">НО</span>Н. Оюун</span></td><td>Ахлах хуульч</td><td>7.2M</td><td>1.3M</td><td>0.9M</td><td>0.95M</td><td>0.75M</td><td><strong>7.7M</strong></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#4f8ef7;">АЖ</span>А. Жаргал</span></td><td>Систем админ</td><td>5.8M</td><td>0.9M</td><td>0.5M</td><td>0.74M</td><td>0.6M</td><td><strong>5.86M</strong></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#2dd4a0;">МН</span>М. Насанжаргал</span></td><td>Хөрөнгийн инженер</td><td>5.2M</td><td>0.7M</td><td>0.4M</td><td>0.66M</td><td>0.52M</td><td><strong>5.12M</strong></td></tr>
+          </tbody>
+        </table>
+        <div class="tbl-pagination">
+          <div class="tbl-page-info">1–8 / 42 ажилтан</div>
+          <div class="tbl-page-ctrls">
+            <button class="tbl-page-btn" disabled>‹</button>
+            <button class="tbl-page-btn active">1</button>
+            <button class="tbl-page-btn">2</button>
+            <button class="tbl-page-btn">3</button>
+            <button class="tbl-page-btn">4</button>
+            <button class="tbl-page-btn">5</button>
+            <button class="tbl-page-btn">6</button>
+            <button class="tbl-page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Сургалт -->
+    <div class="sub-page" id="subp-hr-training">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📚 Сургалт нэмэх',section:'HR',block:'Training',tableSelector:'#hr-training-table',fields:[{id:'title',label:'Сургалтын нэр',required:true,placeholder:'Сургалтын нэр'},{id:'trainer',label:'Багш/Байгууллага',placeholder:'External'},{id:'participants',label:'Оролцогчдын тоо',type:'number',placeholder:'10'},{id:'date',label:'Огноо',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Төлөвлөсөн','Явагдаж байна','Дуусгасан']}]})">➕ Сургалт нэмэх</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:18px;">
+        <div class="status-card" style="flex:1;"><span class="status-icon">🎓</span><div class="status-info"><div class="status-val">38</div><div class="status-lbl">Сургалтад хамрагдсан</div></div><span class="status-badge sb-ok">91%</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">⏱️</span><div class="status-info"><div class="status-val">555</div><div class="status-lbl">Нийт сургалтын цаг</div></div><span class="status-badge sb-ok">Хэвийн</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">📜</span><div class="status-info"><div class="status-val">12</div><div class="status-lbl">Гэрчилгээ авсан</div></div><span class="status-badge sb-ok">Батлагдсан</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">💰</span><div class="status-info"><div class="status-val">₮34M</div><div class="status-lbl">Сургалтын төсөв</div></div><span class="status-badge sb-ok">2025 он</span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Сургалтын чиглэлээр <span>цаг</span></div>
+          <div class="chart-wrap"><canvas id="hr-training-pie"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ажилтны чадварын матриц <span>5 чиглэл × дундаж оноо</span></div>
+          <div class="chart-wrap"><canvas id="hr-skills-radar"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Сургалтын хөтөлбөр <span>2025 он</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Хөтөлбөр хайх..." />
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Дуусгасан</option><option>Явагдаж байна</option><option>Төлөвлөсөн</option></select>
+          <select class="tbl-filter"><option>Бүх чиглэл</option><option>Манлайлал</option><option>МТ</option><option>Санхүү</option><option>Хэл</option><option>Аюулгүй байдал</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📚 Сургалт нэмэх',section:'HR',block:'Training',tableSelector:'#hr-training-table',fields:[{id:'title',label:'Сургалтын нэр',required:true,placeholder:'Сургалтын нэр'},{id:'trainer',label:'Багш/Байгууллага',placeholder:'External'},{id:'participants',label:'Оролцогчдын тоо',type:'number',placeholder:'10'},{id:'date',label:'Огноо',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Төлөвлөсөн','Явагдаж байна','Дуусгасан']}]})">➕ Шинэ хөтөлбөр</button>
+        </div>
+        <table class="data-table" id="hr-training-table" data-live-table="hr.training" data-live-cols="title,trainer,participants,date,status" data-live-local-section="HR" data-live-local-block="Training">
+          <thead><tr><th>#</th><th>Хөтөлбөр</th><th>Чиглэл</th><th>Хамрагдсан</th><th>Цаг</th><th>Зардал</th><th>Үнэлгээ</th><th>Огноо</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>T-001</td><td>Манлайллын сургалт</td><td>Манлайлал</td><td>12</td><td>40</td><td>6.5M</td><td><span class="badge badge-ok">4.8/5</span></td><td>2025.01.15</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>T-002</td><td>Мэдээллийн аюулгүй байдал</td><td>Аюулгүй байдал</td><td>38</td><td>8</td><td>2.8M</td><td><span class="badge badge-ok">4.6/5</span></td><td>2025.02.10</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>T-003</td><td>Санхүүгийн мэдлэг</td><td>Санхүү</td><td>20</td><td>24</td><td>4.2M</td><td><span class="badge badge-ok">4.5/5</span></td><td>2025.03.01</td><td><span class="badge badge-warn">Явагдаж байна</span></td></tr>
+            <tr><td>T-004</td><td>Гадаад хэлний сургалт (Англи)</td><td>Хэл</td><td>8</td><td>80</td><td>8.0M</td><td>—</td><td>2025.04.01</td><td><span class="badge badge-info">Төлөвлөсөн</span></td></tr>
+            <tr><td>T-005</td><td>Excel ахисан түвшин</td><td>МТ</td><td>15</td><td>16</td><td>3.0M</td><td><span class="badge badge-ok">4.7/5</span></td><td>2025.02.20</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>T-006</td><td>Агиле төслийн удирдлага</td><td>Менежмент</td><td>10</td><td>32</td><td>5.5M</td><td><span class="badge badge-warn">4.3/5</span></td><td>2025.01.28</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>T-007</td><td>Хүний нөөцийн эрх зүй</td><td>Хууль</td><td>6</td><td>20</td><td>2.4M</td><td>—</td><td>2025.04.15</td><td><span class="badge badge-info">Төлөвлөсөн</span></td></tr>
+            <tr><td>T-008</td><td>Харилцаа, хэл зүй</td><td>Зөөлөн ур чадвар</td><td>22</td><td>12</td><td>2.6M</td><td><span class="badge badge-ok">4.4/5</span></td><td>2025.03.10</td><td><span class="badge badge-warn">Явагдаж байна</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Сургалтын хуваарь <span>ирэх 6 сар</span></div>
+        <div class="timeline-wrap">
+          <div class="timeline-item done">
+            <div class="timeline-title">Excel ахисан түвшин · 15 оролцогч</div>
+            <div class="timeline-meta">2025.02.20 · МТ сургалтын төв · 16 цаг · ₮3.0M</div>
+            <div class="timeline-desc">Санхүү, HR, Барилга хэлтсээс оролцогчид хамрагдсан. 4.7/5 дундаж үнэлгээ.</div>
+          </div>
+          <div class="timeline-item warn">
+            <div class="timeline-title">Санхүүгийн мэдлэг · 20 оролцогч</div>
+            <div class="timeline-meta">2025.03.01 – 2025.04.30 · 24 цаг · ₮4.2M</div>
+            <div class="timeline-desc">Явц: 60%. 3 модуль дуусгасан (IFRS, Татварын систем, Бюджетийн удирдлага).</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-title">Гадаад хэлний сургалт — Англи B2 түвшин</div>
+            <div class="timeline-meta">2025.04.01 – 2025.09.30 · 80 цаг · ₮8.0M</div>
+            <div class="timeline-desc">Удирдлагын түвшний 8 ажилтан сонгогдсон. IELTS стандарт.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-title">Хүний нөөцийн эрх зүй</div>
+            <div class="timeline-meta">2025.04.15 – 2025.05.01 · 20 цаг</div>
+            <div class="timeline-desc">HR болон Хуулийн хэлтэстэй хамтарсан сургалт.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-title">Барилгын аюулгүй ажиллагаа</div>
+            <div class="timeline-meta">2025.05.10 – 2025.05.25 · 16 цаг</div>
+            <div class="timeline-desc">Барилга хэлтсийн инженер, мастерт зориулсан.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Бичиг хэрэг -->
+<div class="sub-page" id="subp-hr-docs">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📋 Тушаал/Шийдвэр бүртгэх',section:'HR',block:'Orders',tableSelector:'#hr-orders-table',fields:[{id:'id',label:'Дугаар',placeholder:'ТШ-2025-008'},{id:'title',label:'Гарчиг',required:true,placeholder:'Тушаалын агуулга'},{id:'type',label:'Төрөл',type:'select',options:['Тушаал','Тогтоол','Шийдвэр','Дүрэм']},{id:'date',label:'Огноо',type:'date'},{id:'responsible',label:'Хариуцагч',placeholder:'Б. Болд'},{id:'deadline',label:'Биелэх хугацаа',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Хүлээгдэж буй','Гүйцэтгэж байна','Гүйцэтгэсэн','Хугацаа хэтэрсэн']}]})">➕ Тушаал бүртгэх</button>
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'✉️ Захидал бүртгэх',section:'HR',block:'Letters',tableSelector:'#hr-letters-table',fields:[{id:'id',label:'Дугаар',placeholder:'З-2025-047'},{id:'content',label:'Агуулга',required:true,placeholder:'Захидлын агуулга'},{id:'fromTo',label:'Илгээгч / Хүлээн авагч',placeholder:'МТ хэлтэс'},{id:'date',label:'Огноо',type:'date'},{id:'direction',label:'Чиглэл',type:'select',options:['Ирсэн','Явсан','Дотоод']},{id:'responsible',label:'Хариуцагч',placeholder:'Д. Сарнай'},{id:'status',label:'Төлөв',type:'select',options:['Хүлээгдэж буй','Шийдвэрлэгдэж байна','Шийдвэрлэсэн']}]})">➕ Захидал бүртгэх</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:18px;">
+        <div class="status-card" style="flex:1;"><span class="status-icon">📋</span><div class="status-info"><div class="status-val">324</div><div class="status-lbl">Нийт бичиг баримт</div></div><span class="status-badge sb-ok">2025 он</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">✅</span><div class="status-info"><div class="status-val">287</div><div class="status-lbl">Гүйцэтгэсэн</div></div><span class="status-badge sb-ok">88.6%</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">⏳</span><div class="status-info"><div class="status-val">28</div><div class="status-lbl">Хүлээгдэж буй</div></div><span class="status-badge sb-warn">Хянах</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🚨</span><div class="status-info"><div class="status-val">9</div><div class="status-lbl">Хугацаа хэтэрсэн</div></div><span class="status-badge sb-danger">Яаралтай</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Тушаал тогтоол шийдвэрийн бүртгэл <span>183 баримт</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Тушаал, шийдвэр хайх..." />
+          <select class="tbl-filter"><option>Бүх төрөл</option><option>Тушаал</option><option>Тогтоол</option><option>Шийдвэр</option><option>Дүрэм</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Гүйцэтгэсэн</option><option>Хүлээгдэж буй</option><option>Хугацаа хэтэрсэн</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📋 Тушаал/Шийдвэр бүртгэх',section:'HR',block:'Orders',tableSelector:'#hr-orders-table',fields:[{id:'id',label:'Дугаар',placeholder:'ТШ-2025-008'},{id:'title',label:'Гарчиг',required:true,placeholder:'Тушаалын агуулга'},{id:'type',label:'Төрөл',type:'select',options:['Тушаал','Тогтоол','Шийдвэр','Дүрэм']},{id:'date',label:'Огноо',type:'date'},{id:'responsible',label:'Хариуцагч',placeholder:'Б. Болд'},{id:'deadline',label:'Биелэх хугацаа',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Хүлээгдэж буй','Гүйцэтгэж байна','Гүйцэтгэсэн','Хугацаа хэтэрсэн']}]})">➕ Бүртгэх</button>
+        </div>
+        <table class="data-table" id="hr-orders-table" data-live-table="hr.orders" data-live-cols="id,title,type,date,responsible,deadline,status" data-live-local-section="HR" data-live-local-block="Orders">
+          <thead><tr><th>#</th><th>Гарчиг</th><th>Төрөл</th><th>Огноо</th><th>Хариуцагч</th><th>Биелэх хугацаа</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>ТШ-2025-001</td><td>Ажилтнуудын цалингийн шинэчлэл</td><td>Тушаал</td><td>2025.01.10</td><td>Б. Болд</td><td>2025.02.10</td><td><span class="badge badge-ok">Гүйцэтгэсэн</span></td></tr>
+            <tr><td>ТШ-2025-002</td><td>Дотоод журмын шинэчлэл</td><td>Тогтоол</td><td>2025.01.15</td><td>Д. Сарнай</td><td>2025.03.01</td><td><span class="badge badge-ok">Гүйцэтгэсэн</span></td></tr>
+            <tr><td>ТШ-2025-003</td><td>Сургалтын хөтөлбөр батлах</td><td>Шийдвэр</td><td>2025.02.01</td><td>Т. Мөнх</td><td>2025.03.15</td><td><span class="badge badge-warn">Хүлээгдэж буй</span></td></tr>
+            <tr><td>ТШ-2025-004</td><td>Хэлтэс хоорондын харилцааны журам</td><td>Дүрэм</td><td>2025.02.10</td><td>Б. Болд</td><td>2025.02.28</td><td><span class="badge badge-danger">Хугацаа хэтэрсэн</span></td></tr>
+            <tr><td>ТШ-2025-005</td><td>Ажилтан шагнах тухай</td><td>Тушаал</td><td>2025.02.20</td><td>Б. Болд</td><td>2025.03.01</td><td><span class="badge badge-ok">Гүйцэтгэсэн</span></td></tr>
+            <tr><td>ТШ-2025-006</td><td>Томилолтын зардлын норматив</td><td>Тогтоол</td><td>2025.03.01</td><td>О. Номун</td><td>2025.04.01</td><td><span class="badge badge-warn">Хүлээгдэж буй</span></td></tr>
+            <tr><td>ТШ-2025-007</td><td>Ажлын байрны стандарт шинэчлэл</td><td>Дүрэм</td><td>2025.03.10</td><td>Д. Сарнай</td><td>2025.04.10</td><td><span class="badge badge-warn">Хүлээгдэж буй</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Захидал харилцааны бүртгэл <span>141 захидал</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Захидал хайх..." />
+          <select class="tbl-filter"><option>Бүх чиглэл</option><option>Ирсэн</option><option>Явсан</option><option>Дотоод</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Шийдвэрлэсэн</option><option>Шийдвэрлэгдэж байна</option><option>Хүлээгдэж буй</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'✉️ Захидал бүртгэх',section:'HR',block:'Letters',tableSelector:'#hr-letters-table',fields:[{id:'id',label:'Дугаар',placeholder:'З-2025-047'},{id:'content',label:'Агуулга',required:true,placeholder:'Захидлын агуулга'},{id:'fromTo',label:'Илгээгч / Хүлээн авагч',placeholder:'МТ хэлтэс'},{id:'date',label:'Огноо',type:'date'},{id:'direction',label:'Чиглэл',type:'select',options:['Ирсэн','Явсан','Дотоод']},{id:'responsible',label:'Хариуцагч',placeholder:'Д. Сарнай'},{id:'status',label:'Төлөв',type:'select',options:['Хүлээгдэж буй','Шийдвэрлэгдэж байна','Шийдвэрлэсэн']}]})">➕ Захидал бүртгэх</button>
+        </div>
+        <table class="data-table" id="hr-letters-table" data-live-table="hr.letters" data-live-cols="id,content,fromTo,date,direction,responsible,status" data-live-local-section="HR" data-live-local-block="Letters">
+          <thead><tr><th>#</th><th>Агуулга</th><th>Илгээгч / Хүлээн авагч</th><th>Огноо</th><th>Чиглэл</th><th>Хариуцагч</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>З-2025-041</td><td>Хамтын ажиллагааны санал</td><td>МТ хэлтэс</td><td>2025.03.10</td><td>Дотоод</td><td>Д. Сарнай</td><td><span class="badge badge-ok">Шийдвэрлэсэн</span></td></tr>
+            <tr><td>З-2025-042</td><td>Сургалтын уригдсан захидал</td><td>Гадаад байгууллага</td><td>2025.03.12</td><td>Ирсэн</td><td>Т. Мөнх</td><td><span class="badge badge-warn">Хүлээгдэж буй</span></td></tr>
+            <tr><td>З-2025-043</td><td>Хөдөлмөрийн гэрээний нэмэлт</td><td>Санхүүгийн хэлтэс</td><td>2025.03.14</td><td>Явсан</td><td>Б. Болд</td><td><span class="badge badge-ok">Шийдвэрлэсэн</span></td></tr>
+            <tr><td>З-2025-044</td><td>Нийгмийн даатгалын тайлан</td><td>НДА</td><td>2025.03.15</td><td>Явсан</td><td>О. Номун</td><td><span class="badge badge-ok">Шийдвэрлэсэн</span></td></tr>
+            <tr><td>З-2025-045</td><td>Ажил олгогчийн мэдэгдэл</td><td>Хуулийн хэлтэс</td><td>2025.03.18</td><td>Дотоод</td><td>Д. Сарнай</td><td><span class="badge badge-warn">Хүлээгдэж буй</span></td></tr>
+            <tr><td>З-2025-046</td><td>Ажилд орох хүсэлт</td><td>Иргэн</td><td>2025.03.20</td><td>Ирсэн</td><td>Т. Мөнх</td><td><span class="badge badge-ok">Шийдвэрлэсэн</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+<div class="sub-page" id="subp-hr-archive">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🗄️ Архивлах',section:'HR',block:'Archive',tableSelector:'#hr-archive-table',fields:[{id:'id',label:'Дугаар',placeholder:'А-2025-007'},{id:'name',label:'Баримт бичгийн нэр',required:true,placeholder:'Тайлбар нэр'},{id:'category',label:'Ангилал',type:'select',options:['Захиргааны','Санхүүгийн','Хүний нөөцийн','Хуулийн','МТ']},{id:'retention',label:'Хадгалах хугацаа',placeholder:'Байнгын / 10 жил'},{id:'archivedDate',label:'Архивлагдсан огноо',type:'date'},{id:'location',label:'Байршил',placeholder:'Шүүгээ 3-А'},{id:'status',label:'Төлөв',type:'select',options:['Архивлагдсан','Шалгагдаж байна','Хадгалах боломжгүй']}]})">➕ Архивлах</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:18px;">
+        <div class="status-card" style="flex:1;"><span class="status-icon">🗄️</span><div class="status-info"><div class="status-val">1,842</div><div class="status-lbl">Нийт архивлагдсан</div></div><span class="status-badge sb-ok">2025 он</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🔒</span><div class="status-info"><div class="status-val">643</div><div class="status-lbl">Байнгын хадгалах</div></div><span class="status-badge sb-ok">Хамгаалагдсан</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">📅</span><div class="status-info"><div class="status-val">1,104</div><div class="status-lbl">Хугацаатай хадгалах</div></div><span class="status-badge sb-warn">Хяналтанд</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🗑️</span><div class="status-info"><div class="status-val">95</div><div class="status-lbl">Устгах боломжтой</div></div><span class="status-badge sb-danger">Шалгах</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Архивын бүртгэл <span>1,842 баримт</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Архив хайх..." />
+          <select class="tbl-filter"><option>Бүх ангилал</option><option>Захиргааны</option><option>Санхүүгийн</option><option>Хүний нөөцийн</option><option>Хуулийн</option></select>
+          <select class="tbl-filter"><option>Бүх хадгалалт</option><option>Байнгын</option><option>Хугацаатай</option><option>Устгах боломжтой</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🗄️ Архивлах',section:'HR',block:'Archive',tableSelector:'#hr-archive-table',fields:[{id:'id',label:'Дугаар',placeholder:'А-2025-007'},{id:'name',label:'Баримт бичгийн нэр',required:true,placeholder:'Тайлбар нэр'},{id:'category',label:'Ангилал',type:'select',options:['Захиргааны','Санхүүгийн','Хүний нөөцийн','Хуулийн','МТ']},{id:'retention',label:'Хадгалах хугацаа',placeholder:'Байнгын / 10 жил'},{id:'archivedDate',label:'Архивлагдсан огноо',type:'date'},{id:'location',label:'Байршил',placeholder:'Шүүгээ 3-А'},{id:'status',label:'Төлөв',type:'select',options:['Архивлагдсан','Шалгагдаж байна','Хадгалах боломжгүй']}]})">➕ Архивлах</button>
+        </div>
+        <table class="data-table" id="hr-archive-table" data-live-table="hr.archive" data-live-cols="id,name,category,retention,archivedDate,location,status" data-live-local-section="HR" data-live-local-block="Archive">
+          <thead><tr><th>#</th><th>Баримт бичгийн нэр</th><th>Ангилал</th><th>Хадгалах хугацаа</th><th>Архивлагдсан огноо</th><th>Байршил</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>А-2025-001</td><td>2024 оны жилийн тайлан</td><td>Захиргааны</td><td>Байнгын</td><td>2025.01.15</td><td>Шүүгээ 3-А</td><td><span class="badge badge-ok">Архивлагдсан</span></td></tr>
+            <tr><td>А-2025-002</td><td>Ажилтнуудын хөдөлмөрийн гэрээ 2024</td><td>Хүний нөөцийн</td><td>75 жил</td><td>2025.01.20</td><td>Шүүгээ 5-Б</td><td><span class="badge badge-ok">Архивлагдсан</span></td></tr>
+            <tr><td>А-2025-003</td><td>IV улирлын санхүүгийн тайлан</td><td>Санхүүгийн</td><td>10 жил</td><td>2025.02.01</td><td>Цахим / Шүүгээ 2</td><td><span class="badge badge-ok">Архивлагдсан</span></td></tr>
+            <tr><td>А-2025-004</td><td>Тендерийн баримт бичгүүд 2024</td><td>Захиргааны</td><td>5 жил</td><td>2025.02.10</td><td>Шүүгээ 7-В</td><td><span class="badge badge-ok">Архивлагдсан</span></td></tr>
+            <tr><td>А-2025-005</td><td>Гэрээний хавсралтууд Q4-2024</td><td>Хуулийн</td><td>10 жил</td><td>2025.02.15</td><td>Цахим</td><td><span class="badge badge-ok">Архивлагдсан</span></td></tr>
+            <tr><td>А-2025-006</td><td>Ажилтны бүртгэлийн хуудас</td><td>Хүний нөөцийн</td><td>Байнгын</td><td>2025.03.01</td><td>Шүүгээ 5-А</td><td><span class="badge badge-warn">Шалгагдаж байна</span></td></tr>
+            <tr><td>А-2019-112</td><td>Захиргааны захидал 2019</td><td>Захиргааны</td><td>5 жил</td><td>2019.12.31</td><td>Шүүгээ 1-А</td><td><span class="badge badge-danger">Устгах боломжтой</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Хадгалах хугацааны ангилал</div>
+          <table class="data-table">
+            <thead><tr><th>Ангилал</th><th>Хугацаа</th><th>Тоо</th><th>Хувь</th></tr></thead>
+            <tbody>
+              <tr><td>Байнгын хадгалах</td><td>Хязгааргүй</td><td>643</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:35%;"></div></div><span class="progress-inline-val">35%</span></div></td></tr>
+              <tr><td>Урт хугацаат (75 жил)</td><td>75 жил</td><td>312</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:17%;"></div></div><span class="progress-inline-val">17%</span></div></td></tr>
+              <tr><td>Дунд хугацаат (10 жил)</td><td>10 жил</td><td>487</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:26%;"></div></div><span class="progress-inline-val">26%</span></div></td></tr>
+              <tr><td>Богино хугацаат (5 жил)</td><td>5 жил</td><td>305</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:17%;"></div></div><span class="progress-inline-val">17%</span></div></td></tr>
+              <tr><td>Устгах боломжтой</td><td>Дууссан</td><td>95</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-red" style="width:5%;"></div></div><span class="progress-inline-val">5%</span></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">Цахим архив <span>Digitized</span></div>
+          <table class="data-table">
+            <thead><tr><th>Систем</th><th>Файлын тоо</th><th>Хэмжээ</th><th>Сүүлийн нэмэлт</th></tr></thead>
+            <tbody>
+              <tr><td>Google Drive</td><td>824</td><td>12.4 GB</td><td>2025.03.20</td></tr>
+              <tr><td>Локал сервер</td><td>618</td><td>28.7 GB</td><td>2025.03.18</td></tr>
+              <tr><td>SharePoint</td><td>245</td><td>5.2 GB</td><td>2025.03.15</td></tr>
+              <tr><td>Нийт цахим</td><td>1,687</td><td>46.3 GB</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+<div class="sub-page" id="subp-hr-procurement">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🛒 Худалдан авалт нэмэх',section:'HR',block:'Procurement',tableSelector:'#hr-procurement-table',fields:[{id:'id',label:'Дугаар',placeholder:'ХА-2025-007'},{id:'item',label:'Бараа/Үйлчилгээ',required:true,placeholder:'Оффисын тоног'},{id:'dept',label:'Хэлтэс',type:'select',options:['ХН','МТ','Санхүү','Барилга','Газрын','Хуулийн']},{id:'planned',label:'Төлөвлөсөн дүн',placeholder:'₮10M'},{id:'tenderType',label:'Тендерийн хэлбэр',type:'select',options:['Шууд худалдан авалт','Харьцуулалт','Тендер шалгаруулалт']},{id:'deadline',label:'Дуусах огноо',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Төлөвлөгдсөн','Тендер явагдаж байна','Гүйцэтгэсэн','Цуцлагдсан']}]})">➕ Худалдан авалт нэмэх</button>
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🏢 Нийлүүлэгч нэмэх',section:'HR',block:'Suppliers',tableSelector:'#hr-suppliers-table',fields:[{id:'id',label:'Дугаар',placeholder:'Н-006'},{id:'name',label:'Нийлүүлэгч',required:true,placeholder:'МикроТех ХХК'},{id:'category',label:'Ангилал',type:'select',options:['Тоног төхөөрөмж','Программ хангамж','Материал','Үйлчилгээ']},{id:'contractAmount',label:'Гэрээний дүн',placeholder:'₮42M'},{id:'contractStart',label:'Гэрээ эхэлсэн',type:'date'},{id:'contractEnd',label:'Дуусах огноо',type:'date'},{id:'rating',label:'Үнэлгээ',type:'select',options:['A','B','C']},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Тендер','Хүлээгдэж буй','Дууссан']}]})">➕ Нийлүүлэгч нэмэх</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:18px;">
+        <div class="status-card" style="flex:1;"><span class="status-icon">📊</span><div class="status-info"><div class="status-val">₮245M</div><div class="status-lbl">Жилийн төлөвлөгөө</div></div><span class="status-badge sb-ok">2025 он</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">✅</span><div class="status-info"><div class="status-val">₮189M</div><div class="status-lbl">Гүйцэтгэсэн</div></div><span class="status-badge sb-ok">77.1%</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🔄</span><div class="status-info"><div class="status-val">5</div><div class="status-lbl">Тендер явагдаж байна</div></div><span class="status-badge sb-warn">Хянах</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🏢</span><div class="status-info"><div class="status-val">34</div><div class="status-lbl">Нийлүүлэгч</div></div><span class="status-badge sb-ok">Бүртгэлтэй</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Худалдан авалтын төлөвлөгөө <span>2025 он</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Бараа, үйлчилгээ хайх..." />
+          <select class="tbl-filter"><option>Бүх хэлтэс</option><option>ХН</option><option>МТ</option><option>Санхүү</option><option>Барилга</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Гүйцэтгэсэн</option><option>Тендер явагдаж байна</option><option>Төлөвлөгдсөн</option><option>Цуцлагдсан</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🛒 Худалдан авалт нэмэх',section:'HR',block:'Procurement',tableSelector:'#hr-procurement-table',fields:[{id:'id',label:'Дугаар',placeholder:'ХА-2025-007'},{id:'item',label:'Бараа/Үйлчилгээ',required:true,placeholder:'Оффисын тоног'},{id:'dept',label:'Хэлтэс',type:'select',options:['ХН','МТ','Санхүү','Барилга','Газрын','Хуулийн']},{id:'planned',label:'Төлөвлөсөн дүн',placeholder:'₮10M'},{id:'tenderType',label:'Тендерийн хэлбэр',type:'select',options:['Шууд худалдан авалт','Харьцуулалт','Тендер шалгаруулалт']},{id:'deadline',label:'Дуусах огноо',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Төлөвлөгдсөн','Тендер явагдаж байна','Гүйцэтгэсэн','Цуцлагдсан']}]})">➕ Нэмэх</button>
+        </div>
+        <table class="data-table" id="hr-procurement-table" data-live-table="hr.procurement" data-live-cols="id,item,dept,planned,tenderType,deadline,status" data-live-local-section="HR" data-live-local-block="Procurement">
+          <thead><tr><th>#</th><th>Бараа / Үйлчилгээ</th><th>Хэлтэс</th><th>Төлөвлөсөн дүн</th><th>Гүйцэтгэл</th><th>Тендерийн хэлбэр</th><th>Дуусах огноо</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>ХА-2025-001</td><td>Оффисын тоног төхөөрөмж</td><td>ХН</td><td>₮18.5M</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:100%;"></div></div><span class="progress-inline-val">100%</span></div></td><td>Шууд худалдан авалт</td><td>2025.02.28</td><td><span class="badge badge-ok">Гүйцэтгэсэн</span></td></tr>
+            <tr><td>ХА-2025-002</td><td>Программ хангамжийн лиценз</td><td>МТ</td><td>₮42M</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:100%;"></div></div><span class="progress-inline-val">100%</span></div></td><td>Харьцуулалт</td><td>2025.03.15</td><td><span class="badge badge-ok">Гүйцэтгэсэн</span></td></tr>
+            <tr><td>ХА-2025-003</td><td>Барилгын засвар материал</td><td>Барилга</td><td>₮65M</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:60%;"></div></div><span class="progress-inline-val">60%</span></div></td><td>Тендер шалгаруулалт</td><td>2025.05.30</td><td><span class="badge badge-warn">Тендер явагдаж байна</span></td></tr>
+            <tr><td>ХА-2025-004</td><td>Сургалтын үйлчилгээ</td><td>ХН</td><td>₮12M</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:0%;"></div></div><span class="progress-inline-val">0%</span></div></td><td>Харьцуулалт</td><td>2025.06.30</td><td><span class="badge badge-info">Төлөвлөгдсөн</span></td></tr>
+            <tr><td>ХА-2025-005</td><td>Серверийн дэд бүтэц</td><td>МТ</td><td>₮85M</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:30%;"></div></div><span class="progress-inline-val">30%</span></div></td><td>Тендер шалгаруулалт</td><td>2025.07.31</td><td><span class="badge badge-warn">Тендер явагдаж байна</span></td></tr>
+            <tr><td>ХА-2025-006</td><td>Аюулгүй байдлын камер</td><td>МТ</td><td>₮22.5M</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:100%;"></div></div><span class="progress-inline-val">100%</span></div></td><td>Шууд худалдан авалт</td><td>2025.03.01</td><td><span class="badge badge-ok">Гүйцэтгэсэн</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Нийлүүлэгчийн бүртгэл <span>34 нийлүүлэгч</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Нийлүүлэгч хайх..." />
+          <select class="tbl-filter"><option>Бүх ангилал</option><option>Тоног төхөөрөмж</option><option>Программ хангамж</option><option>Материал</option><option>Үйлчилгээ</option></select>
+          <select class="tbl-filter"><option>Бүх үнэлгээ</option><option>A</option><option>B</option><option>C</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🏢 Нийлүүлэгч нэмэх',section:'HR',block:'Suppliers',tableSelector:'#hr-suppliers-table',fields:[{id:'id',label:'Дугаар',placeholder:'Н-006'},{id:'name',label:'Нийлүүлэгч',required:true,placeholder:'МикроТех ХХК'},{id:'category',label:'Ангилал',type:'select',options:['Тоног төхөөрөмж','Программ хангамж','Материал','Үйлчилгээ']},{id:'contractAmount',label:'Гэрээний дүн',placeholder:'₮42M'},{id:'contractStart',label:'Гэрээ эхэлсэн',type:'date'},{id:'contractEnd',label:'Дуусах огноо',type:'date'},{id:'rating',label:'Үнэлгээ',type:'select',options:['A','B','C']},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Тендер','Хүлээгдэж буй','Дууссан']}]})">➕ Нийлүүлэгч нэмэх</button>
+        </div>
+        <table class="data-table" id="hr-suppliers-table" data-live-table="hr.suppliers" data-live-cols="id,name,category,contractAmount,contractStart,contractEnd,rating,status" data-live-local-section="HR" data-live-local-block="Suppliers">
+          <thead><tr><th>#</th><th>Нийлүүлэгч</th><th>Ангилал</th><th>Гэрээний дүн</th><th>Гэрээ эхэлсэн</th><th>Дуусах огноо</th><th>Үнэлгээ</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>Н-001</td><td>МикроТех ХХК</td><td>Тоног төхөөрөмж</td><td>₮42M</td><td>2024.01.01</td><td>2025.12.31</td><td><span class="badge badge-ok">A</span></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>Н-002</td><td>СофтМон ХХК</td><td>Программ хангамж</td><td>₮28M</td><td>2024.06.01</td><td>2025.05.31</td><td><span class="badge badge-ok">A</span></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>Н-003</td><td>БудМат ХХК</td><td>Материал</td><td>₮65M</td><td>2025.01.15</td><td>2025.08.15</td><td><span class="badge badge-warn">B</span></td><td><span class="badge badge-warn">Тендер</span></td></tr>
+            <tr><td>Н-004</td><td>АюулгүйТех ХХК</td><td>Тоног төхөөрөмж</td><td>₮22.5M</td><td>2025.02.01</td><td>2026.01.31</td><td><span class="badge badge-ok">A</span></td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>Н-005</td><td>ДэлхийнСургалт ХХК</td><td>Үйлчилгээ</td><td>₮12M</td><td>2025.04.01</td><td>2025.12.31</td><td><span class="badge badge-warn">B</span></td><td><span class="badge badge-info">Хүлээгдэж буй</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+<div class="sub-page" id="subp-hr-report">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📑 Тогтоол/Шийдвэр нэмэх',section:'HR',block:'Resolutions',tableSelector:'#hr-resolutions-table',fields:[{id:'id',label:'Дугаар',placeholder:'ТШ-2025-007'},{id:'title',label:'Тогтоол/Шийдвэрийн гарчиг',required:true,placeholder:'Тогтоолын агуулга',span2:true},{id:'dept',label:'Хариуцах хэлтэс',type:'select',options:['ХН','МТ','Санхүү','Хуулийн','Барилга','Газрын','Бүгд']},{id:'approvedDate',label:'Батлагдсан огноо',type:'date'},{id:'deadline',label:'Биелэх хугацаа',type:'date'},{id:'progress',label:'Биелэлт %',type:'number',placeholder:'0'},{id:'status',label:'Төлөв',type:'select',options:['Биелэгдэж байна','Биелэгдсэн','Хугацаа хэтэрсэн']}]})">➕ Тогтоол нэмэх</button>
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📊 Тайлан бүртгэх',section:'HR',block:'Reports',tableSelector:'#hr-reports-table',fields:[{id:'name',label:'Тайлангийн нэр',required:true,placeholder:'Тайлангийн нэр',span2:true},{id:'dept',label:'Хэлтэс',type:'select',options:['ХН','МТ','Санхүү','Хуулийн','Барилга','Газрын']},{id:'frequency',label:'Давтамж',type:'select',options:['Сар бүр','Улирал бүр','Жил бүр']},{id:'lastReport',label:'Сүүлийн тайлан',type:'date'},{id:'nextReport',label:'Дараагийн тайлан',type:'date'},{id:'responsible',label:'Хариуцагч',placeholder:'Д. Сарнай'},{id:'status',label:'Төлөв',type:'select',options:['Цагтаа','Бэлтгэж байна','Хоцорсон']}]})">➕ Тайлан нэмэх</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:18px;">
+        <div class="status-card" style="flex:1;"><span class="status-icon">📑</span><div class="status-info"><div class="status-val">148</div><div class="status-lbl">Нийт тогтоол шийдвэр</div></div><span class="status-badge sb-ok">2025 он</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">✅</span><div class="status-info"><div class="status-val">112</div><div class="status-lbl">Бүрэн биелэгдсэн</div></div><span class="status-badge sb-ok">75.7%</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🔄</span><div class="status-info"><div class="status-val">28</div><div class="status-lbl">Биелэгдэж байна</div></div><span class="status-badge sb-warn">Явагдаж байна</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🚨</span><div class="status-info"><div class="status-val">8</div><div class="status-lbl">Хугацаа хэтэрсэн</div></div><span class="status-badge sb-danger">Яаралтай</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Тогтоол шийдвэрийн биелэлтийн хяналт <span>148 тогтоол</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Тогтоол, шийдвэр хайх..." />
+          <select class="tbl-filter"><option>Бүх хэлтэс</option><option>ХН</option><option>МТ</option><option>Санхүү</option><option>Хуулийн</option><option>Барилга</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Бүрэн биелэгдсэн</option><option>Биелэгдэж байна</option><option>Хугацаа хэтэрсэн</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📑 Тогтоол/Шийдвэр нэмэх',section:'HR',block:'Resolutions',tableSelector:'#hr-resolutions-table',fields:[{id:'id',label:'Дугаар',placeholder:'ТШ-2025-007'},{id:'title',label:'Тогтоол/Шийдвэрийн гарчиг',required:true,placeholder:'Тогтоолын агуулга',span2:true},{id:'dept',label:'Хариуцах хэлтэс',type:'select',options:['ХН','МТ','Санхүү','Хуулийн','Барилга','Газрын','Бүгд']},{id:'approvedDate',label:'Батлагдсан огноо',type:'date'},{id:'deadline',label:'Биелэх хугацаа',type:'date'},{id:'progress',label:'Биелэлт %',type:'number',placeholder:'0'},{id:'status',label:'Төлөв',type:'select',options:['Биелэгдэж байна','Биелэгдсэн','Хугацаа хэтэрсэн']}]})">➕ Тогтоол нэмэх</button>
+        </div>
+        <table class="data-table" id="hr-resolutions-table" data-live-table="hr.resolutions" data-live-cols="id,title,dept,approvedDate,deadline,progress,status" data-live-local-section="HR" data-live-local-block="Resolutions">
+          <thead><tr><th>#</th><th>Тогтоол / Шийдвэрийн гарчиг</th><th>Хариуцах хэлтэс</th><th>Батлагдсан огноо</th><th>Биелэх хугацаа</th><th>Биелэлт</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>ТШ-2025-001</td><td>Ажилтны гүйцэтгэлийн үнэлгээний журам</td><td>ХН</td><td>2025.01.10</td><td>2025.02.28</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:100%;"></div></div><span class="progress-inline-val">100%</span></div></td><td><span class="badge badge-ok">Биелэгдсэн</span></td></tr>
+            <tr><td>ТШ-2025-002</td><td>Цалингийн шинэчлэл 2025</td><td>ХН, Санхүү</td><td>2025.01.15</td><td>2025.03.01</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:100%;"></div></div><span class="progress-inline-val">100%</span></div></td><td><span class="badge badge-ok">Биелэгдсэн</span></td></tr>
+            <tr><td>ТШ-2025-003</td><td>Дотоод аудитын хэрэгжилт</td><td>Санхүү</td><td>2025.02.01</td><td>2025.04.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:65%;"></div></div><span class="progress-inline-val">65%</span></div></td><td><span class="badge badge-warn">Биелэгдэж байна</span></td></tr>
+            <tr><td>ТШ-2025-004</td><td>Мэдээллийн аюулгүй байдлын систем</td><td>МТ</td><td>2025.02.10</td><td>2025.03.31</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-red" style="width:45%;"></div></div><span class="progress-inline-val">45%</span></div></td><td><span class="badge badge-danger">Хугацаа хэтэрсэн</span></td></tr>
+            <tr><td>ТШ-2025-005</td><td>Сургалтын хөтөлбөр хэрэгжүүлэх</td><td>ХН</td><td>2025.02.20</td><td>2025.06.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:40%;"></div></div><span class="progress-inline-val">40%</span></div></td><td><span class="badge badge-warn">Биелэгдэж байна</span></td></tr>
+            <tr><td>ТШ-2025-006</td><td>Барилгын хяналтын тогтолцоо</td><td>Барилга</td><td>2025.01.25</td><td>2025.02.25</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-red" style="width:70%;"></div></div><span class="progress-inline-val">70%</span></div></td><td><span class="badge badge-danger">Хугацаа хэтэрсэн</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Тайлан төлөвлөгөөний хяналт <span>Улирал бүрийн тайлан</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Тайлан хайх..." />
+          <select class="tbl-filter"><option>Бүх хэлтэс</option><option>ХН</option><option>МТ</option><option>Санхүү</option><option>Хуулийн</option></select>
+          <select class="tbl-filter"><option>Бүх давтамж</option><option>Сар бүр</option><option>Улирал бүр</option><option>Жил бүр</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📊 Тайлан бүртгэх',section:'HR',block:'Reports',tableSelector:'#hr-reports-table',fields:[{id:'name',label:'Тайлангийн нэр',required:true,placeholder:'Тайлангийн нэр',span2:true},{id:'dept',label:'Хэлтэс',type:'select',options:['ХН','МТ','Санхүү','Хуулийн','Барилга','Газрын']},{id:'frequency',label:'Давтамж',type:'select',options:['Сар бүр','Улирал бүр','Жил бүр']},{id:'lastReport',label:'Сүүлийн тайлан',type:'date'},{id:'nextReport',label:'Дараагийн тайлан',type:'date'},{id:'responsible',label:'Хариуцагч',placeholder:'Д. Сарнай'},{id:'status',label:'Төлөв',type:'select',options:['Цагтаа','Бэлтгэж байна','Хоцорсон']}]})">➕ Тайлан нэмэх</button>
+        </div>
+        <table class="data-table" id="hr-reports-table" data-live-table="hr.reports" data-live-cols="name,dept,frequency,lastReport,nextReport,responsible,status" data-live-local-section="HR" data-live-local-block="Reports">
+          <thead><tr><th>Тайлангийн нэр</th><th>Хэлтэс</th><th>Давтамж</th><th>Сүүлийн тайлан</th><th>Дараагийн тайлан</th><th>Хариуцагч</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>Ажилтны гүйцэтгэлийн тайлан</td><td>ХН</td><td>Улирал бүр</td><td>2025.01.31</td><td>2025.04.30</td><td>Д. Сарнай</td><td><span class="badge badge-ok">Цагтаа</span></td></tr>
+            <tr><td>Цалингийн зарлагын тайлан</td><td>ХН, Санхүү</td><td>Сар бүр</td><td>2025.03.05</td><td>2025.04.05</td><td>О. Номун</td><td><span class="badge badge-ok">Цагтаа</span></td></tr>
+            <tr><td>Сургалтын биелэлтийн тайлан</td><td>ХН</td><td>Улирал бүр</td><td>2024.12.31</td><td>2025.03.31</td><td>Т. Мөнх</td><td><span class="badge badge-danger">Хоцорсон</span></td></tr>
+            <tr><td>Дотоод аудитын тайлан</td><td>Санхүү</td><td>Жил бүр</td><td>2024.12.15</td><td>2025.12.15</td><td>О. Номун</td><td><span class="badge badge-ok">Цагтаа</span></td></tr>
+            <tr><td>МТ аюулгүй байдлын тайлан</td><td>МТ</td><td>Улирал бүр</td><td>2025.01.15</td><td>2025.04.15</td><td>Э. Батбаяр</td><td><span class="badge badge-warn">Бэлтгэж байна</span></td></tr>
+            <tr><td>Хүний нөөцийн жилийн тайлан</td><td>ХН</td><td>Жил бүр</td><td>2024.12.31</td><td>2025.12.31</td><td>Б. Болд</td><td><span class="badge badge-ok">Цагтаа</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+</main>
+
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-dept-title">Файл хавсаргах</div>
+    <div class="modal-sub" id="modal-dept-sub">Хэлтсийн тайлан, мэдээллийн файл оруулна уу</div>
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+      ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+      <div class="drop-icon">📂</div>
+      <div class="drop-text">Файлыг энд чирч тавих эсвэл товших</div>
+      <div class="drop-hint">.xlsx, .csv, .pdf, .docx — дээд тал 10MB</div>
+    </div>
+    <input type="file" class="file-input" id="file-input" multiple accept=".xlsx,.csv,.pdf,.docx,.xls" onchange="handleFileSelect(event)" />
+    <div class="file-list" id="file-list"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeUploadModal()">Болих</button>
+      <button class="modal-confirm" id="confirm-upload" onclick="confirmUpload()" disabled>Хавсаргах</button>
+    </div>
+  </div>
+
+
+
+
+<script>
+  // Энэ хуудсанд идэвхтэй байх page id
+  window.PAGE_ID = 'hr';
+</script>
+<script src="app.js"></script>
+<script src="./css-bundle.js"></script>
+</body>
+</html>

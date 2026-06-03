@@ -1,0 +1,885 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>МТ — Байгууллагын нэгдсэн систем</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- ══ MOBILE OVERLAY ══ -->
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">🏛</div>
+    <div class="logo-texts">
+      <div class="logo-tag">Dashboard v2.1</div>
+      <div class="logo-name">Байгууллагын нэгдсэн систем</div>
+    </div>
+    <button class="collapse-btn" id="collapse-btn" onclick="toggleSidebar()" title="Sidebar хумих">‹</button>
+  </div>
+
+  <!-- Search -->
+  <div class="sidebar-search" style="position:relative;">
+    <div class="search-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="sidebar-search" placeholder="Хайх..." oninput="handleSearch(this.value)" onfocus="showSearchResults()" onblur="setTimeout(hideSearchResults,200)" />
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Нүүр</div>
+    <div class="nav-item active" onclick="showPage('home', this)">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-text">Нийт тойм</span>
+      <span class="nav-tooltip">Нийт тойм</span>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Хэлтсүүд</div>
+
+    <!-- Хүний нөөц -->
+    <div class="nav-group" id="group-hr">
+      <div class="nav-item-parent" onclick="toggleGroup('hr', 'hr')" id="parent-hr">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text">Хүний нөөц</span>
+        <span class="nav-badge">42</span>
+        <span class="file-dot" id="nav-dot-hr" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хүний нөөцийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-hr">
+        <div class="sub-item active" onclick="showSubPage('hr', 'hr-overview', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-staff', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Ажилтны бүртгэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-training', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Сургалт хөгжил</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-docs', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Бичиг хэрэг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-archive', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Архив</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-procurement', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Худалдан авалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-report', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тайлан биелэлт</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хуулийн -->
+    <div class="nav-group" id="group-legal">
+      <div class="nav-item-parent" onclick="toggleGroup('legal', 'legal')" id="parent-legal">
+        <span class="nav-icon">⚖️</span>
+        <span class="nav-text">Хуулийн</span>
+        <span class="nav-badge">18</span>
+        <span class="file-dot" id="nav-dot-legal" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хуулийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-legal">
+        <div class="sub-item active" onclick="showSubPage('legal', 'legal-overview', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-regulations', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Дүрэм журам тушаал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-contracts', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Гэрээ хэлцэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-disputes', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Маргаан өргөдөл гомдол</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- МТ -->
+    <div class="nav-group" id="group-it">
+      <div class="nav-item-parent" onclick="toggleGroup('it', 'it')" id="parent-it">
+        <span class="nav-icon">💻</span>
+        <span class="nav-text">Мэдээлэл, технологи</span>
+        <span class="nav-badge">31</span>
+        <span class="file-dot" id="nav-dot-it" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">МТ хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-it">
+        <div class="sub-item active" onclick="showSubPage('it', 'it-overview', this, 'group-it')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-helpdesk', this, 'group-it')">
+          <span class="sub-dot"></span><span>Helpdesk</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-callpro', this, 'group-it')">
+          <span class="sub-dot"></span><span>Callpro дуудлага</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-social', this, 'group-it')">
+          <span class="sub-dot"></span><span>Сошиал медиа</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Санхүү -->
+    <div class="nav-group" id="group-finance">
+      <div class="nav-item-parent" onclick="toggleGroup('finance', 'finance')" id="parent-finance">
+        <span class="nav-icon">💰</span>
+        <span class="nav-text">Санхүүгийн</span>
+        <span class="nav-badge">24</span>
+        <span class="file-dot" id="nav-dot-finance" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Санхүүгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-finance">
+        <div class="sub-item active" onclick="showSubPage('finance', 'finance-overview', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-budget', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Төсөв, зардал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-income', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Орлого, ашиг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-report', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Санхүүгийн тайлан</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хөрөнгийн -->
+    <div class="nav-group" id="group-asset">
+      <div class="nav-item-parent" onclick="toggleGroup('asset', 'asset')" id="parent-asset">
+        <span class="nav-icon">🏛️</span>
+        <span class="nav-text">Хөрөнгийн удирдлага</span>
+        <span class="nav-badge">19</span>
+        <span class="file-dot" id="nav-dot-asset" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хөрөнгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-asset">
+        <div class="sub-item active" onclick="showSubPage('asset', 'asset-overview', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-list', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Хөрөнгийн бүртгэл</span><span class="sub-badge">19</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-maintenance', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Засвар, үйлчилгээ</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-depreciation', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Элэгдэл тооцоо</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Барилга -->
+    <div class="nav-group" id="group-construction">
+      <div class="nav-item-parent" onclick="toggleGroup('construction', 'construction')" id="parent-construction">
+        <span class="nav-icon">🏗️</span>
+        <span class="nav-text">Барилга, захиалагч</span>
+        <span class="nav-badge">35</span>
+        <span class="file-dot" id="nav-dot-construction" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Барилга хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-construction">
+        <div class="sub-item active" onclick="showSubPage('construction', 'const-overview', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-objects', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Объектийн жагсаалт</span><span class="sub-badge">35</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-progress', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гүйцэтгэлийн явц</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-contracts', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гэрээ, захиалга</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Төслийн менежмент -->
+    <div class="nav-group" id="group-pm">
+      <div class="nav-item-parent" onclick="toggleGroup('pm', 'pm')" id="parent-pm">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">Төслийн менежмент</span>
+        <span class="nav-badge">28</span>
+        <span class="file-dot" id="nav-dot-pm" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Төслийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-pm">
+        <div class="sub-item active" onclick="showSubPage('pm', 'pm-overview', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-active', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Идэвхтэй төслүүд</span><span class="sub-badge">28</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-timeline', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Хуваарь</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-resources', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Нөөц хуваарилалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-risk', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Эрсдэлийн удирдлага</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Газрын -->
+    <div class="nav-group" id="group-land">
+      <div class="nav-item-parent" onclick="toggleGroup('land', 'land')" id="parent-land">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-text">Газрын менежмент</span>
+        <span class="nav-badge">22</span>
+        <span class="file-dot" id="nav-dot-land" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Газрын хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-land">
+        <div class="sub-item active" onclick="showSubPage('land', 'land-overview', this, 'group-land')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-register', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын бүртгэл</span><span class="sub-badge">22</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-map', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын зураг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-lease', this, 'group-land')">
+          <span class="sub-dot"></span><span>Эзэмшил, хэрэглээ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Тохиргоо</div>
+    <div class="nav-item" onclick="showPage('config', this)">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-text">Google Sheets тохиргоо</span>
+      <span class="nav-tooltip">Тохиргоо</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="live-dot"></span>
+    <div class="sidebar-footer-text">
+      <div class="sidebar-clock" id="sidebar-clock"></div>
+      <div style="font-size:10px;margin-top:1px;" id="sidebar-date"></div>
+    </div>
+  </div>
+</aside>
+
+
+<!-- ══ MAIN ══ -->
+<main class="main" id="main">
+    <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-titles">
+        <div class="topbar-page" id="topbar-title">Нийт тойм</div>
+        <div class="topbar-crumb" id="topbar-crumb">home / overview</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <!-- Print -->
+      <button class="tb-btn" onclick="window.print()" title="Хэвлэх">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span class="hide-sm">Хэвлэх</span>
+      </button>
+
+      <!-- Upload -->
+      <button class="tb-btn" id="upload-trigger" onclick="openUploadModal()" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hide-sm">Файл</span>
+      </button>
+
+      <!-- Sheets link -->
+      <a class="tb-btn accent" id="global-sheets-btn" href="#" target="_blank" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" width="13" height="13">
+          <rect width="24" height="24" rx="4" fill="#0F9D58"/>
+          <rect x="5" y="7" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="11" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="15" width="9" height="2" rx="1" fill="white"/>
+        </svg>
+        <span class="hide-sm">Sheets</span>
+      </a>
+
+      <!-- Notifications -->
+      <div class="topbar-notif-wrap">
+        <button class="tb-btn notif-btn" id="notif-btn" onclick="toggleNotif()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-badge" id="notif-count">3</span>
+        </button>
+        <div class="notif-panel" id="notif-panel">
+          <div class="notif-header">
+            <span class="notif-title">Мэдэгдэл</span>
+            <span class="notif-clear" onclick="clearNotifs()">Бүгдийг унших</span>
+          </div>
+          <div id="notif-list">
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent4);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Барилгын хэлтэс 2 объект хоцрогдолтой байна</div>
+                <div class="notif-time">10 минутын өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent3);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Санхүүгийн гүйцэтгэл -5% буурсан байна</div>
+                <div class="notif-time">1 цагийн өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent2);"></div>
+              <div class="notif-body">
+                <div class="notif-text">МТ систем 99.8% ажиллагаатай — Шилдэг</div>
+                <div class="notif-time">3 цагийн өмнө</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme -->
+      <button class="tb-btn" id="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀</span>
+        <span id="theme-label" class="hide-sm">Цайлган</span>
+      </button>
+
+      <!-- User -->
+      <div class="user-badge" onclick="toggleUserMenu()" id="user-badge-wrap">
+        <div class="user-avatar" id="user-avatar" style="background:var(--accent);">A</div>
+        <span id="user-badge-name" class="hide-sm">Admin</span>
+        <div class="user-menu" id="user-menu">
+          <div class="user-menu-header">
+            <div class="user-menu-name" id="umenu-name">Администратор</div>
+            <div class="user-menu-role" id="umenu-role">admin · Бүх хэлтэс</div>
+          </div>
+          <div class="user-menu-item" onclick="toggleTheme();closeUserMenu()">
+            <span id="umenu-theme-icon">☀</span> Өнгөний горим
+          </div>
+          <div class="user-menu-item danger" onclick="doLogout()">
+            <span>⎋</span> Гарах
+          </div>
+        </div>
+      </div>
+
+      <div class="tag" id="topbar-date"></div>
+      <div class="tag" id="live-last-update" style="display:none;background:rgba(45,212,160,0.08);border-color:rgba(45,212,160,0.3);color:var(--accent2);cursor:pointer;" onclick="fetchLiveData(true)" title="Дарж одоо шинэчилнэ"></div>
+    </div>
+  </div>
+
+
+  <div class="page" id="page-it">
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="showSubTab('it','it-overview',this)">📊 Тойм</div>
+      <div class="sub-tab" onclick="showSubTab('it','it-helpdesk',this)">🎧 Helpdesk</div>
+      <div class="sub-tab" onclick="showSubTab('it','it-callpro',this)">📞 Callpro дуудлага</div>
+      <div class="sub-tab" onclick="showSubTab('it','it-social',this)">📘 Сошиал медиа</div>
+    </div>
+    <div class="sub-page active" id="subp-it-overview">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'💻 KPI шинэчлэх — МТ хэлтэс',section:'IT',kpiMode:true,fields:[{id:'totalEmployees',label:'Нийт ажилтан',type:'number',placeholder:'31'},{id:'uptimePercent',label:'Системийн ажиллагаа %',type:'number',placeholder:'99.8'},{id:'resolvedThisMonth',label:'Шийдвэрлэсэн хүсэлт',type:'number',placeholder:'171'},{id:'openTickets',label:'Нээлттэй хүсэлт',type:'number',placeholder:'0'},{id:'avgResolutionHours',label:'Дундаж хариу (цаг)',type:'number',placeholder:'2.4'},{id:'performance',label:'Гүйцэтгэл %',type:'number',placeholder:'82'}]})">📊 KPI шинэчлэх</button>
+        <button class="tbl-action-btn" onclick="openChartPanel({title:'📈 МТ хэлтэс — График',section:'IT',pageId:'it',charts:[{key:'tickets',canvasId:'it-bar',datasets:[{name:'Хүсэлт',fallback:[145,162,138,175]},{name:'Шийдвэрлэсэн',fallback:[140,158,135,171]}]},{key:'cost',canvasId:'it-line',datasets:[{name:'Зардал',fallback:[88,92,95,98]}]}]})">📈 График шинэчлэх</button>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card c-purple"><div class="metric-label">Нийт ажилтан</div><div class="metric-value" data-live="it.kpis.totalEmployees">31</div><div class="metric-sub">Инженер: 22, туслах: 9</div><div class="metric-trend trend-flat">→ Хэвийн</div></div>
+        <div class="metric-card c-green"><div class="metric-label">Системийн ажиллагаа</div><div class="metric-value" data-live="it.kpis.uptimePercent" data-fmt="percent">99.8%</div><div class="metric-sub">14 систем ажиллаж байна</div><div class="metric-trend trend-up">↑ Сайн</div></div>
+        <div class="metric-card c-blue"><div class="metric-label">Шийдвэрлэсэн хүсэлт</div><div class="metric-value" data-live="it.kpis.resolvedThisMonth">171</div><div class="metric-sub">IV улирал</div><div class="metric-trend trend-up">↑ 97.7%</div></div>
+        <div class="metric-card c-green"><div class="metric-label">Нээлттэй хүсэлт</div><div class="metric-value" data-live="it.kpis.openTickets">0</div><div class="metric-sub">IV улирал</div><div class="metric-trend trend-up">↑ Шилдэг</div></div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card c-amber"><div class="metric-label">Дундаж хариу (SLA)</div><div class="metric-value" data-live="it.kpis.avgResolutionHours">2.4 ц</div><div class="metric-sub">Зорилт: 4ц</div><div class="metric-trend trend-up">↑ Давсан</div></div>
+        <div class="metric-card c-red"><div class="metric-label">Задгай эрсдэл</div><div class="metric-value">2</div><div class="metric-sub">1 өндөр, 1 дунд</div><div class="metric-trend trend-down">↓ Анхаарах</div></div>
+        <div class="metric-card c-blue"><div class="metric-label">Гүйцэтгэл</div><div class="metric-value" data-live="it.kpis.performance" data-fmt="percent">82%</div><div class="metric-sub">Хэлтсийн гүйцэтгэл</div><div class="metric-trend trend-up">↑ +5%</div></div>
+        <div class="metric-card c-purple"><div class="metric-label">Дата нөөцөлт</div><div class="metric-value">100%</div><div class="metric-sub">Сүүлийн 30 хоног</div><div class="metric-trend trend-up">↑ Тогтвортой</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card"><div class="card-title">Хүсэлтийн гүйцэтгэл</div><div class="chart-wrap"><canvas id="it-bar"></canvas></div></div>
+        <div class="card"><div class="card-title">Зардлын өөрчлөлт <span>сая₮</span></div><div class="chart-wrap"><canvas id="it-line"></canvas></div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Системийн ажиллагаа <span>сүүлийн 30 хоног</span></div>
+          <div style="display:flex;flex-direction:column;gap:10px;padding:6px 0;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:140px;font-size:11px;color:var(--text);flex-shrink:0;">🔶 ERP систем</div>
+              <div style="flex:1;display:flex;gap:2px;">
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;" title="Ажилласан"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(245,166,35,0.7);border-radius:2px;" title="2 цаг тасалдсан"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+                <span style="flex:1;height:16px;background:rgba(45,212,160,0.8);border-radius:2px;"></span>
+              </div>
+              <div style="width:50px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--accent2);">99.7%</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:140px;font-size:11px;color:var(--text);flex-shrink:0;">📧 И-мэйл сервер</div>
+              <div style="flex:1;display:flex;gap:2px;" id="uptime-mail"></div>
+              <div style="width:50px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--accent2);">100%</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:140px;font-size:11px;color:var(--text);flex-shrink:0;">💾 Мэдээллийн сан</div>
+              <div style="flex:1;display:flex;gap:2px;" id="uptime-db"></div>
+              <div style="width:50px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--accent2);">99.9%</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:140px;font-size:11px;color:var(--text);flex-shrink:0;">🌐 Вэб портал</div>
+              <div style="flex:1;display:flex;gap:2px;" id="uptime-web"></div>
+              <div style="width:50px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--accent2);">99.8%</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:140px;font-size:11px;color:var(--text);flex-shrink:0;">🗂️ Файл сервер</div>
+              <div style="flex:1;display:flex;gap:2px;" id="uptime-file"></div>
+              <div style="width:50px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--accent3);">98.5%</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:140px;font-size:11px;color:var(--text);flex-shrink:0;">📊 BI / Analytics</div>
+              <div style="flex:1;display:flex;gap:2px;" id="uptime-bi"></div>
+              <div style="width:50px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--accent2);">99.2%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Серверийн ресурсийн ашиглалт <span>бодит цагийн</span></div>
+          <div style="padding:8px 0;">
+            <div class="kpi-mini-row">
+              <div class="mini-donut">
+                <svg width="48" height="48" viewBox="0 0 48 48"><circle class="donut-bg" cx="24" cy="24" r="18"/><circle class="donut-fg" cx="24" cy="24" r="18" stroke-dasharray="113" stroke-dashoffset="34" style="stroke:var(--accent2);"/></svg>
+                <div class="mini-donut-label" style="color:var(--accent2);">70%</div>
+              </div>
+              <div class="kpi-mini-info">
+                <div class="kpi-mini-label">CPU ашиглалт</div>
+                <div class="kpi-mini-val">70%</div>
+                <div style="font-size:10px;color:var(--text3);">ERP сервер · 32 core · Intel Xeon</div>
+              </div>
+            </div>
+            <div class="kpi-mini-row">
+              <div class="mini-donut">
+                <svg width="48" height="48" viewBox="0 0 48 48"><circle class="donut-bg" cx="24" cy="24" r="18"/><circle class="donut-fg" cx="24" cy="24" r="18" stroke-dasharray="113" stroke-dashoffset="23" style="stroke:var(--accent3);"/></svg>
+                <div class="mini-donut-label" style="color:var(--accent3);">80%</div>
+              </div>
+              <div class="kpi-mini-info">
+                <div class="kpi-mini-label">Санах ой (RAM)</div>
+                <div class="kpi-mini-val">102.4 / 128 GB</div>
+                <div style="font-size:10px;color:var(--text3);">Ашиглалт: 80% · Сэрэмжлүүлэг: 85%</div>
+              </div>
+            </div>
+            <div class="kpi-mini-row">
+              <div class="mini-donut">
+                <svg width="48" height="48" viewBox="0 0 48 48"><circle class="donut-bg" cx="24" cy="24" r="18"/><circle class="donut-fg" cx="24" cy="24" r="18" stroke-dasharray="113" stroke-dashoffset="48" style="stroke:var(--accent);"/></svg>
+                <div class="mini-donut-label">58%</div>
+              </div>
+              <div class="kpi-mini-info">
+                <div class="kpi-mini-label">Диск зай</div>
+                <div class="kpi-mini-val">5.8 / 10 TB</div>
+                <div style="font-size:10px;color:var(--text3);">RAID 10 · SSD + HDD</div>
+              </div>
+            </div>
+            <div class="kpi-mini-row" style="margin-bottom:0;">
+              <div class="mini-donut">
+                <svg width="48" height="48" viewBox="0 0 48 48"><circle class="donut-bg" cx="24" cy="24" r="18"/><circle class="donut-fg" cx="24" cy="24" r="18" stroke-dasharray="113" stroke-dashoffset="90" style="stroke:var(--accent5);"/></svg>
+                <div class="mini-donut-label">20%</div>
+              </div>
+              <div class="kpi-mini-info">
+                <div class="kpi-mini-label">Сүлжээний ашиглалт</div>
+                <div class="kpi-mini-val">200 Mbps / 1 Gbps</div>
+                <div style="font-size:10px;color:var(--text3);">Нэвтрэлт: 247 · Пик: 450 Mbps</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Сүүлийн үйл ажиллагаа <span>Helpdesk + System events</span></div>
+        <div class="activity-feed">
+          <div class="activity-item">
+            <div class="activity-icon ai-green">✅</div>
+            <div class="activity-content">
+              <div class="activity-title">Тикет #1042 шийдэгдэв — "И-мэйл хандах боломжгүй"</div>
+              <div class="activity-meta">А.Жаргал · SLA: 1.2 цаг · Ашигласан: OWA сэргээлт</div>
+            </div>
+            <div class="activity-time">30 мин өмнө</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-amber">⚠️</div>
+            <div class="activity-content">
+              <div class="activity-title">ERP серверийн RAM 85%-с давсан</div>
+              <div class="activity-meta">srv-erp-01 · Автомат сэрэмжлүүлэг</div>
+            </div>
+            <div class="activity-time">2 цагийн өмнө</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-blue">🔄</div>
+            <div class="activity-content">
+              <div class="activity-title">Антивирус signature 2026.04.21.12 шинэчлэгдэв</div>
+              <div class="activity-meta">247/247 хэрэглэгч · 100% success</div>
+            </div>
+            <div class="activity-time">4 цагийн өмнө</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-purple">🔒</div>
+            <div class="activity-content">
+              <div class="activity-title">2FA идэвхжүүлэлт — 3 шинэ хэрэглэгч</div>
+              <div class="activity-meta">Аюулгүй байдал · MFA</div>
+            </div>
+            <div class="activity-time">Өнөөдөр</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-red">🚨</div>
+            <div class="activity-content">
+              <div class="activity-title">Амжилтгүй нэвтрэлтийн оролдлого (5+) — N.Ganbat хаягаас</div>
+              <div class="activity-meta">Аюулгүй байдал · Түр хориглосон</div>
+            </div>
+            <div class="activity-time">Өчигдөр</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-green">💾</div>
+            <div class="activity-content">
+              <div class="activity-title">Шөнийн backup амжилттай дууссан (2.1 TB)</div>
+              <div class="activity-meta">Cloud storage · AES-256 encrypted</div>
+            </div>
+            <div class="activity-time">Өчигдөр</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-it-helpdesk">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🖥️ Шинэ тикет нэмэх',section:'IT',block:'Tickets',tableSelector:'#it-tickets-table',fields:[{id:'id',label:'Дугаар',placeholder:'#1051'},{id:'title',label:'Агуулга',placeholder:'Асуудлын тайлбар',required:true,span2:true},{id:'category',label:'Ангилал',type:'select',options:['Сүлжээ','Програм хангамж','Төхөөрөмж','Нэвтрэлт','И-мэйл','Эрх/Аюулгүй байдал','Бусад']},{id:'priority',label:'Чухал зэрэг',type:'select',options:['Өндөр','Дунд','Бага']},{id:'requester',label:'Хэрэглэгч',placeholder:'Б. Болд',required:true},{id:'assignee',label:'Хариуцагч',placeholder:'А. Жаргал'},{id:'created',label:'Огноо',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Шинэ','Явагдаж байна','Шийдэгдсэн','Хаагдсан']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Шинэ тикет нэмэх</button>
+      </div>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-icon">📥</span><div class="status-info"><div class="status-val">175</div><div class="status-lbl">Нийт хүсэлт</div></div><span class="status-badge sb-ok">IV улирал</span></div>
+        <div class="status-card"><span class="status-icon">⚡</span><div class="status-info"><div class="status-val">2.4ц</div><div class="status-lbl">Дундаж хариу</div></div><span class="status-badge sb-ok">Хурдан</span></div>
+        <div class="status-card"><span class="status-icon">😊</span><div class="status-info"><div class="status-val">96%</div><div class="status-lbl">Сэтгэл ханамж</div></div><span class="status-badge sb-ok">Маш сайн</span></div>
+        <div class="status-card"><span class="status-icon">🔁</span><div class="status-info"><div class="status-val">3%</div><div class="status-lbl">Дахин нээгдсэн</div></div><span class="status-badge sb-ok">Бага</span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Тикетийн ангилал <span>IV улирал</span></div>
+          <div class="chart-wrap"><canvas id="it-ticket-category"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Дундаж шийдвэрлэлтийн хугацаа <span>цаг · чухал зэрэгээр</span></div>
+          <div style="padding:14px 0;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="width:80px;font-size:11px;color:var(--text);"><span class="sev-high">Өндөр</span></div>
+              <div style="flex:1;height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;"><div style="height:100%;width:20%;background:var(--accent4);border-radius:5px;"></div></div>
+              <div style="font-size:11px;font-family:var(--mono);color:var(--text);width:60px;text-align:right;">0.8 ц</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="width:80px;font-size:11px;color:var(--text);"><span class="sev-mid">Дунд</span></div>
+              <div style="flex:1;height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;"><div style="height:100%;width:55%;background:var(--accent3);border-radius:5px;"></div></div>
+              <div style="font-size:11px;font-family:var(--mono);color:var(--text);width:60px;text-align:right;">2.2 ц</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="width:80px;font-size:11px;color:var(--text);"><span class="sev-low">Бага</span></div>
+              <div style="flex:1;height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;"><div style="height:100%;width:95%;background:var(--accent2);border-radius:5px;"></div></div>
+              <div style="font-size:11px;font-family:var(--mono);color:var(--text);width:60px;text-align:right;">3.8 ц</div>
+            </div>
+            <div style="padding:12px 0 0 0;border-top:1px dashed var(--border);margin-top:6px;">
+              <div style="display:flex;gap:16px;font-size:11px;color:var(--text3);">
+                <div>SLA зорилт: <strong style="color:var(--text);">4 ц</strong></div>
+                <div>Дундаж: <strong style="color:var(--accent2);">2.4 ц</strong></div>
+                <div>SLA давалт: <strong style="color:var(--accent4);">1 тикет</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Хүсэлтийн дэлгэрэнгүй жагсаалт <span>175 нийт</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Тикет хайх..." />
+          <select class="tbl-filter"><option>Бүх ангилал</option><option>Сүлжээ</option><option>Програм хангамж</option><option>Төхөөрөмж</option><option>Нэвтрэлт</option></select>
+          <select class="tbl-filter"><option>Бүх чухал зэрэг</option><option>Өндөр</option><option>Дунд</option><option>Бага</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Шинэ</option><option>Явагдаж байна</option><option>Шийдэгдсэн</option><option>Хаагдсан</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🖥️ Шинэ тикет нэмэх',section:'IT',block:'Tickets',tableSelector:'#it-tickets-table',fields:[{id:'id',label:'Дугаар',placeholder:'#1051'},{id:'title',label:'Агуулга',placeholder:'Асуудлын тайлбар',required:true,span2:true},{id:'category',label:'Ангилал',type:'select',options:['Сүлжээ','Програм хангамж','Төхөөрөмж','Нэвтрэлт','И-мэйл','Эрх/Аюулгүй байдал','Бусад']},{id:'priority',label:'Чухал зэрэг',type:'select',options:['Өндөр','Дунд','Бага']},{id:'requester',label:'Хэрэглэгч',placeholder:'Б. Болд',required:true},{id:'assignee',label:'Хариуцагч',placeholder:'А. Жаргал'},{id:'created',label:'Огноо',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Шинэ','Явагдаж байна','Шийдэгдсэн','Хаагдсан']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Шинэ тикет нэмэх</button>
+        </div>
+        <table class="data-table" id="it-tickets-table" data-live-table="it.tickets" data-live-cols="id,title,category,priority,requester,assignee,created,status,notes" data-live-local-section="IT" data-live-local-block="Tickets">
+          <thead><tr><th>№</th><th>Агуулга</th><th>Хэрэглэгч</th><th>Ангилал</th><th>Нэн чухал</th><th>Хариуцагч</th><th>Хариу өгөх хугацаа</th><th>Огноо</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>#1042</td><td>И-мэйл хандах боломжгүй</td><td>Б. Болд</td><td>И-мэйл</td><td><span class="sev-high">Өндөр</span></td><td>А. Жаргал</td><td>1.2 ц</td><td>2026.04.19 09:15</td><td><span class="badge badge-ok">Шийдэгдсэн</span></td></tr>
+            <tr><td>#1043</td><td>Нэвтрэх нууц үг дахин тавих</td><td>Н. Сарнай</td><td>Нэвтрэлт</td><td><span class="sev-mid">Дунд</span></td><td>Э. Батбаяр</td><td>0.5 ц</td><td>2026.04.19 10:30</td><td><span class="badge badge-ok">Шийдэгдсэн</span></td></tr>
+            <tr><td>#1044</td><td>Принтер ажиллахгүй байна</td><td>Г. Отгон</td><td>Төхөөрөмж</td><td><span class="sev-low">Бага</span></td><td>А. Даваасүрэн</td><td>3.8 ц</td><td>2026.04.20 14:00</td><td><span class="badge badge-warn">Явагдаж байна</span></td></tr>
+            <tr><td>#1045</td><td>ERP нэвтрэх эрх нэмэх</td><td>Д. Мөнх</td><td>Эрх, аюулгүй байдал</td><td><span class="sev-mid">Дунд</span></td><td>Э. Батзориг</td><td>—</td><td>2026.04.20 15:45</td><td><span class="badge badge-info">Шинэ</span></td></tr>
+            <tr><td>#1046</td><td>VPN холбогдохгүй байна</td><td>Т. Баярмаа</td><td>Сүлжээ</td><td><span class="sev-high">Өндөр</span></td><td>Г. Нарангэрэл</td><td>0.9 ц</td><td>2026.04.20 16:20</td><td><span class="badge badge-ok">Шийдэгдсэн</span></td></tr>
+            <tr><td>#1047</td><td>Office 365 лиценз хугацаа дуусах</td><td>О. Номун</td><td>Програм хангамж</td><td><span class="sev-mid">Дунд</span></td><td>А. Жаргал</td><td>—</td><td>2026.04.21 08:00</td><td><span class="badge badge-warn">Явагдаж байна</span></td></tr>
+            <tr><td>#1048</td><td>Ноутбук удаан ачаалдаг</td><td>С. Бат-Эрдэнэ</td><td>Төхөөрөмж</td><td><span class="sev-low">Бага</span></td><td>А. Даваасүрэн</td><td>—</td><td>2026.04.21 09:30</td><td><span class="badge badge-info">Шинэ</span></td></tr>
+            <tr><td>#1049</td><td>Файл сервер байхгүй</td><td>Н. Оюун</td><td>Сүлжээ</td><td><span class="sev-mid">Дунд</span></td><td>Г. Нарангэрэл</td><td>2.1 ц</td><td>2026.04.21 10:15</td><td><span class="badge badge-ok">Шийдэгдсэн</span></td></tr>
+            <tr><td>#1050</td><td>Outlook calendar зөрчилтэй</td><td>Л. Алтай</td><td>И-мэйл</td><td><span class="sev-low">Бага</span></td><td>Э. Батбаяр</td><td>—</td><td>2026.04.21 11:00</td><td><span class="badge badge-info">Шинэ</span></td></tr>
+          </tbody>
+        </table>
+        <div class="tbl-pagination">
+          <div class="tbl-page-info">1–9 / 175 тикет</div>
+          <div class="tbl-page-ctrls">
+            <button class="tbl-page-btn" disabled>‹</button>
+            <button class="tbl-page-btn active">1</button>
+            <button class="tbl-page-btn">2</button>
+            <button class="tbl-page-btn">3</button>
+            <button class="tbl-page-btn">…</button>
+            <button class="tbl-page-btn">20</button>
+            <button class="tbl-page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+<div class="sub-page" id="subp-it-callpro">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📞 Дуудлага бүртгэх',section:'IT',block:'Calls',tableSelector:'#it-callpro-table',fields:[{id:'callId',label:'Дуудлагын ID',placeholder:'D-4898'},{id:'dateTime',label:'Огноо / Цаг',type:'datetime-local'},{id:'phone',label:'Дугаар',placeholder:'+976-9900-0000'},{id:'agent',label:'Агент',type:'select',options:['Б. Энхжин','Д. Оюунаа','Г. Мөнхбат','Н. Алтанцэцэг','Т. Батсайхан']},{id:'category',label:'Ангилал',type:'select',options:['Техникийн дэмжлэг','Мэдээлэл лавлагаа','Гомдол','Захиалга','Бусад']},{id:'duration',label:'Хугацаа (мин:сек)',placeholder:'4:30'},{id:'outcome',label:'Дүгнэлт',placeholder:'Шийдвэрлэгдсэн...'},{id:'status',label:'Төлөв',type:'select',options:['Дууссан','Дамжуулсан','Хариулаагүй','Хүлэгдэж буй']}]})">➕ Дуудлага бүртгэх</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:18px;">
+        <div class="status-card" style="flex:1;"><span class="status-icon">📞</span><div class="status-info"><div class="status-val">1,247</div><div class="status-lbl">Нийт дуудлага</div></div><span class="status-badge sb-ok">Энэ сар</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">✅</span><div class="status-info"><div class="status-val">1,189</div><div class="status-lbl">Хариулсан</div></div><span class="status-badge sb-ok">95.3%</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">📵</span><div class="status-info"><div class="status-val">58</div><div class="status-lbl">Хариулаагүй</div></div><span class="status-badge sb-warn">4.7%</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">⏱️</span><div class="status-info"><div class="status-val">4:32</div><div class="status-lbl">Дундаж хугацаа</div></div><span class="status-badge sb-ok">мин</span></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Дуудлагын тоо <span>Өдрөөр</span></div>
+          <div class="chart-wrap"><canvas id="it-callpro-daily"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Дуудлагын ангилал <span>Сараар</span></div>
+          <table class="data-table">
+            <thead><tr><th>Ангилал</th><th>Тоо</th><th>Хувь</th><th>Дундаж хугацаа</th></tr></thead>
+            <tbody>
+              <tr><td>Техникийн дэмжлэг</td><td>487</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:39%;"></div></div><span class="progress-inline-val">39%</span></div></td><td>5:12 мин</td></tr>
+              <tr><td>Мэдээлэл лавлагаа</td><td>312</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:25%;"></div></div><span class="progress-inline-val">25%</span></div></td><td>2:45 мин</td></tr>
+              <tr><td>Гомдол</td><td>198</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:16%;"></div></div><span class="progress-inline-val">16%</span></div></td><td>6:30 мин</td></tr>
+              <tr><td>Захиалга</td><td>156</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:12%;"></div></div><span class="progress-inline-val">12%</span></div></td><td>3:20 мин</td></tr>
+              <tr><td>Бусад</td><td>94</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:8%;"></div></div><span class="progress-inline-val">8%</span></div></td><td>2:15 мин</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Агентийн гүйцэтгэл <span>Энэ сар</span></div>
+        <table class="data-table">
+          <thead><tr><th>Агент</th><th>Хариулсан</th><th>Хариулаагүй</th><th>Дундаж хугацаа</th><th>Шийдвэрлэлт</th><th>Сэтгэл ханамж</th><th>Гүйцэтгэл</th></tr></thead>
+          <tbody>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#4f8ef7;">БЭ</span>Б. Энхжин</span></td><td>247</td><td>8</td><td>4:05 мин</td><td>92%</td><td>⭐ 4.7</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:96%;"></div></div><span class="progress-inline-val">96%</span></div></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#2dd4a0;">ДО</span>Д. Оюунаа</span></td><td>218</td><td>12</td><td>4:42 мин</td><td>88%</td><td>⭐ 4.5</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:92%;"></div></div><span class="progress-inline-val">92%</span></div></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#a78bfa;">ГМ</span>Г. Мөнхбат</span></td><td>195</td><td>18</td><td>5:10 мин</td><td>85%</td><td>⭐ 4.2</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:85%;"></div></div><span class="progress-inline-val">85%</span></div></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#f5a623;">НА</span>Н. Алтанцэцэг</span></td><td>312</td><td>11</td><td>4:18 мин</td><td>90%</td><td>⭐ 4.6</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:94%;"></div></div><span class="progress-inline-val">94%</span></div></td></tr>
+            <tr><td><span class="avatar-chip"><span class="avatar-circle avatar-sm" style="background:#e05c5c;">ТБ</span>Т. Батсайхан</span></td><td>217</td><td>9</td><td>3:58 мин</td><td>91%</td><td>⭐ 4.4</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:93%;"></div></div><span class="progress-inline-val">93%</span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Дуудлагын бүртгэл <span>Сүүлийн дуудлагууд</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Дугаар, агент хайх..." />
+          <select class="tbl-filter"><option>Бүх ангилал</option><option>Техникийн дэмжлэг</option><option>Мэдээлэл лавлагаа</option><option>Гомдол</option><option>Захиалга</option></select>
+          <select class="tbl-filter"><option>Бүх агент</option><option>Б. Энхжин</option><option>Д. Оюунаа</option><option>Г. Мөнхбат</option><option>Н. Алтанцэцэг</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Шийдвэрлэгдсэн</option><option>Хүлэгдэж буй</option><option>Дамжуулсан</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📞 Дуудлага бүртгэх',section:'IT',block:'Calls',tableSelector:'#it-callpro-table',fields:[{id:'callId',label:'Дуудлагын ID',placeholder:'D-4898'},{id:'dateTime',label:'Огноо / Цаг',type:'datetime-local'},{id:'phone',label:'Дугаар',placeholder:'+976-9900-0000'},{id:'agent',label:'Агент',type:'select',options:['Б. Энхжин','Д. Оюунаа','Г. Мөнхбат','Н. Алтанцэцэг','Т. Батсайхан']},{id:'category',label:'Ангилал',type:'select',options:['Техникийн дэмжлэг','Мэдээлэл лавлагаа','Гомдол','Захиалга','Бусад']},{id:'duration',label:'Хугацаа (мин:сек)',placeholder:'4:30'},{id:'outcome',label:'Дүгнэлт',placeholder:'Шийдвэрлэгдсэн...'},{id:'status',label:'Төлөв',type:'select',options:['Дууссан','Дамжуулсан','Хариулаагүй','Хүлэгдэж буй']}]})">➕ Дуудлага нэмэх</button>
+        </div>
+        <table class="data-table" id="it-callpro-table" data-live-table="it.calls" data-live-cols="callId,dateTime,phone,agent,category,duration,outcome,status" data-live-local-section="IT" data-live-local-block="Calls">
+          <thead><tr><th>#</th><th>Огноо / Цаг</th><th>Дуудлагын дугаар</th><th>Агент</th><th>Ангилал</th><th>Хугацаа</th><th>Дүгнэлт</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>D-4891</td><td>2025.03.20 09:14</td><td>+976-9911-2233</td><td>Б. Энхжин</td><td>Техникийн дэмжлэг</td><td>6:24 мин</td><td>Шийдвэрлэгдсэн</td><td><span class="badge badge-ok">Дууссан</span></td></tr>
+            <tr><td>D-4892</td><td>2025.03.20 09:32</td><td>+976-9922-4455</td><td>Н. Алтанцэцэг</td><td>Мэдээлэл лавлагаа</td><td>2:10 мин</td><td>Мэдээлэл өгсөн</td><td><span class="badge badge-ok">Дууссан</span></td></tr>
+            <tr><td>D-4893</td><td>2025.03.20 10:05</td><td>+976-9933-6677</td><td>Д. Оюунаа</td><td>Гомдол</td><td>8:45 мин</td><td>Хэлтэст дамжуулсан</td><td><span class="badge badge-warn">Дамжуулсан</span></td></tr>
+            <tr><td>D-4894</td><td>2025.03.20 10:22</td><td>+976-9944-8899</td><td>Г. Мөнхбат</td><td>Захиалга</td><td>3:55 мин</td><td>Захиалга баталсан</td><td><span class="badge badge-ok">Дууссан</span></td></tr>
+            <tr><td>D-4895</td><td>2025.03.20 11:01</td><td>+976-9955-0011</td><td>Т. Батсайхан</td><td>Техникийн дэмжлэг</td><td>4:12 мин</td><td>Шийдвэрлэгдсэн</td><td><span class="badge badge-ok">Дууссан</span></td></tr>
+            <tr><td>D-4896</td><td>2025.03.20 11:30</td><td>+976-9966-2244</td><td>Б. Энхжин</td><td>Мэдээлэл лавлагаа</td><td>1:48 мин</td><td>Мэдээлэл өгсөн</td><td><span class="badge badge-ok">Дууссан</span></td></tr>
+            <tr><td>D-4897</td><td>2025.03.20 13:15</td><td>+976-9977-3355</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="badge badge-danger">Хариулаагүй</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sub-page" id="subp-it-social">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn" onclick="openRecordModal({title:'🖼️ Poster нэмэх',section:'IT',block:'Posters',tableSelector:'#it-posters-table',fields:[{id:'name',label:'Poster нэр',required:true,placeholder:'Нээлтийн зар',span2:true},{id:'type',label:'Төрөл',type:'select',options:['Мэдэгдэл','Арга хэмжээ','Ажлын байр','Брэнд','Бусад']},{id:'size',label:'Хэмжээ',type:'select',options:['1080×1080','1200×630','1080×1920','1920×1080']},{id:'designer',label:'Дизайнер',placeholder:'Б. Нарангэрэл'},{id:'date',label:'Огноо',type:'date'},{id:'impression',label:'Impression',type:'number',placeholder:'0'},{id:'ctr',label:'CTR %',placeholder:'0.0'},{id:'status',label:'Төлөв',type:'select',options:['Нийтлэгдсэн','Зөвшөөрөл хүлээж буй','Ноорог']}]})">🖼️ Poster нэмэх</button>
+        <button class="tbl-action-btn" onclick="openRecordModal({title:'▶️ Reel нэмэх',section:'IT',block:'Reels',tableSelector:'#it-reels-table',fields:[{id:'title',label:'Reel гарчиг',required:true,placeholder:'Танилцуулга видео',span2:true},{id:'category',label:'Ангилал',type:'select',options:['Танилцуулга','Мэдэгдэл','Арга хэмжээ','Ажлын байр','Бусад']},{id:'duration',label:'Хугацаа',placeholder:'0:45'},{id:'publishDate',label:'Нийтлэгдэх огноо',type:'date'},{id:'views',label:'Үзэлт',type:'number',placeholder:'0'},{id:'likes',label:'Like',type:'number',placeholder:'0'},{id:'shares',label:'Share',type:'number',placeholder:'0'},{id:'status',label:'Төлөв',type:'select',options:['Нийтлэгдсэн','Төлөвлөсөн','Ноорог']}]})">▶️ Reel нэмэх</button>
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📝 Нийтлэл бичих',section:'IT',block:'Posts',tableSelector:'#it-posts-table',fields:[{id:'title',label:'Нийтлэлийн агуулга',required:true,placeholder:'Шинэ мэдэгдэл...',span2:true},{id:'date',label:'Нийтлэгдэх огноо',type:'date'},{id:'reach',label:'Хүрэлт',type:'number',placeholder:'0'},{id:'likes',label:'Like',type:'number',placeholder:'0'},{id:'comments',label:'Коммент',type:'number',placeholder:'0'},{id:'shares',label:'Share',type:'number',placeholder:'0'},{id:'status',label:'Төлөв',type:'select',options:['Нийтлэгдсэн','Төлөвлөсөн','Ноорог']}]})">➕ Нийтлэл бичих</button>
+      </div>
+      <!-- Facebook хуудасны тойм -->
+      <div style="display:flex;gap:12px;margin-bottom:18px;">
+        <div class="status-card" style="flex:1;"><span class="status-icon">👥</span><div class="status-info"><div class="status-val">12,480</div><div class="status-lbl">Дагагчид</div></div><span class="status-badge sb-ok">+234 сар</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">▶️</span><div class="status-info"><div class="status-val">124,800</div><div class="status-lbl">Reel үзэлт</div></div><span class="status-badge sb-ok">+18%</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🖼️</span><div class="status-info"><div class="status-val">86,400</div><div class="status-lbl">Poster impression</div></div><span class="status-badge sb-ok">+12%</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">💬</span><div class="status-info"><div class="status-val">47</div><div class="status-lbl">Хариу өгөөгүй</div></div><span class="status-badge sb-warn">Хянах</span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Хүрэлт <span>сүүлийн 30 хоног</span></div>
+          <div class="chart-wrap"><canvas id="fb-reach-chart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Дагагчдын өсөлт <span>сараар</span></div>
+          <div class="chart-wrap"><canvas id="fb-followers-chart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Контентийн ангилал <span>хувиар</span></div>
+          <div class="chart-wrap"><canvas id="fb-post-type-chart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Коммент <span style="color:var(--accent4);">47 хариу өгөөгүй</span></div>
+          <table class="data-table">
+            <thead><tr><th>Хэрэглэгч</th><th>Коммент</th><th>Огноо</th><th>Үйлдэл</th></tr></thead>
+            <tbody>
+              <tr><td>Б. Ганбат</td><td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Та нарт хэрхэн холбогдох вэ?</td><td>Өнөөдөр</td><td><button class="tbl-action-btn" style="font-size:11px;padding:3px 8px;">Хариулах</button></td></tr>
+              <tr><td>Д. Нарантуяа</td><td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ажлын байрны мэдээлэл авах уу?</td><td>Өчигдөр</td><td><button class="tbl-action-btn" style="font-size:11px;padding:3px 8px;">Хариулах</button></td></tr>
+              <tr><td>Т. Мөнхбаатар</td><td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Маш сайхан ажил байна!</td><td>2 өдрийн өмнө</td><td><button class="tbl-action-btn" style="font-size:11px;padding:3px 8px;">Хариулах</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+          <span>Нийтлэлүүд <span>Facebook · 5 нийтлэл</span></span>
+          <button class="tbl-action-btn primary" style="font-size:11px;padding:4px 14px;" onclick="openRecordModal({title:'📝 Нийтлэл бичих',section:'IT',block:'Posts',tableSelector:'#it-posts-table',fields:[{id:'title',label:'Нийтлэлийн агуулга',required:true,placeholder:'Шинэ мэдэгдэл...',span2:true},{id:'date',label:'Нийтлэгдэх огноо',type:'date'},{id:'reach',label:'Хүрэлт',type:'number',placeholder:'0'},{id:'likes',label:'Like',type:'number',placeholder:'0'},{id:'comments',label:'Коммент',type:'number',placeholder:'0'},{id:'shares',label:'Share',type:'number',placeholder:'0'},{id:'status',label:'Төлөв',type:'select',options:['Нийтлэгдсэн','Төлөвлөсөн','Ноорог']}]})">+ Нийтлэл бичих</button>
+        </div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Нийтлэл хайх..." />
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Нийтлэгдсэн</option><option>Төлөвлөсөн</option><option>Ноорог</option></select>
+        </div>
+        <table class="data-table" id="it-posts-table" data-live-table="it.posts" data-live-cols="title,date,reach,likes,comments,shares,status" data-live-local-section="IT" data-live-local-block="Posts">
+          <thead><tr><th>Агуулга</th><th>Огноо</th><th>Хүрэлт</th><th>Like</th><th>Коммент</th><th>Share</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏢 Шинэ оффис нээллээ! Манай баг таныг угтаж байна...</td><td>2025.05.01</td><td>8,420</td><td>312</td><td>48</td><td>97</td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎉 Байгууллагын 10 жилийн ойн арга хэмжээнд урьж байна...</td><td>2025.04.28</td><td>12,100</td><td>587</td><td>124</td><td>203</td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📢 Ажилд авах зар: Хуульч, МТ инженер...</td><td>2025.04.22</td><td>6,830</td><td>145</td><td>32</td><td>78</td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🌱 Нийгмийн хариуцлагын тайлан 2024 гарлаа...</td><td>2025.04.15</td><td>4,210</td><td>98</td><td>17</td><td>41</td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📅 5-р сарын мэдэгдэл: Амралтын цагийн өөрчлөлт...</td><td>2025.05.05</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="badge badge-info">Төлөвлөсөн</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+          <span>Reel <span>18 видео · 124,800 үзэлт</span></span>
+          <button class="tbl-action-btn primary" style="font-size:11px;padding:4px 14px;" onclick="openRecordModal({title:'▶️ Reel нэмэх',section:'IT',block:'Reels',tableSelector:'#it-reels-table',fields:[{id:'title',label:'Reel гарчиг',required:true,placeholder:'Танилцуулга видео',span2:true},{id:'category',label:'Ангилал',type:'select',options:['Танилцуулга','Мэдэгдэл','Арга хэмжээ','Ажлын байр','Бусад']},{id:'duration',label:'Хугацаа',placeholder:'0:45'},{id:'publishDate',label:'Нийтлэгдэх огноо',type:'date'},{id:'views',label:'Үзэлт',type:'number',placeholder:'0'},{id:'likes',label:'Like',type:'number',placeholder:'0'},{id:'shares',label:'Share',type:'number',placeholder:'0'},{id:'status',label:'Төлөв',type:'select',options:['Нийтлэгдсэн','Төлөвлөсөн','Ноорог']}]})">+ Reel нэмэх</button>
+        </div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Reel хайх..." />
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Нийтлэгдсэн</option><option>Төлөвлөсөн</option><option>Ноорог</option></select>
+          <select class="tbl-filter"><option>Бүх ангилал</option><option>Танилцуулга</option><option>Мэдэгдэл</option><option>Арга хэмжээ</option><option>Ажлын байр</option></select>
+        </div>
+        <table class="data-table" id="it-reels-table" data-live-table="it.reels" data-live-cols="title,category,duration,publishDate,views,likes,shares,status" data-live-local-section="IT" data-live-local-block="Reels">
+          <thead><tr><th>Reel гарчиг</th><th>Ангилал</th><th>Хугацаа</th><th>Нийтлэгдсэн</th><th>Үзэлт</th><th>Like</th><th>Share</th><th>Үзэлт %</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>🏢 Шинэ оффисын танилцуулга</td><td>Танилцуулга</td><td>0:45</td><td>2025.05.01</td><td>28,400</td><td>1,240</td><td>890</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:82%;"></div></div><span class="progress-inline-val">82%</span></div></td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td>🎉 10 жилийн ойн тойм</td><td>Арга хэмжээ</td><td>1:00</td><td>2025.04.28</td><td>41,200</td><td>2,380</td><td>1,120</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:91%;"></div></div><span class="progress-inline-val">91%</span></div></td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td>💼 МТ инженер ажлын байрны зар</td><td>Ажлын байр</td><td>0:30</td><td>2025.04.20</td><td>18,600</td><td>342</td><td>214</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:68%;"></div></div><span class="progress-inline-val">68%</span></div></td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td>🌱 Нийгмийн хариуцлага 2024</td><td>Мэдэгдэл</td><td>0:55</td><td>2025.04.15</td><td>14,200</td><td>298</td><td>116</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:59%;"></div></div><span class="progress-inline-val">59%</span></div></td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td>📣 5-р сарын арга хэмжээний урилга</td><td>Арга хэмжээ</td><td>0:40</td><td>2025.05.08</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="badge badge-info">Төлөвлөсөн</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+          <span>Poster <span>34 зураг · 86,400 impression</span></span>
+          <div style="display:flex;gap:8px;">
+            <button class="tbl-action-btn">📥 Татах</button>
+            <button class="tbl-action-btn primary" style="font-size:11px;padding:4px 14px;" onclick="openRecordModal({title:'🖼️ Poster нэмэх',section:'IT',block:'Posters',tableSelector:'#it-posters-table',fields:[{id:'name',label:'Poster нэр',required:true,placeholder:'Нээлтийн зар',span2:true},{id:'type',label:'Төрөл',type:'select',options:['Мэдэгдэл','Арга хэмжээ','Ажлын байр','Брэнд','Бусад']},{id:'size',label:'Хэмжээ',type:'select',options:['1080×1080','1200×630','1080×1920','1920×1080']},{id:'designer',label:'Дизайнер',placeholder:'Б. Нарангэрэл'},{id:'date',label:'Огноо',type:'date'},{id:'impression',label:'Impression',type:'number',placeholder:'0'},{id:'ctr',label:'CTR %',placeholder:'0.0'},{id:'status',label:'Төлөв',type:'select',options:['Нийтлэгдсэн','Зөвшөөрөл хүлээж буй','Ноорог']}]})">+ Poster нэмэх</button>
+          </div>
+        </div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Poster хайх..." />
+          <select class="tbl-filter"><option>Бүх төрөл</option><option>Мэдэгдэл</option><option>Арга хэмжээ</option><option>Ажлын байр</option><option>Брэнд</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Нийтлэгдсэн</option><option>Зөвшөөрөл хүлээж буй</option><option>Ноорог</option></select>
+          <select class="tbl-filter"><option>Бүх хэмжээ</option><option>1080×1080</option><option>1200×630</option><option>1080×1920</option></select>
+        </div>
+        <table class="data-table" id="it-posters-table" data-live-table="it.posters" data-live-cols="name,type,size,designer,date,impression,ctr,status" data-live-local-section="IT" data-live-local-block="Posters">
+          <thead><tr><th>Poster нэр</th><th>Төрөл</th><th>Хэмжээ</th><th>Дизайнер</th><th>Огноо</th><th>Impression</th><th>CTR</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>Шинэ оффис нээлтийн зар</td><td>Мэдэгдэл</td><td>1080×1080</td><td>Б. Нарангэрэл</td><td>2025.05.01</td><td>14,200</td><td>5.8%</td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td>10 жилийн ойн баннер</td><td>Арга хэмжээ</td><td>1200×630</td><td>Д. Энхжаргал</td><td>2025.04.28</td><td>22,800</td><td>6.2%</td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td>МТ инженер ажлын зар</td><td>Ажлын байр</td><td>1080×1080</td><td>Б. Нарангэрэл</td><td>2025.04.20</td><td>9,600</td><td>3.4%</td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td>Байгууллагын профайл зураг</td><td>Брэнд</td><td>1080×1080</td><td>Д. Энхжаргал</td><td>2025.04.10</td><td>18,400</td><td>2.1%</td><td><span class="badge badge-ok">Нийтлэгдсэн</span></td></tr>
+            <tr><td>5-р сарын арга хэмжээний poster</td><td>Арга хэмжээ</td><td>1080×1920</td><td>Б. Нарангэрэл</td><td>2025.05.08</td><td>—</td><td>—</td><td><span class="badge badge-warn">Зөвшөөрөл хүлээж буй</span></td></tr>
+            <tr><td>Нийгмийн хариуцлагын инфографик</td><td>Мэдэгдэл</td><td>1200×630</td><td>Д. Энхжаргал</td><td>2025.05.10</td><td>—</td><td>—</td><td><span class="badge badge-warn">Зөвшөөрөл хүлээж буй</span></td></tr>
+            <tr><td>Байгууллагын ойн лого дизайн</td><td>Брэнд</td><td>1080×1080</td><td>Б. Нарангэрэл</td><td>2025.05.12</td><td>—</td><td>—</td><td><span class="badge badge-warn">Зөвшөөрөл хүлээж буй</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-dept-title">Файл хавсаргах</div>
+    <div class="modal-sub" id="modal-dept-sub">Хэлтсийн тайлан, мэдээллийн файл оруулна уу</div>
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+      ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+      <div class="drop-icon">📂</div>
+      <div class="drop-text">Файлыг энд чирч тавих эсвэл товших</div>
+      <div class="drop-hint">.xlsx, .csv, .pdf, .docx — дээд тал 10MB</div>
+    </div>
+    <input type="file" class="file-input" id="file-input" multiple accept=".xlsx,.csv,.pdf,.docx,.xls" onchange="handleFileSelect(event)" />
+    <div class="file-list" id="file-list"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeUploadModal()">Болих</button>
+      <button class="modal-confirm" id="confirm-upload" onclick="confirmUpload()" disabled>Хавсаргах</button>
+    </div>
+  </div>
+
+
+
+
+<script>
+  // Энэ хуудсанд идэвхтэй байх page id
+  window.PAGE_ID = 'it';
+</script>
+<script src="app.js"></script>
+<script src="./css-bundle.js"></script>
+</body>
+</html>

@@ -1,0 +1,555 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Нийт тойм — Байгууллагын нэгдсэн систем</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- ══ MOBILE OVERLAY ══ -->
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">🏛</div>
+    <div class="logo-texts">
+      <div class="logo-tag">Dashboard v2.1</div>
+      <div class="logo-name">Байгууллагын нэгдсэн систем</div>
+    </div>
+    <button class="collapse-btn" id="collapse-btn" onclick="toggleSidebar()" title="Sidebar хумих">‹</button>
+  </div>
+
+  <!-- Search -->
+  <div class="sidebar-search" style="position:relative;">
+    <div class="search-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="sidebar-search" placeholder="Хайх..." oninput="handleSearch(this.value)" onfocus="showSearchResults()" onblur="setTimeout(hideSearchResults,200)" />
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Нүүр</div>
+    <div class="nav-item active" onclick="showPage('home', this)">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-text">Нийт тойм</span>
+      <span class="nav-tooltip">Нийт тойм</span>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Хэлтсүүд</div>
+
+    <!-- Хүний нөөц -->
+    <div class="nav-group" id="group-hr">
+      <div class="nav-item-parent" onclick="toggleGroup('hr', 'hr')" id="parent-hr">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text">Хүний нөөц</span>
+        <span class="nav-badge">42</span>
+        <span class="file-dot" id="nav-dot-hr" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хүний нөөцийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-hr">
+        <div class="sub-item active" onclick="showSubPage('hr', 'hr-overview', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-staff', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Ажилтны бүртгэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-training', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Сургалт хөгжил</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-docs', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Бичиг хэрэг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-archive', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Архив</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-procurement', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Худалдан авалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-report', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тайлан биелэлт</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хуулийн -->
+    <div class="nav-group" id="group-legal">
+      <div class="nav-item-parent" onclick="toggleGroup('legal', 'legal')" id="parent-legal">
+        <span class="nav-icon">⚖️</span>
+        <span class="nav-text">Хуулийн</span>
+        <span class="nav-badge">18</span>
+        <span class="file-dot" id="nav-dot-legal" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хуулийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-legal">
+        <div class="sub-item active" onclick="showSubPage('legal', 'legal-overview', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-regulations', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Дүрэм журам тушаал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-contracts', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Гэрээ хэлцэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-disputes', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Маргаан өргөдөл гомдол</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- МТ -->
+    <div class="nav-group" id="group-it">
+      <div class="nav-item-parent" onclick="toggleGroup('it', 'it')" id="parent-it">
+        <span class="nav-icon">💻</span>
+        <span class="nav-text">Мэдээлэл, технологи</span>
+        <span class="nav-badge">31</span>
+        <span class="file-dot" id="nav-dot-it" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">МТ хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-it">
+        <div class="sub-item active" onclick="showSubPage('it', 'it-overview', this, 'group-it')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-helpdesk', this, 'group-it')">
+          <span class="sub-dot"></span><span>Helpdesk</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-callpro', this, 'group-it')">
+          <span class="sub-dot"></span><span>Callpro дуудлага</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-social', this, 'group-it')">
+          <span class="sub-dot"></span><span>Сошиал медиа</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Санхүү -->
+    <div class="nav-group" id="group-finance">
+      <div class="nav-item-parent" onclick="toggleGroup('finance', 'finance')" id="parent-finance">
+        <span class="nav-icon">💰</span>
+        <span class="nav-text">Санхүүгийн</span>
+        <span class="nav-badge">24</span>
+        <span class="file-dot" id="nav-dot-finance" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Санхүүгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-finance">
+        <div class="sub-item active" onclick="showSubPage('finance', 'finance-overview', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-budget', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Төсөв, зардал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-income', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Орлого, ашиг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-report', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Санхүүгийн тайлан</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хөрөнгийн -->
+    <div class="nav-group" id="group-asset">
+      <div class="nav-item-parent" onclick="toggleGroup('asset', 'asset')" id="parent-asset">
+        <span class="nav-icon">🏛️</span>
+        <span class="nav-text">Хөрөнгийн удирдлага</span>
+        <span class="nav-badge">19</span>
+        <span class="file-dot" id="nav-dot-asset" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хөрөнгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-asset">
+        <div class="sub-item active" onclick="showSubPage('asset', 'asset-overview', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-list', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Хөрөнгийн бүртгэл</span><span class="sub-badge">19</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-maintenance', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Засвар, үйлчилгээ</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-depreciation', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Элэгдэл тооцоо</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Барилга -->
+    <div class="nav-group" id="group-construction">
+      <div class="nav-item-parent" onclick="toggleGroup('construction', 'construction')" id="parent-construction">
+        <span class="nav-icon">🏗️</span>
+        <span class="nav-text">Барилга, захиалагч</span>
+        <span class="nav-badge">35</span>
+        <span class="file-dot" id="nav-dot-construction" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Барилга хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-construction">
+        <div class="sub-item active" onclick="showSubPage('construction', 'const-overview', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-objects', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Объектийн жагсаалт</span><span class="sub-badge">35</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-progress', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гүйцэтгэлийн явц</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-contracts', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гэрээ, захиалга</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Төслийн менежмент -->
+    <div class="nav-group" id="group-pm">
+      <div class="nav-item-parent" onclick="toggleGroup('pm', 'pm')" id="parent-pm">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">Төслийн менежмент</span>
+        <span class="nav-badge">28</span>
+        <span class="file-dot" id="nav-dot-pm" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Төслийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-pm">
+        <div class="sub-item active" onclick="showSubPage('pm', 'pm-overview', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-active', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Идэвхтэй төслүүд</span><span class="sub-badge">28</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-timeline', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Хуваарь</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-resources', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Нөөц хуваарилалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-risk', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Эрсдэлийн удирдлага</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Газрын -->
+    <div class="nav-group" id="group-land">
+      <div class="nav-item-parent" onclick="toggleGroup('land', 'land')" id="parent-land">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-text">Газрын менежмент</span>
+        <span class="nav-badge">22</span>
+        <span class="file-dot" id="nav-dot-land" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Газрын хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-land">
+        <div class="sub-item active" onclick="showSubPage('land', 'land-overview', this, 'group-land')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-register', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын бүртгэл</span><span class="sub-badge">22</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-map', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын зураг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-lease', this, 'group-land')">
+          <span class="sub-dot"></span><span>Эзэмшил, хэрэглээ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Тохиргоо</div>
+    <div class="nav-item" onclick="showPage('config', this)">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-text">Google Sheets тохиргоо</span>
+      <span class="nav-tooltip">Тохиргоо</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="live-dot"></span>
+    <div class="sidebar-footer-text">
+      <div class="sidebar-clock" id="sidebar-clock"></div>
+      <div style="font-size:10px;margin-top:1px;" id="sidebar-date"></div>
+    </div>
+  </div>
+</aside>
+
+
+<!-- ══ MAIN ══ -->
+<main class="main" id="main">
+    <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-titles">
+        <div class="topbar-page" id="topbar-title">Нийт тойм</div>
+        <div class="topbar-crumb" id="topbar-crumb">home / overview</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <!-- Print -->
+      <button class="tb-btn" onclick="window.print()" title="Хэвлэх">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span class="hide-sm">Хэвлэх</span>
+      </button>
+
+      <!-- Upload -->
+      <button class="tb-btn" id="upload-trigger" onclick="openUploadModal()" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hide-sm">Файл</span>
+      </button>
+
+      <!-- Sheets link -->
+      <a class="tb-btn accent" id="global-sheets-btn" href="#" target="_blank" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" width="13" height="13">
+          <rect width="24" height="24" rx="4" fill="#0F9D58"/>
+          <rect x="5" y="7" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="11" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="15" width="9" height="2" rx="1" fill="white"/>
+        </svg>
+        <span class="hide-sm">Sheets</span>
+      </a>
+
+      <!-- Notifications -->
+      <div class="topbar-notif-wrap">
+        <button class="tb-btn notif-btn" id="notif-btn" onclick="toggleNotif()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-badge" id="notif-count">3</span>
+        </button>
+        <div class="notif-panel" id="notif-panel">
+          <div class="notif-header">
+            <span class="notif-title">Мэдэгдэл</span>
+            <span class="notif-clear" onclick="clearNotifs()">Бүгдийг унших</span>
+          </div>
+          <div id="notif-list">
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent4);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Барилгын хэлтэс 2 объект хоцрогдолтой байна</div>
+                <div class="notif-time">10 минутын өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent3);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Санхүүгийн гүйцэтгэл -5% буурсан байна</div>
+                <div class="notif-time">1 цагийн өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent2);"></div>
+              <div class="notif-body">
+                <div class="notif-text">МТ систем 99.8% ажиллагаатай — Шилдэг</div>
+                <div class="notif-time">3 цагийн өмнө</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme -->
+      <button class="tb-btn" id="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀</span>
+        <span id="theme-label" class="hide-sm">Цайлган</span>
+      </button>
+
+      <!-- User -->
+      <div class="user-badge" onclick="toggleUserMenu()" id="user-badge-wrap">
+        <div class="user-avatar" id="user-avatar" style="background:var(--accent);">A</div>
+        <span id="user-badge-name" class="hide-sm">Admin</span>
+        <div class="user-menu" id="user-menu">
+          <div class="user-menu-header">
+            <div class="user-menu-name" id="umenu-name">Администратор</div>
+            <div class="user-menu-role" id="umenu-role">admin · Бүх хэлтэс</div>
+          </div>
+          <div class="user-menu-item" onclick="toggleTheme();closeUserMenu()">
+            <span id="umenu-theme-icon">☀</span> Өнгөний горим
+          </div>
+          <div class="user-menu-item danger" onclick="doLogout()">
+            <span>⎋</span> Гарах
+          </div>
+        </div>
+      </div>
+
+      <div class="tag" id="topbar-date"></div>
+      <div class="tag" id="live-last-update" style="display:none;background:rgba(45,212,160,0.08);border-color:rgba(45,212,160,0.3);color:var(--accent2);cursor:pointer;" onclick="fetchLiveData(true)" title="Дарж одоо шинэчилнэ"></div>
+    </div>
+  </div>
+
+
+
+  <!-- ══ KPI STRIP ══ -->
+  <!-- ══ KPI STRIP ══ -->
+  <div class="kpi-strip" id="kpi-strip">
+    <div class="kpi-item" style="--kpi-color:#2dd4a0;">
+      <span class="kpi-icon">👥</span>
+      <div class="kpi-info">
+        <div class="kpi-val" data-live="home.kpis.totalEmployees" data-fmt="num">200</div>
+        <div class="kpi-lbl">Нийт ажилтан</div>
+      </div>
+      <span class="kpi-delta kpi-up">↑ +8</span>
+    </div>
+    <div class="kpi-item" style="--kpi-color:#4f8ef7;">
+      <span class="kpi-icon">💰</span>
+      <div class="kpi-info">
+        <div class="kpi-val" data-live="home.kpis.budget" data-fmt="currency_b">₮4.2Т</div>
+        <div class="kpi-lbl">Нийт төсөв</div>
+      </div>
+      <span class="kpi-delta kpi-flat">→</span>
+    </div>
+    <div class="kpi-item" style="--kpi-color:#f5a623;">
+      <span class="kpi-icon">📋</span>
+      <div class="kpi-info">
+        <div class="kpi-val" data-live="home.kpis.projects" data-fmt="num">34</div>
+        <div class="kpi-lbl">Идэвхтэй төсөл</div>
+      </div>
+      <span class="kpi-delta kpi-up">↑ +5</span>
+    </div>
+    <div class="kpi-item" style="--kpi-color:#a78bfa;">
+      <span class="kpi-icon">📊</span>
+      <div class="kpi-info">
+        <div class="kpi-val" data-live="home.kpis.performance" data-fmt="percent">78%</div>
+        <div class="kpi-lbl">Дундаж гүйцэтгэл</div>
+      </div>
+      <span class="kpi-delta kpi-up">↑ +3%</span>
+    </div>
+    <div class="kpi-item" style="--kpi-color:#e05c5c;">
+      <span class="kpi-icon">⚠️</span>
+      <div class="kpi-info">
+        <div class="kpi-val" data-live="construction.kpis.delayed" data-fmt="num">2</div>
+        <div class="kpi-lbl">Хоцрогдол</div>
+      </div>
+      <span class="kpi-delta kpi-down">↓ Анхаарах</span>
+    </div>
+    <div class="kpi-item" style="--kpi-color:#2dd4a0;">
+      <span class="kpi-icon">💻</span>
+      <div class="kpi-info">
+        <div class="kpi-val" data-live="it.kpis.uptime" data-fmt="percent">99.8%</div>
+        <div class="kpi-lbl">Системийн ажиллагаа</div>
+      </div>
+      <span class="kpi-delta kpi-up">↑ Шилдэг</span>
+    </div>
+    <div class="kpi-item" style="--kpi-color:#f472b6;">
+      <span class="kpi-icon">🗺️</span>
+      <div class="kpi-info">
+        <div class="kpi-val" data-live="land.kpis.registrationPct" data-fmt="percent">76%</div>
+        <div class="kpi-lbl">Газрын бүртгэл</div>
+      </div>
+      <span class="kpi-delta kpi-up">↑ +4%</span>
+    </div>
+    <div class="kpi-item" style="--kpi-color:#f5a623;">
+      <span class="kpi-icon">🏛️</span>
+      <div class="kpi-info">
+        <div class="kpi-val" data-live="asset.kpis.totalAssets" data-fmt="num">8,420</div>
+        <div class="kpi-lbl">Хөрөнгийн тоо</div>
+      </div>
+      <span class="kpi-delta kpi-up">↑ Бүрэн</span>
+    </div>
+  </div>
+
+  <!-- ══ HOME PAGE ══ -->
+  <div class="page active" id="page-home">
+    <div class="metrics-grid">
+      <div class="metric-card c-blue">
+        <div class="metric-label">Нийт ажилтан</div>
+        <div class="metric-value">200</div>
+        <div class="metric-sub">8 хэлтэс</div>
+        <div class="metric-trend trend-up">↑ +8 энэ улирал</div>
+        <div class="metric-spark"><canvas id="spark-employee"></canvas></div>
+      </div>
+      <div class="metric-card c-green">
+        <div class="metric-label">Нийт төсөв</div>
+        <div class="metric-value">₮4.2Т</div>
+        <div class="metric-sub">Батлагдсан жилийн</div>
+        <div class="metric-trend trend-flat">→ Хэвийн</div>
+        <div class="metric-spark"><canvas id="spark-budget"></canvas></div>
+      </div>
+      <div class="metric-card c-amber">
+        <div class="metric-label">Идэвхтэй төсөл</div>
+        <div class="metric-value">34</div>
+        <div class="metric-sub">12 дуусч байна</div>
+        <div class="metric-trend trend-up">↑ +5 нэмэгдсэн</div>
+        <div class="metric-spark"><canvas id="spark-projects"></canvas></div>
+      </div>
+      <div class="metric-card c-purple">
+        <div class="metric-label">Дундаж гүйцэтгэл</div>
+        <div class="metric-value">78%</div>
+        <div class="metric-sub">Бүх хэлтэс</div>
+        <div class="metric-trend trend-up">↑ +3% өмнөх улирал</div>
+        <div class="metric-spark"><canvas id="spark-perf"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert-strip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Барилгын хэлтэсийн 2 объект хоцрогдолтой — нэн даруй анхаарал хандуулна уу
+    </div>
+    <div class="alert-strip warn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Санхүүгийн ашиг IV улирлаас буурсан — ₮30M (-14%)
+    </div>
+
+    <!-- Gauge row -->
+    <div class="section-title">Хэлтсийн гүйцэтгэлийн үзүүлэлт</div>
+    <div class="gauge-grid" id="gauge-grid"></div>
+
+    <div class="section-title">Хэлтсийн тойм — товшиж дэлгэрэнгүй үзнэ үү</div>
+    <div class="dept-overview-grid" id="dept-ov-grid"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Хэлтсийн гүйцэтгэл <span>IV улирал 2025</span></div>
+        <div id="dept-progress-rows"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Нийт зардлын хуваарилалт <span>сая₮</span></div>
+        <div class="chart-wrap"><canvas id="home-pie"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Улирлын дундаж гүйцэтгэл <span>%</span></div>
+      <div class="chart-wrap"><canvas id="home-line"></canvas></div>
+    </div>
+  </div>
+
+
+
+</main>
+
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-dept-title">Файл хавсаргах</div>
+    <div class="modal-sub" id="modal-dept-sub">Хэлтсийн тайлан, мэдээллийн файл оруулна уу</div>
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+      ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+      <div class="drop-icon">📂</div>
+      <div class="drop-text">Файлыг энд чирч тавих эсвэл товших</div>
+      <div class="drop-hint">.xlsx, .csv, .pdf, .docx — дээд тал 10MB</div>
+    </div>
+    <input type="file" class="file-input" id="file-input" multiple accept=".xlsx,.csv,.pdf,.docx,.xls" onchange="handleFileSelect(event)" />
+    <div class="file-list" id="file-list"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeUploadModal()">Болих</button>
+      <button class="modal-confirm" id="confirm-upload" onclick="confirmUpload()" disabled>Хавсаргах</button>
+    </div>
+  </div>
+
+
+
+
+<script>
+  // Энэ хуудсанд идэвхтэй байх page id
+  window.PAGE_ID = 'home';
+</script>
+<script src="app.js"></script>
+<script src="./css-bundle.js"></script>
+</body>
+</html>

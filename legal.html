@@ -1,0 +1,1106 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Хуулийн — Байгууллагын нэгдсэн систем</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- ══ MOBILE OVERLAY ══ -->
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">🏛</div>
+    <div class="logo-texts">
+      <div class="logo-tag">Dashboard v2.1</div>
+      <div class="logo-name">Байгууллагын нэгдсэн систем</div>
+    </div>
+    <button class="collapse-btn" id="collapse-btn" onclick="toggleSidebar()" title="Sidebar хумих">‹</button>
+  </div>
+
+  <!-- Search -->
+  <div class="sidebar-search" style="position:relative;">
+    <div class="search-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="sidebar-search" placeholder="Хайх..." oninput="handleSearch(this.value)" onfocus="showSearchResults()" onblur="setTimeout(hideSearchResults,200)" />
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Нүүр</div>
+    <div class="nav-item active" onclick="showPage('home', this)">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-text">Нийт тойм</span>
+      <span class="nav-tooltip">Нийт тойм</span>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Хэлтсүүд</div>
+
+    <!-- Хүний нөөц -->
+    <div class="nav-group" id="group-hr">
+      <div class="nav-item-parent" onclick="toggleGroup('hr', 'hr')" id="parent-hr">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text">Хүний нөөц</span>
+        <span class="nav-badge">42</span>
+        <span class="file-dot" id="nav-dot-hr" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хүний нөөцийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-hr">
+        <div class="sub-item active" onclick="showSubPage('hr', 'hr-overview', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-staff', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Ажилтны бүртгэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-training', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Сургалт хөгжил</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-docs', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Бичиг хэрэг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-archive', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Архив</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-procurement', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Худалдан авалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-report', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тайлан биелэлт</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хуулийн -->
+    <div class="nav-group" id="group-legal">
+      <div class="nav-item-parent" onclick="toggleGroup('legal', 'legal')" id="parent-legal">
+        <span class="nav-icon">⚖️</span>
+        <span class="nav-text">Хуулийн</span>
+        <span class="nav-badge">18</span>
+        <span class="file-dot" id="nav-dot-legal" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хуулийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-legal">
+        <div class="sub-item active" onclick="showSubPage('legal', 'legal-overview', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-regulations', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Дүрэм журам тушаал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-contracts', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Гэрээ хэлцэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-disputes', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Маргаан өргөдөл гомдол</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- МТ -->
+    <div class="nav-group" id="group-it">
+      <div class="nav-item-parent" onclick="toggleGroup('it', 'it')" id="parent-it">
+        <span class="nav-icon">💻</span>
+        <span class="nav-text">Мэдээлэл, технологи</span>
+        <span class="nav-badge">31</span>
+        <span class="file-dot" id="nav-dot-it" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">МТ хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-it">
+        <div class="sub-item active" onclick="showSubPage('it', 'it-overview', this, 'group-it')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-helpdesk', this, 'group-it')">
+          <span class="sub-dot"></span><span>Helpdesk</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-callpro', this, 'group-it')">
+          <span class="sub-dot"></span><span>Callpro дуудлага</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-social', this, 'group-it')">
+          <span class="sub-dot"></span><span>Сошиал медиа</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Санхүү -->
+    <div class="nav-group" id="group-finance">
+      <div class="nav-item-parent" onclick="toggleGroup('finance', 'finance')" id="parent-finance">
+        <span class="nav-icon">💰</span>
+        <span class="nav-text">Санхүүгийн</span>
+        <span class="nav-badge">24</span>
+        <span class="file-dot" id="nav-dot-finance" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Санхүүгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-finance">
+        <div class="sub-item active" onclick="showSubPage('finance', 'finance-overview', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-budget', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Төсөв, зардал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-income', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Орлого, ашиг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-report', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Санхүүгийн тайлан</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хөрөнгийн -->
+    <div class="nav-group" id="group-asset">
+      <div class="nav-item-parent" onclick="toggleGroup('asset', 'asset')" id="parent-asset">
+        <span class="nav-icon">🏛️</span>
+        <span class="nav-text">Хөрөнгийн удирдлага</span>
+        <span class="nav-badge">19</span>
+        <span class="file-dot" id="nav-dot-asset" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хөрөнгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-asset">
+        <div class="sub-item active" onclick="showSubPage('asset', 'asset-overview', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-list', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Хөрөнгийн бүртгэл</span><span class="sub-badge">19</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-maintenance', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Засвар, үйлчилгээ</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-depreciation', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Элэгдэл тооцоо</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Барилга -->
+    <div class="nav-group" id="group-construction">
+      <div class="nav-item-parent" onclick="toggleGroup('construction', 'construction')" id="parent-construction">
+        <span class="nav-icon">🏗️</span>
+        <span class="nav-text">Барилга, захиалагч</span>
+        <span class="nav-badge">35</span>
+        <span class="file-dot" id="nav-dot-construction" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Барилга хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-construction">
+        <div class="sub-item active" onclick="showSubPage('construction', 'const-overview', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-objects', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Объектийн жагсаалт</span><span class="sub-badge">35</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-progress', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гүйцэтгэлийн явц</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-contracts', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гэрээ, захиалга</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Төслийн менежмент -->
+    <div class="nav-group" id="group-pm">
+      <div class="nav-item-parent" onclick="toggleGroup('pm', 'pm')" id="parent-pm">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">Төслийн менежмент</span>
+        <span class="nav-badge">28</span>
+        <span class="file-dot" id="nav-dot-pm" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Төслийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-pm">
+        <div class="sub-item active" onclick="showSubPage('pm', 'pm-overview', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-active', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Идэвхтэй төслүүд</span><span class="sub-badge">28</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-timeline', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Хуваарь</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-resources', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Нөөц хуваарилалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-risk', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Эрсдэлийн удирдлага</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Газрын -->
+    <div class="nav-group" id="group-land">
+      <div class="nav-item-parent" onclick="toggleGroup('land', 'land')" id="parent-land">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-text">Газрын менежмент</span>
+        <span class="nav-badge">22</span>
+        <span class="file-dot" id="nav-dot-land" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Газрын хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-land">
+        <div class="sub-item active" onclick="showSubPage('land', 'land-overview', this, 'group-land')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-register', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын бүртгэл</span><span class="sub-badge">22</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-map', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын зураг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-lease', this, 'group-land')">
+          <span class="sub-dot"></span><span>Эзэмшил, хэрэглээ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Тохиргоо</div>
+    <div class="nav-item" onclick="showPage('config', this)">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-text">Google Sheets тохиргоо</span>
+      <span class="nav-tooltip">Тохиргоо</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="live-dot"></span>
+    <div class="sidebar-footer-text">
+      <div class="sidebar-clock" id="sidebar-clock"></div>
+      <div style="font-size:10px;margin-top:1px;" id="sidebar-date"></div>
+    </div>
+  </div>
+</aside>
+
+
+<!-- ══ MAIN ══ -->
+<main class="main" id="main">
+    <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-titles">
+        <div class="topbar-page" id="topbar-title">Нийт тойм</div>
+        <div class="topbar-crumb" id="topbar-crumb">home / overview</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <!-- Print -->
+      <button class="tb-btn" onclick="window.print()" title="Хэвлэх">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span class="hide-sm">Хэвлэх</span>
+      </button>
+
+      <!-- Upload -->
+      <button class="tb-btn" id="upload-trigger" onclick="openUploadModal()" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hide-sm">Файл</span>
+      </button>
+
+      <!-- Sheets link -->
+      <a class="tb-btn accent" id="global-sheets-btn" href="#" target="_blank" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" width="13" height="13">
+          <rect width="24" height="24" rx="4" fill="#0F9D58"/>
+          <rect x="5" y="7" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="11" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="15" width="9" height="2" rx="1" fill="white"/>
+        </svg>
+        <span class="hide-sm">Sheets</span>
+      </a>
+
+      <!-- Notifications -->
+      <div class="topbar-notif-wrap">
+        <button class="tb-btn notif-btn" id="notif-btn" onclick="toggleNotif()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-badge" id="notif-count">3</span>
+        </button>
+        <div class="notif-panel" id="notif-panel">
+          <div class="notif-header">
+            <span class="notif-title">Мэдэгдэл</span>
+            <span class="notif-clear" onclick="clearNotifs()">Бүгдийг унших</span>
+          </div>
+          <div id="notif-list">
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent4);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Барилгын хэлтэс 2 объект хоцрогдолтой байна</div>
+                <div class="notif-time">10 минутын өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent3);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Санхүүгийн гүйцэтгэл -5% буурсан байна</div>
+                <div class="notif-time">1 цагийн өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent2);"></div>
+              <div class="notif-body">
+                <div class="notif-text">МТ систем 99.8% ажиллагаатай — Шилдэг</div>
+                <div class="notif-time">3 цагийн өмнө</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme -->
+      <button class="tb-btn" id="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀</span>
+        <span id="theme-label" class="hide-sm">Цайлган</span>
+      </button>
+
+      <!-- User -->
+      <div class="user-badge" onclick="toggleUserMenu()" id="user-badge-wrap">
+        <div class="user-avatar" id="user-avatar" style="background:var(--accent);">A</div>
+        <span id="user-badge-name" class="hide-sm">Admin</span>
+        <div class="user-menu" id="user-menu">
+          <div class="user-menu-header">
+            <div class="user-menu-name" id="umenu-name">Администратор</div>
+            <div class="user-menu-role" id="umenu-role">admin · Бүх хэлтэс</div>
+          </div>
+          <div class="user-menu-item" onclick="toggleTheme();closeUserMenu()">
+            <span id="umenu-theme-icon">☀</span> Өнгөний горим
+          </div>
+          <div class="user-menu-item danger" onclick="doLogout()">
+            <span>⎋</span> Гарах
+          </div>
+        </div>
+      </div>
+
+      <div class="tag" id="topbar-date"></div>
+      <div class="tag" id="live-last-update" style="display:none;background:rgba(45,212,160,0.08);border-color:rgba(45,212,160,0.3);color:var(--accent2);cursor:pointer;" onclick="fetchLiveData(true)" title="Дарж одоо шинэчилнэ"></div>
+    </div>
+  </div>
+
+
+  <div class="page" id="page-legal">
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="showSubTab('legal','legal-overview',this)">📊 Тойм</div>
+      <div class="sub-tab" onclick="showSubTab('legal','legal-regulations',this)">📋 Дүрэм журам тушаал</div>
+      <div class="sub-tab" onclick="showSubTab('legal','legal-contracts',this)">📄 Гэрээ хэлцэл</div>
+      <div class="sub-tab" onclick="showSubTab('legal','legal-disputes',this)">⚔️ Маргаан өргөдөл гомдол</div>
+    </div>
+    <div class="sub-page active" id="subp-legal-overview">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'⚖️ KPI шинэчлэх — Хуулийн хэлтэс',section:'Legal',kpiMode:true,fields:[{id:'totalEmployees',label:'Нийт ажилтан',type:'number',placeholder:'18'},{id:'disputes',label:'Идэвхтэй маргаан',type:'number',placeholder:'6'},{id:'wonCases',label:'Хожсон хэрэг',type:'number',placeholder:'14'},{id:'activeContracts',label:'Идэвхтэй гэрээ',type:'number',placeholder:'21'},{id:'complianceRate',label:'Дагаж мөрдөлт %',type:'number',placeholder:'94'},{id:'performance',label:'Гүйцэтгэл %',type:'number',placeholder:'72'}]})">📊 KPI шинэчлэх</button>
+        <button class="tbl-action-btn" onclick="openChartPanel({title:'📈 Хуулийн хэлтэс — График',section:'Legal',pageId:'legal',charts:[{key:'cases',canvasId:'legal-bar',datasets:[{name:'Гэрээ',fallback:[12,15,18,21]},{name:'Маргаан',fallback:[3,5,4,6]},{name:'Шийдвэрлэсэн',fallback:[10,12,14,13]}]},{key:'costs',canvasId:'legal-line',datasets:[{name:'Зардал',fallback:[45,48,52,55]}]}]})">📈 График шинэчлэх</button>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card c-blue"><div class="metric-label">Нийт ажилтан</div><div class="metric-value" data-live="legal.kpis.totalEmployees">18</div><div class="metric-sub">Хуульч: 12, туслах: 6</div><div class="metric-trend trend-flat">→ Хэвийн</div></div>
+        <div class="metric-card c-amber"><div class="metric-label">Идэвхтэй маргаан</div><div class="metric-value" data-live="legal.kpis.disputes">6</div><div class="metric-sub">Шийдвэрлэлт хүлээж байна</div><div class="metric-trend trend-down">↓ +4 нэмэгдсэн</div></div>
+        <div class="metric-card c-green"><div class="metric-label">Хожсон хэрэг</div><div class="metric-value" data-live="legal.kpis.wonCases">14</div><div class="metric-sub">Жилийн нийт</div><div class="metric-trend trend-up">↑ 67% шийдвэрлэлт</div></div>
+        <div class="metric-card c-purple"><div class="metric-label">Идэвхтэй гэрээ</div><div class="metric-value" data-live="legal.kpis.activeContracts">21</div><div class="metric-sub">2025 он нийт</div><div class="metric-trend trend-up">↑ +3</div></div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card c-red"><div class="metric-label">Гүйцэтгэл</div><div class="metric-value" data-live="legal.kpis.performance" data-fmt="percent">72%</div><div class="metric-sub">Хэлтсийн гүйцэтгэл</div><div class="metric-trend trend-flat">→ Тогтвортой</div></div>
+        <div class="metric-card c-green"><div class="metric-label">Дагаж мөрдөлт</div><div class="metric-value" data-live="legal.kpis.complianceRate" data-fmt="percent">94%</div><div class="metric-sub">Compliance rate</div><div class="metric-trend trend-up">↑ +4%</div></div>
+        <div class="metric-card c-blue"><div class="metric-label">Гэрээний эргэлт</div><div class="metric-value">₮3.4Т</div><div class="metric-sub">Жилийн нийт дүн</div><div class="metric-trend trend-up">↑ +18%</div></div>
+        <div class="metric-card c-amber"><div class="metric-label">Дундаж шийдвэрлэх хугацаа</div><div class="metric-value">42 хоног</div><div class="metric-sub">Гэрээ, хэрэг</div><div class="metric-trend trend-up">↑ -8 хоног</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card"><div class="card-title">Хэргийн динамик <span>улирлаар</span></div><div class="chart-wrap"><canvas id="legal-bar"></canvas></div></div>
+        <div class="card"><div class="card-title">Зардлын өөрчлөлт <span>сая₮</span></div><div class="chart-wrap"><canvas id="legal-line"></canvas></div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Хэргийн ангилал <span>нийт 70</span></div>
+          <div class="chart-wrap"><canvas id="legal-type-pie"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Хуульчдын ачаалал <span>хэрэг/хуульч</span></div>
+          <div style="padding:10px 0;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <div style="width:120px;font-size:11px;color:var(--text);display:flex;align-items:center;gap:6px;"><span class="avatar-circle avatar-sm" style="background:#2dd4a0;">НО</span>Н. Оюун</div>
+              <div style="flex:1;height:18px;background:var(--bg4);border-radius:4px;overflow:hidden;"><div style="height:100%;width:85%;background:linear-gradient(90deg,var(--accent4),#f0908f);border-radius:4px;"></div></div>
+              <div style="width:60px;font-size:11px;font-family:var(--mono);text-align:right;color:var(--text);">17 хэрэг</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <div style="width:120px;font-size:11px;color:var(--text);display:flex;align-items:center;gap:6px;"><span class="avatar-circle avatar-sm" style="background:#f5a623;">СБ</span>С. Бат-Э.</div>
+              <div style="flex:1;height:18px;background:var(--bg4);border-radius:4px;overflow:hidden;"><div style="height:100%;width:70%;background:linear-gradient(90deg,var(--accent3),#ffd166);border-radius:4px;"></div></div>
+              <div style="width:60px;font-size:11px;font-family:var(--mono);text-align:right;color:var(--text);">14 хэрэг</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <div style="width:120px;font-size:11px;color:var(--text);display:flex;align-items:center;gap:6px;"><span class="avatar-circle avatar-sm" style="background:#a78bfa;">ЛА</span>Л. Алтай</div>
+              <div style="flex:1;height:18px;background:var(--bg4);border-radius:4px;overflow:hidden;"><div style="height:100%;width:60%;background:linear-gradient(90deg,var(--accent),#7eb3fa);border-radius:4px;"></div></div>
+              <div style="width:60px;font-size:11px;font-family:var(--mono);text-align:right;color:var(--text);">12 хэрэг</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <div style="width:120px;font-size:11px;color:var(--text);display:flex;align-items:center;gap:6px;"><span class="avatar-circle avatar-sm" style="background:#f472b6;">СА</span>С. Амарс.</div>
+              <div style="flex:1;height:18px;background:var(--bg4);border-radius:4px;overflow:hidden;"><div style="height:100%;width:50%;background:linear-gradient(90deg,var(--accent2),#5ef5d4);border-radius:4px;"></div></div>
+              <div style="width:60px;font-size:11px;font-family:var(--mono);text-align:right;color:var(--text);">10 хэрэг</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <div style="width:120px;font-size:11px;color:var(--text);display:flex;align-items:center;gap:6px;"><span class="avatar-circle avatar-sm" style="background:#e05c5c;">ЦГ</span>Ц. Ганцэцэг</div>
+              <div style="flex:1;height:18px;background:var(--bg4);border-radius:4px;overflow:hidden;"><div style="height:100%;width:45%;background:linear-gradient(90deg,var(--accent2),#5ef5d4);border-radius:4px;"></div></div>
+              <div style="width:60px;font-size:11px;font-family:var(--mono);text-align:right;color:var(--text);">9 хэрэг</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:120px;font-size:11px;color:var(--text);display:flex;align-items:center;gap:6px;"><span class="avatar-circle avatar-sm" style="background:#4f8ef7;">БТ</span>Б. Төмөр</div>
+              <div style="flex:1;height:18px;background:var(--bg4);border-radius:4px;overflow:hidden;"><div style="height:100%;width:35%;background:linear-gradient(90deg,var(--accent2),#5ef5d4);border-radius:4px;"></div></div>
+              <div style="width:60px;font-size:11px;font-family:var(--mono);text-align:right;color:var(--text);">7 хэрэг</div>
+            </div>
+            <div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--border);font-size:10px;color:var(--text3);display:flex;gap:16px;">
+              <span>Дундаж ачаалал: <strong style="color:var(--text);">11.5 хэрэг/хуульч</strong></span>
+              <span>Максимум: <strong style="color:var(--accent4);">17</strong></span>
+              <span>Хуваарилалт: <strong style="color:var(--text);">70%</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Сүүлийн үйл ажиллагаа <span>Legal</span></div>
+        <div class="activity-feed">
+          <div class="activity-item">
+            <div class="activity-icon ai-green">✅</div>
+            <div class="activity-content">
+              <div class="activity-title">Хэрэг #L-0042 амжилттай шийдэгдсэн</div>
+              <div class="activity-meta">Н.Оюун · Гэрээний маргаан · Хожсон ₮12M</div>
+            </div>
+            <div class="activity-time">1 цагийн өмнө</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-blue">📄</div>
+            <div class="activity-content">
+              <div class="activity-title">Шинэ гэрээ G-2025-021 бүртгэгдсэн</div>
+              <div class="activity-meta">Хангамжийн гэрээ · ₮85M · Б Компани</div>
+            </div>
+            <div class="activity-time">3 цагийн өмнө</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-amber">⚠️</div>
+            <div class="activity-content">
+              <div class="activity-title">5 гэрээ 30 хоногийн дотор дуусна</div>
+              <div class="activity-meta">Сэрэмжлүүлэг · Автомат систем</div>
+            </div>
+            <div class="activity-time">Өнөөдөр</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-red">⚖</div>
+            <div class="activity-content">
+              <div class="activity-title">Шүүх хурал — Хэрэг #L-0055</div>
+              <div class="activity-meta">2025.04.28 10:00 · Дүүргийн шүүх</div>
+            </div>
+            <div class="activity-time">Өнөөдөр</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-purple">✍</div>
+            <div class="activity-content">
+              <div class="activity-title">Гарын үсэг шаардлагатай (3 гэрээ)</div>
+              <div class="activity-meta">Дэд захирал · Хүлээгдэж буй</div>
+            </div>
+            <div class="activity-time">Өчигдөр</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-green">📋</div>
+            <div class="activity-content">
+              <div class="activity-title">Compliance шалгалт амжилттай дууссан</div>
+              <div class="activity-meta">Хөдөлмөрийн хууль · 100% дагаж мөрдлөө</div>
+            </div>
+            <div class="activity-time">2 өдрийн өмнө</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-legal-contracts">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📑 Гэрээ бүртгэх',section:'Legal',block:'Contracts',tableSelector:'#contracts-table',fields:[{id:'num',label:'Дугаар',placeholder:'G-2026-021'},{id:'name',label:'Гэрээний нэр',required:true,placeholder:'Гэрээний агуулга'},{id:'type',label:'Төрөл',type:'select',options:['Барилга','МТ','Хангамж','Лизинг','Зөвлөх','Зээл','Түрээс','Худалдаа','Хөдөлмөр','Даатгал','Бусад']},{id:'party',label:'Харилцагч тал',placeholder:'А ХХК'},{id:'amount',label:'Дүн (сая₮)',type:'number',placeholder:'50'},{id:'currency',label:'Валют',type:'select',options:['MNT','USD','EUR','CNY']},{id:'start',label:'Эхлэх',type:'date'},{id:'end',label:'Дуусах',type:'date'},{id:'lawyer',label:'Хариуцсан хуульч',type:'select',options:['Н.Оюун','С.Бат-Эрдэнэ','Л.Алтай','С.Амарсанаа','Ц.Ганцэцэг','Б.Төмөр']},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Дуусах дөхсөн','Дууссан','Түдгэлзсэн']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Гэрээ нэмэх</button>
+      </div>
+      <!-- KPI cards -->
+      <div class="status-grid" style="margin-bottom:18px;">
+        <div class="status-card"><span class="status-icon">📄</span><div class="status-info"><div class="status-val">66</div><div class="status-lbl">Нийт гэрээ</div></div><span class="status-badge sb-ok">2025 он</span></div>
+        <div class="status-card"><span class="status-icon">✍️</span><div class="status-info"><div class="status-val">21</div><div class="status-lbl">IV улирал</div></div><span class="status-badge sb-ok">Шинэ</span></div>
+        <div class="status-card"><span class="status-icon">⏳</span><div class="status-info"><div class="status-val">5</div><div class="status-lbl">Хугацаа дуусах</div></div><span class="status-badge sb-warn">Анхаарах</span></div>
+      </div>
+
+      <!-- Contract sub-tabs -->
+      <div class="contract-tabs">
+        <div class="ctab active" onclick="switchCtab('clist',this)">📋 Гэрээний жагсаалт</div>
+        <div class="ctab" onclick="switchCtab('cnew',this)">➕ Гэрээ хийх</div>
+        <div class="ctab" onclick="switchCtab('cmortgage',this)">🏠 Орон сууцны зээлийн хавсралт</div>
+        <div class="ctab" onclick="switchCtab('cannex',this)">🧮 Хавсралт тооцоол</div>
+      </div>
+
+      <!-- LIST TAB -->
+      <div class="ctab-content active" id="ctab-clist">
+        <div class="card"><div class="card-title">Гэрээний жагсаалт <span>66 нийт</span></div>
+          <div class="table-toolbar">
+            <input type="text" class="tbl-search" placeholder="🔍 Гэрээний дугаар, нэр, харилцагчаар хайх..." />
+            <select class="tbl-filter"><option>Бүх төрөл</option><option>Барилга</option><option>МТ</option><option>Хангамж</option><option>Лизинг</option><option>Зөвлөх үйлчилгээ</option><option>Зээл</option></select>
+            <select class="tbl-filter"><option>Бүх төлөв</option><option>Хүчинтэй</option><option>Дуусах</option><option>Дууссан</option><option>Түдгэлзсэн</option></select>
+            <select class="tbl-filter"><option>Бүх валют</option><option>MNT</option><option>USD</option><option>EUR</option><option>CNY</option></select>
+            <button class="tbl-action-btn primary">📥 Excel экспорт</button>
+            <button class="tbl-action-btn" onclick="openRecordModal({title:'📑 Гэрээ бүртгэх',section:'Legal',block:'Contracts',tableSelector:'#contracts-table',fields:[{id:'num',label:'Дугаар',placeholder:'G-2026-021'},{id:'name',label:'Гэрээний нэр',required:true,placeholder:'Гэрээний агуулга'},{id:'type',label:'Төрөл',type:'select',options:['Барилга','МТ','Хангамж','Лизинг','Зөвлөх','Зээл','Түрээс','Худалдаа','Хөдөлмөр','Даатгал','Бусад']},{id:'party',label:'Харилцагч тал',placeholder:'А ХХК'},{id:'amount',label:'Дүн (сая₮)',type:'number',placeholder:'50'},{id:'currency',label:'Валют',type:'select',options:['MNT','USD','EUR','CNY']},{id:'start',label:'Эхлэх',type:'date'},{id:'end',label:'Дуусах',type:'date'},{id:'lawyer',label:'Хариуцсан хуульч',type:'select',options:['Н.Оюун','С.Бат-Эрдэнэ','Л.Алтай','С.Амарсанаа','Ц.Ганцэцэг','Б.Төмөр']},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Дуусах дөхсөн','Дууссан','Түдгэлзсэн']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Гэрээ нэмэх</button>
+          </div>
+          <table class="data-table" id="contracts-table" data-live-table="legal.contracts" data-live-cols="num,name,type,party,amount,currency,start,end,lawyer,status,notes" data-live-local-section="Legal" data-live-local-block="Contracts">
+            <thead><tr><th class="sortable">№</th><th class="sortable">Нэр</th><th class="sortable">Төрөл</th><th class="sortable">Талууд</th><th class="sortable">Дүн (сая₮)</th><th class="sortable">Эхлэх</th><th class="sortable">Дуусах</th><th>Хариуцагч</th><th>Төлөв</th><th>Үйлдэл</th></tr></thead>
+            <tbody id="contracts-tbody">
+              <tr><td>G-2025-001</td><td>Барилгын гүйцэтгэлийн гэрээ</td><td>Барилга</td><td>А Компани</td><td>450</td><td>2025.01.01</td><td>2025.12.31</td><td>Н.Оюун</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn" onclick="loadContractToAnnex('G-2025-001','Барилгын гүйцэтгэлийн гэрээ','А Компани',450)">🧮</button></td></tr>
+              <tr><td>G-2025-002</td><td>МТ үйлчилгээний гэрээ</td><td>МТ</td><td>Б Компани</td><td>85</td><td>2025.01.15</td><td>2025.06.30</td><td>С.Бат-Э.</td><td><span class="badge badge-warn">Дуусах</span></td><td><button class="annex-act-btn" onclick="loadContractToAnnex('G-2025-002','МТ үйлчилгээний гэрээ','Б Компани',85)">🧮</button></td></tr>
+              <tr><td>G-2025-003</td><td>Хангамжийн гэрээ</td><td>Хангамж</td><td>В Компани</td><td>120</td><td>2025.02.01</td><td>2025.09.15</td><td>Л.Алтай</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn" onclick="loadContractToAnnex('G-2025-003','Хангамжийн гэрээ','В Компани',120)">🧮</button></td></tr>
+              <tr><td>G-2024-045</td><td>Лизингийн гэрээ</td><td>Лизинг</td><td>Г Банк</td><td>280</td><td>2024.04.01</td><td>2026.03.01</td><td>Н.Оюун</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn" onclick="loadContractToAnnex('G-2024-045','Лизингийн гэрээ','Г Банк',280)">🧮</button></td></tr>
+              <tr><td>G-2025-004</td><td>Зөвлөх үйлчилгээний гэрээ</td><td>Зөвлөх</td><td>Д Зөвлөх ХХК</td><td>45</td><td>2025.02.15</td><td>2025.08.15</td><td>С.Амарс.</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+              <tr><td>G-2025-005</td><td>Орон сууцны зээлийн гэрээ</td><td>Зээл</td><td>Голомт банк</td><td>180</td><td>2025.03.01</td><td>2040.03.01</td><td>Ц.Ганцэцэг</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+              <tr><td>G-2025-006</td><td>Хөдөлмөрийн гэрээ (SE лидер)</td><td>Хөдөлмөр</td><td>Хувь хүн</td><td>—</td><td>2025.03.15</td><td>—</td><td>Л.Алтай</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+              <tr><td>G-2025-007</td><td>Түрээсийн гэрээ (Оффис)</td><td>Түрээс</td><td>Е Properties</td><td>24</td><td>2025.01.01</td><td>2027.12.31</td><td>Н.Оюун</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+              <tr><td>G-2025-008</td><td>Дата төвийн түрээс</td><td>Түрээс</td><td>Ж Cloud</td><td>68</td><td>2025.04.01</td><td>2028.03.31</td><td>С.Бат-Э.</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+              <tr><td>G-2025-009</td><td>Даатгалын гэрээ (Комбинэ)</td><td>Даатгал</td><td>З Даатгал</td><td>32</td><td>2025.01.01</td><td>2025.12.31</td><td>Б.Төмөр</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+              <tr><td>G-2025-010</td><td>Барилгын материал нийлүүлэх</td><td>Хангамж</td><td>И Material ХХК</td><td>215</td><td>2025.02.20</td><td>2025.10.20</td><td>Ц.Ганцэцэг</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+              <tr><td>G-2025-011</td><td>Software лицензийн гэрээ</td><td>МТ</td><td>Microsoft</td><td>96</td><td>2025.02.01</td><td>2026.01.31</td><td>С.Амарс.</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+              <tr><td>G-2024-089</td><td>Автомашин худалдан авах гэрээ</td><td>Худалдаа</td><td>К Toyota</td><td>85</td><td>2024.11.10</td><td>2024.12.20</td><td>Н.Оюун</td><td><span class="badge badge-info">Дууссан</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+              <tr><td>G-2024-092</td><td>Вэб сайт хөгжүүлэлт</td><td>МТ</td><td>Л Digital</td><td>42</td><td>2024.10.01</td><td>2025.03.31</td><td>С.Бат-Э.</td><td><span class="badge badge-warn">Дуусах</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+              <tr><td>G-2024-101</td><td>Хэвлэх, нийтлэх гэрээ</td><td>Зөвлөх</td><td>М Printing</td><td>18</td><td>2024.12.01</td><td>2025.05.31</td><td>Б.Төмөр</td><td><span class="badge badge-warn">Дуусах</span></td><td><button class="annex-act-btn">🧮</button></td></tr>
+            </tbody>
+          </table>
+          <div class="tbl-pagination">
+            <div class="tbl-page-info">1–15 / 66 гэрээ · Нийт дүн: ₮3,412M</div>
+            <div class="tbl-page-ctrls">
+              <button class="tbl-page-btn" disabled>‹</button>
+              <button class="tbl-page-btn active">1</button>
+              <button class="tbl-page-btn">2</button>
+              <button class="tbl-page-btn">3</button>
+              <button class="tbl-page-btn">4</button>
+              <button class="tbl-page-btn">5</button>
+              <button class="tbl-page-btn">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW CONTRACT TAB -->
+      <div class="ctab-content" id="ctab-cnew">
+        <div class="card">
+          <div class="card-title">Шинэ гэрээ бүртгэх</div>
+          <div class="form-success" id="contract-success">✅ Гэрээ амжилттай бүртгэгдлээ!</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Гэрээний дугаар</label>
+              <input class="form-input" id="c-num" placeholder="G-2025-xxx" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Гэрээний төрөл</label>
+              <select class="form-select" id="c-type" onchange="onContractTypeChange(this.value)">
+                <option>Барилга, гүйцэтгэлийн гэрээ</option>
+                <option>МТ үйлчилгээний гэрээ</option>
+                <option>Хангамжийн гэрээ</option>
+                <option>Лизингийн гэрээ</option>
+                <option>Зөвлөх үйлчилгээний гэрээ</option>
+                <option>Хамтын ажиллагааны гэрээ</option>
+                <option value="mortgage">🏠 15 жилийн орон сууцны зээлийн гэрээ</option>
+                <option>Бусад</option>
+              </select>
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Гэрээний нэр</label>
+              <input class="form-input" id="c-name" placeholder="Гэрээний дэлгэрэнгүй нэр" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Нэгдүгээр тал (манай байгууллага)</label>
+              <input class="form-input" id="c-party1" value="Байгууллагын нэгдсэн систем" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Хоёрдугаар тал (харилцагч)</label>
+              <input class="form-input" id="c-party2" placeholder="Компани, байгууллага эсвэл хувь хүний нэр" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Гэрээний дүн (сая ₮)</label>
+              <input class="form-input" id="c-amount" type="number" placeholder="0.00" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Валют</label>
+              <select class="form-select" id="c-currency">
+                <option>MNT — Монгол төгрөг</option>
+                <option>USD — Ам.доллар</option>
+                <option>CNY — Хятад юань</option>
+                <option>EUR — Евро</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Эхлэх огноо</label>
+              <input class="form-input" id="c-start" type="date" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Дуусах огноо</label>
+              <input class="form-input" id="c-end" type="date" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Хариуцсан хуульч</label>
+              <select class="form-select" id="c-lawyer">
+                <option>Б. Болд — Ахлах хуульч</option>
+                <option>Н. Сарнай — Хуульч</option>
+                <option>Г. Отгон — Хуульч</option>
+                <option>Д. Мөнх — Туслах хуульч</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Анхны төлөв</label>
+              <select class="form-select" id="c-status">
+                <option>Хүчинтэй</option>
+                <option>Хянагдаж байна</option>
+                <option>Гарын үсэг хүлээж байна</option>
+                <option>Түдгэлзсэн</option>
+              </select>
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Тайлбар / Нэмэлт мэдээлэл</label>
+              <textarea class="form-textarea" id="c-note" placeholder="Гэрээний агуулга, онцлог болон нэмэлт мэдээлэл..."></textarea>
+            </div>
+          </div>
+          <!-- Mortgage-specific fields -->
+          <div id="mortgage-fields" style="display:none; margin-top:14px; border-top:1px solid var(--border); padding-top:14px;">
+            <div class="section-title" style="margin-bottom:12px;">🏠 Орон сууцны зээлийн нэмэлт мэдээлэл</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Зээлийн дүн (₮)</label>
+                <input class="form-input" id="m-loan-amount" type="number" placeholder="0" oninput="calcMortgagePreview()" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Жилийн хүүгийн хувь (%)</label>
+                <input class="form-input" id="m-rate" type="number" placeholder="8.0" step="0.1" value="8.0" oninput="calcMortgagePreview()" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Зээлийн хугацаа (жил)</label>
+                <input class="form-input" id="m-term" type="number" value="15" min="1" max="30" oninput="calcMortgagePreview()" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Урьдчилгаа төлбөр (₮)</label>
+                <input class="form-input" id="m-down" type="number" placeholder="0" oninput="calcMortgagePreview()" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Орон сууцны хаяг</label>
+                <input class="form-input" id="m-address" placeholder="Хаяг, байршил" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Барьцаа хөрөнгийн үнэлгээ (₮)</label>
+                <input class="form-input" id="m-collateral" type="number" placeholder="0" />
+              </div>
+              <div class="form-group span2">
+                <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:16px;display:flex;gap:24px;flex-wrap:wrap;" id="mortgage-preview-box">
+                  <div style="flex:1;min-width:140px;"><div style="font-size:10px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Сарын төлбөр</div><div id="mp-monthly" style="font-size:22px;font-weight:600;color:var(--accent);font-family:var(--mono);">₮—</div></div>
+                  <div style="flex:1;min-width:140px;"><div style="font-size:10px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Нийт хүүгийн дүн</div><div id="mp-total-interest" style="font-size:22px;font-weight:600;color:var(--accent4);font-family:var(--mono);">₮—</div></div>
+                  <div style="flex:1;min-width:140px;"><div style="font-size:10px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Нийт төлбөр</div><div id="mp-total-pay" style="font-size:22px;font-weight:600;color:var(--accent2);font-family:var(--mono);">₮—</div></div>
+                  <div style="flex:1;min-width:140px;"><div style="font-size:10px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">LTV харьцаа</div><div id="mp-ltv" style="font-size:22px;font-weight:600;color:var(--accent3);font-family:var(--mono);">—%</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-secondary" onclick="resetContractForm()">🔄 Цэвэрлэх</button>
+            <button class="btn-primary" onclick="saveContract()">💾 Гэрээ бүртгэх</button>
+            <button class="btn-primary" id="btn-go-mortgage-annex" style="display:none;background:linear-gradient(135deg,var(--accent2),#059669);" onclick="goToMortgageAnnex()">🏠 Зээлийн хавсралт харах</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MORTGAGE ANNEX TAB -->
+      <div class="ctab-content" id="ctab-cmortgage">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-title">🏠 Орон сууцны зээлийн гэрээний тооцооллын хавсралт</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Гэрээний дугаар</label>
+              <input class="form-input" id="mg-contract-ref" placeholder="G-2025-xxx" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Зээлдэгчийн нэр</label>
+              <input class="form-input" id="mg-borrower" placeholder="Иргэний нэр" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Зээлийн дүн (₮)</label>
+              <input class="form-input" id="mg-amount" type="number" placeholder="100000000" oninput="calcMortgageAnnex()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Жилийн хүүгийн хувь (%)</label>
+              <input class="form-input" id="mg-rate" type="number" value="8.0" step="0.1" oninput="calcMortgageAnnex()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Хугацаа (жил)</label>
+              <input class="form-input" id="mg-term" type="number" value="15" min="1" max="30" oninput="calcMortgageAnnex()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Урьдчилгаа төлбөр (₮)</label>
+              <input class="form-input" id="mg-down" type="number" value="0" oninput="calcMortgageAnnex()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Эхлэх огноо</label>
+              <input class="form-input" id="mg-start" type="date" oninput="calcMortgageAnnex()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Орон сууцны хаяг</label>
+              <input class="form-input" id="mg-address" placeholder="Хаяг" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="status-grid" style="margin-bottom:14px;" id="mg-summary-grid">
+          <div class="status-card"><span class="status-icon">📅</span><div class="status-info"><div class="status-val" id="mg-s-monthly">₮—</div><div class="status-lbl">Сарын төлбөр</div></div><span class="status-badge sb-ok">Тогтмол</span></div>
+          <div class="status-card"><span class="status-icon">💸</span><div class="status-info"><div class="status-val" id="mg-s-interest">₮—</div><div class="status-lbl">Нийт хүүгийн дүн</div></div><span class="status-badge sb-warn">Зардал</span></div>
+          <div class="status-card"><span class="status-icon">💰</span><div class="status-info"><div class="status-val" id="mg-s-total">₮—</div><div class="status-lbl">Нийт төлбөр</div></div><span class="status-badge sb-ok">Үндсэн+Хүү</span></div>
+          <div class="status-card"><span class="status-icon">📊</span><div class="status-info"><div class="status-val" id="mg-s-months">180</div><div class="status-lbl">Нийт сарын тоо</div></div><span class="status-badge sb-ok">15 жил</span></div>
+        </div>
+
+        <!-- Tabs inside mortgage annex -->
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="tb-btn accent" id="mg-tab-schedule" onclick="showMgTab('schedule')" style="font-size:12px;">📋 Эргэн төлөлтийн хуваарь</button>
+          <button class="tb-btn" id="mg-tab-summary" onclick="showMgTab('summary')" style="font-size:12px;">📊 Жилийн хураангуй</button>
+          <button class="tb-btn" id="mg-tab-chart" onclick="showMgTab('chart')" style="font-size:12px;">📈 График</button>
+          <button class="btn-primary" onclick="calcMortgageAnnex()" style="margin-left:auto;padding:7px 16px;font-size:12px;">🔄 Тооцоолох</button>
+        </div>
+
+        <!-- Schedule table -->
+        <div id="mg-panel-schedule">
+          <div class="card">
+            <div class="card-title">Сар бүрийн эргэн төлөлтийн хуваарь <span id="mg-schedule-year-filter" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"></span></div>
+            <div style="overflow-x:auto;max-height:440px;overflow-y:auto;">
+              <table class="data-table" id="mg-schedule-table">
+                <thead style="position:sticky;top:0;z-index:2;background:var(--bg2);">
+                  <tr>
+                    <th>Сар №</th><th>Огноо</th><th>Сарын төлбөр</th><th>Үндсэн зээл</th><th>Хүү</th><th>Үлдэгдэл зээл</th><th>Нийгтлэсэн хүү</th>
+                  </tr>
+                </thead>
+                <tbody id="mg-schedule-body">
+                  <tr><td colspan="7" style="text-align:center;color:var(--text3);padding:24px;">Мэдээлэл оруулж тооцоолно уу.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Annual summary table -->
+        <div id="mg-panel-summary" style="display:none;">
+          <div class="card">
+            <div class="card-title">Жилийн хураангуй тайлан</div>
+            <table class="data-table" id="mg-annual-table">
+              <thead><tr><th>Жил</th><th>Нийт төлбөр</th><th>Үндсэн зээлийн хэсэг</th><th>Хүүгийн хэсэг</th><th>Жилийн эцэст үлдэгдэл</th></tr></thead>
+              <tbody id="mg-annual-body">
+                <tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px;">Мэдээлэл оруулж тооцоолно уу.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Chart panel -->
+        <div id="mg-panel-chart" style="display:none;">
+          <div class="two-col">
+            <div class="card"><div class="card-title">Сар бүрийн үндсэн зээл vs Хүү</div><div class="chart-wrap"><canvas id="mg-chart-monthly"></canvas></div></div>
+            <div class="card"><div class="card-title">Зээлийн үлдэгдэл (жилээр)</div><div class="chart-wrap"><canvas id="mg-chart-balance"></canvas></div></div>
+          </div>
+          <div class="card" style="margin-top:14px;"><div class="card-title">Нийгтлэсэн Үндсэн зээл vs Хүүгийн харьцаа</div><div class="chart-wrap" style="height:220px;"><canvas id="mg-chart-pie"></canvas></div></div>
+        </div>
+
+        <div class="form-actions" style="margin-top:14px;">
+          <button class="btn-primary" onclick="saveMortgageAnnex()">💾 Хавсралт хадгалах</button>
+          <button class="btn-secondary" onclick="resetMortgageAnnex()">🗑️ Цэвэрлэх</button>
+        </div>
+        <div class="form-success" id="mg-success" style="margin-top:8px;">✅ Зээлийн хавсралт хадгалагдлаа!</div>
+      </div>
+
+      <!-- ANNEX CALCULATOR TAB -->
+      <div class="ctab-content" id="ctab-cannex">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-title">Хавсралтын мэдээлэл</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Гэрээний дугаар</label>
+              <input class="form-input" id="annex-contract-ref" placeholder="G-2025-xxx" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Хавсралтын дугаар</label>
+              <input class="form-input" id="annex-num" placeholder="Хавсралт №1" value="Хавсралт №1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Гэрээний нэр</label>
+              <input class="form-input" id="annex-contract-name" placeholder="Гэрээний нэр" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Харилцагч тал</label>
+              <input class="form-input" id="annex-party" placeholder="Компани эсвэл хувь хүний нэр" />
+            </div>
+          </div>
+        </div>
+
+        <div class="annex-calc-wrap">
+          <!-- Left: Items -->
+          <div>
+            <div class="card">
+              <div class="card-title">Ажил, бараа, үйлчилгээний жагсаалт</div>
+              <div class="annex-item-header">
+                <span>Нэр, тодорхойлолт</span><span>Тоо</span><span>Нэгж</span><span>Нэгж үнэ (₮)</span><span></span>
+              </div>
+              <div class="annex-items-list" id="annex-rows"></div>
+              <button class="btn-add-row" onclick="addAnnexRow()">＋ Мөр нэмэх</button>
+
+              <div class="disc-row" style="margin-top:14px;">
+                <label>Хөнгөлөлт (%):</label>
+                <input type="number" id="annex-discount" value="0" min="0" max="100" oninput="calcAnnex()" />
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:14px;">
+              <div class="card-title">Хадгалагдсан хавсралтууд <span id="saved-annex-count">0</span></div>
+              <div id="annex-saved-list" class="annex-saved-list">
+                <div style="font-size:12px;color:var(--text3);padding:8px 0;">Хадгалсан хавсралт алга.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Summary -->
+          <div>
+            <div class="annex-summary">
+              <div class="annex-sum-title">📊 Тооцооны дүнгийн хураангуй</div>
+              <div class="annex-sum-row">
+                <span>Нийт зүйлийн тоо</span>
+                <span class="annex-sum-val" id="sum-count">0</span>
+              </div>
+              <div class="annex-sum-row">
+                <span>Нийт үнийн дүн</span>
+                <span class="annex-sum-val" id="sum-subtotal">₮0</span>
+              </div>
+              <div class="annex-sum-row">
+                <span>Хөнгөлөлт</span>
+                <span class="annex-sum-val" id="sum-discount" style="color:var(--accent4);">−₮0</span>
+              </div>
+              <div class="annex-sum-row">
+                <span>Хөнгөлөлтийн дараах дүн</span>
+                <span class="annex-sum-val" id="sum-after-disc">₮0</span>
+              </div>
+              <label class="vat-toggle">
+                <input type="checkbox" id="annex-vat" onchange="calcAnnex()" />
+                НӨАТ нэмэх (10%)
+              </label>
+              <div class="annex-sum-row">
+                <span>НӨАТ (10%)</span>
+                <span class="annex-sum-val" id="sum-vat">₮0</span>
+              </div>
+              <div class="annex-sum-row total">
+                <span>НИЙТ ТӨЛБӨР</span>
+                <span class="annex-sum-val" id="sum-total">₮0</span>
+              </div>
+              <div class="annex-export-btns">
+                <button class="btn-primary" onclick="saveAnnex()" style="flex:1;">💾 Хадгалах</button>
+                <button class="btn-secondary" onclick="clearAnnex()" style="padding:9px 14px;">🗑️ Цэвэрлэх</button>
+              </div>
+              <div class="form-success" id="annex-success" style="margin:0;">✅ Хавсралт хадгалагдлаа!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-legal-disputes">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'⚖️ Шинэ маргаан бүртгэх',section:'Legal',block:'Disputes',tableSelector:'#legal-disputes-table',fields:[{id:'caseNo',label:'Хэргийн №',placeholder:'M-024'},{id:'title',label:'Маргааны агуулга',required:true,placeholder:'Гэрээний зөрчил...',span2:true},{id:'type',label:'Маргааны төрөл',type:'select',options:['Гэрээний','Газрын','Ажлын','Татварын','Хэрэглэгчийн','Бусад']},{id:'party',label:'Нэг тал',placeholder:'Компани/Иргэн'},{id:'amount',label:'Дүн (сая₮)',type:'number',placeholder:'10'},{id:'lawyer',label:'Хариуцагч хуульч',type:'select',options:['Н.Оюун','С.Бат-Эрдэнэ','Л.Алтай','С.Амарсанаа','Ц.Ганцэцэг','Б.Төмөр']},{id:'filed',label:'Эхэлсэн огноо',type:'date'},{id:'side',label:'Манай тал',type:'select',options:['Нэхэгч','Хариуцагч']},{id:'status',label:'Төлөв',type:'select',options:['Шинэ','Зөвшилцөж байна','Шүүхэд','Арбитр','Шийдэгдсэн']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Шинэ маргаан нэмэх</button>
+      </div>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-icon">⚖️</span><div class="status-info"><div class="status-val">23</div><div class="status-lbl">Нийт маргаан</div></div><span class="status-badge sb-warn">Идэвхтэй</span></div>
+        <div class="status-card"><span class="status-icon">🏛️</span><div class="status-info"><div class="status-val">8</div><div class="status-lbl">Шүүхийн хэрэг</div></div><span class="status-badge sb-danger">Яаралтай</span></div>
+        <div class="status-card"><span class="status-icon">🤝</span><div class="status-info"><div class="status-val">15</div><div class="status-lbl">Зөвшилцөл</div></div><span class="status-badge sb-ok">Явагдаж байна</span></div>
+        <div class="status-card"><span class="status-icon">💰</span><div class="status-info"><div class="status-val">₮820M</div><div class="status-lbl">Нийт маргаантай дүн</div></div><span class="status-badge sb-ok">Хянаж байна</span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Маргаан шийдвэрлэх хугацаа <span>дундаж хоногоор</span></div>
+          <div style="padding:14px 0;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="width:140px;font-size:11px;color:var(--text);">Гэрээний маргаан</div>
+              <div style="flex:1;height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;"><div style="height:100%;width:45%;background:var(--accent);border-radius:5px;"></div></div>
+              <div style="width:60px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--text);">38 хон.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="width:140px;font-size:11px;color:var(--text);">Газрын маргаан</div>
+              <div style="flex:1;height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;"><div style="height:100%;width:85%;background:var(--accent4);border-radius:5px;"></div></div>
+              <div style="width:60px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--text);">72 хон.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="width:140px;font-size:11px;color:var(--text);">Ажлын маргаан</div>
+              <div style="flex:1;height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;"><div style="height:100%;width:30%;background:var(--accent2);border-radius:5px;"></div></div>
+              <div style="width:60px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--text);">25 хон.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:140px;font-size:11px;color:var(--text);">Татварын маргаан</div>
+              <div style="flex:1;height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;"><div style="height:100%;width:95%;background:var(--accent4);border-radius:5px;"></div></div>
+              <div style="width:60px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--text);">84 хон.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Шүүхийн хурлын хуваарь <span>ойрын 30 хоног</span></div>
+          <div class="timeline-wrap">
+            <div class="timeline-item danger">
+              <div class="timeline-title">Хэрэг #M-001 — Гэрээний зөрчил</div>
+              <div class="timeline-meta">2026.04.28 10:00 · Нийслэлийн Иргэний шүүх · Н.Оюун</div>
+              <div class="timeline-desc">₮85M нэхэмжлэл. Гол баримт бичиг бэлэн. Гэрч 2 хүн хуралдаанд ирэх.</div>
+            </div>
+            <div class="timeline-item warn">
+              <div class="timeline-title">Хэрэг #M-005 — Барилгын гэрээний хугацаа хойшлолт</div>
+              <div class="timeline-meta">2026.05.02 14:00 · Арбитр · С.Бат-Эрдэнэ</div>
+              <div class="timeline-desc">₮120M шаардлагатай. Эх шалтгааныг тодруулах урьдчилсан хурал.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-title">Хэрэг #M-008 — Газрын эзэмших эрхийн маргаан</div>
+              <div class="timeline-meta">2026.05.10 09:30 · Сүхбаатар дүүргийн шүүх · Л.Алтай</div>
+              <div class="timeline-desc">Газрын зургийн талбайн хэмжээний зөрчил.</div>
+            </div>
+            <div class="timeline-item warn">
+              <div class="timeline-title">Хэрэг #M-012 — Нийлүүлэгчийн өртэй хариуцлага</div>
+              <div class="timeline-meta">2026.05.15 11:00 · Эрүүгийн бус · С.Амарсанаа</div>
+              <div class="timeline-desc">Үнийн зөрчил. Хэрэг нээгдэж буй.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Маргааны дэлгэрэнгүй жагсаалт <span>23 идэвхтэй</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Маргаан хайх..." />
+          <select class="tbl-filter"><option>Бүх төрөл</option><option>Гэрээний</option><option>Газрын</option><option>Ажлын</option><option>Татварын</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Шинэ</option><option>Зөвшилцөж байна</option><option>Шүүхэд</option><option>Шийдэгдсэн</option></select>
+          <select class="tbl-filter"><option>Бүх хуульч</option><option>Н.Оюун</option><option>С.Бат-Эрдэнэ</option><option>Л.Алтай</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'⚖️ Шинэ маргаан бүртгэх',section:'Legal',block:'Disputes',tableSelector:'#legal-disputes-table',fields:[{id:'caseNo',label:'Хэргийн №',placeholder:'M-024'},{id:'title',label:'Маргааны агуулга',required:true,placeholder:'Гэрээний зөрчил...',span2:true},{id:'type',label:'Маргааны төрөл',type:'select',options:['Гэрээний','Газрын','Ажлын','Татварын','Хэрэглэгчийн','Бусад']},{id:'party',label:'Нэг тал',placeholder:'Компани/Иргэн'},{id:'amount',label:'Дүн (сая₮)',type:'number',placeholder:'10'},{id:'lawyer',label:'Хариуцагч хуульч',type:'select',options:['Н.Оюун','С.Бат-Эрдэнэ','Л.Алтай','С.Амарсанаа','Ц.Ганцэцэг','Б.Төмөр']},{id:'filed',label:'Эхэлсэн огноо',type:'date'},{id:'side',label:'Манай тал',type:'select',options:['Нэхэгч','Хариуцагч']},{id:'status',label:'Төлөв',type:'select',options:['Шинэ','Зөвшилцөж байна','Шүүхэд','Арбитр','Шийдэгдсэн']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Шинэ маргаан нэмэх</button>
+        </div>
+        <table class="data-table" id="legal-disputes-table" data-live-table="legal.disputes" data-live-cols="caseNo,title,type,party,amount,lawyer,filed,side,status,notes" data-live-local-section="Legal" data-live-local-block="Disputes">
+          <thead><tr><th>№</th><th>Маргааны агуулга</th><th>Төрөл</th><th>Нэг тал</th><th>Дүн (сая₮)</th><th>Хариуцагч хуульч</th><th>Эхэлсэн</th><th>Тал</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>M-001</td><td>Гэрээний зөрчил — Барилга</td><td>Гэрээний</td><td>А Компани</td><td>85</td><td>Н. Оюун</td><td>2025.10.01</td><td>Хариуцагч</td><td><span class="badge badge-danger">Шүүхэд</span></td></tr>
+            <tr><td>M-002</td><td>Газрын эзэмшлийн маргаан</td><td>Газрын</td><td>Б Иргэн</td><td>12</td><td>Л. Алтай</td><td>2025.11.15</td><td>Нэхэгч</td><td><span class="badge badge-warn">Зөвшилцөж байна</span></td></tr>
+            <tr><td>M-003</td><td>Халсан ажилтны нэхэмжлэл</td><td>Ажлын</td><td>В ажилтан</td><td>3</td><td>Ц. Ганцэцэг</td><td>2026.01.05</td><td>Хариуцагч</td><td><span class="badge badge-info">Шинэ</span></td></tr>
+            <tr><td>M-004</td><td>Татварын нэмэлт ногдуулалт</td><td>Татварын</td><td>ТЕГ</td><td>48</td><td>С. Бат-Э.</td><td>2025.09.20</td><td>Нэхэгч</td><td><span class="badge badge-warn">Зөвшилцөж байна</span></td></tr>
+            <tr><td>M-005</td><td>Барилгын гэрээний хугацаа хоцролт</td><td>Гэрээний</td><td>Г ХХК</td><td>120</td><td>С. Бат-Э.</td><td>2025.12.10</td><td>Нэхэгч</td><td><span class="badge badge-danger">Арбитр</span></td></tr>
+            <tr><td>M-006</td><td>Лизингийн төлбөрийн зөрчил</td><td>Гэрээний</td><td>Г Банк</td><td>65</td><td>Н. Оюун</td><td>2026.01.20</td><td>Нэхэгч</td><td><span class="badge badge-warn">Зөвшилцөж байна</span></td></tr>
+            <tr><td>M-007</td><td>Овертайм тооцооллын маргаан</td><td>Ажлын</td><td>2 ажилтан</td><td>1.5</td><td>Ц. Ганцэцэг</td><td>2026.02.15</td><td>Хариуцагч</td><td><span class="badge badge-info">Шинэ</span></td></tr>
+            <tr><td>M-008</td><td>Газрын талбайн хэмжээний маргаан</td><td>Газрын</td><td>Д Иргэн</td><td>8</td><td>Л. Алтай</td><td>2025.08.15</td><td>Хариуцагч</td><td><span class="badge badge-danger">Шүүхэд</span></td></tr>
+            <tr><td>M-009</td><td>МТ үйлчилгээний гэрээний цуцлалт</td><td>Гэрээний</td><td>Е Компани</td><td>35</td><td>Б. Төмөр</td><td>2026.02.28</td><td>Нэхэгч</td><td><span class="badge badge-warn">Зөвшилцөж байна</span></td></tr>
+            <tr><td>M-010</td><td>Хөрөнгө худалдан авах маргаан</td><td>Гэрээний</td><td>Ж ХХК</td><td>220</td><td>Н. Оюун</td><td>2026.03.01</td><td>Хариуцагч</td><td><span class="badge badge-info">Шинэ</span></td></tr>
+            <tr><td>M-011</td><td>Хөдөлмөрийн гэрээний зөрчил</td><td>Ажлын</td><td>З ажилтан</td><td>4</td><td>Ц. Ганцэцэг</td><td>2026.03.05</td><td>Хариуцагч</td><td><span class="badge badge-warn">Зөвшилцөж байна</span></td></tr>
+            <tr><td>M-012</td><td>Нийлүүлэгчийн өрийн маргаан</td><td>Гэрээний</td><td>И ХХК</td><td>28</td><td>С. Амарс.</td><td>2026.03.18</td><td>Нэхэгч</td><td><span class="badge badge-danger">Эрүүгийн бус</span></td></tr>
+          </tbody>
+        </table>
+        <div class="tbl-pagination">
+          <div class="tbl-page-info">1–12 / 23 маргаан</div>
+          <div class="tbl-page-ctrls">
+            <button class="tbl-page-btn" disabled>‹</button>
+            <button class="tbl-page-btn active">1</button>
+            <button class="tbl-page-btn">2</button>
+            <button class="tbl-page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+<div class="sub-page" id="subp-legal-regulations">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📜 Баримт бичиг бүртгэх',section:'Legal',block:'Compliance',tableSelector:'#legal-docs-table',fields:[{id:'docId',label:'Дугаар',placeholder:'ДЖ-2026-001'},{id:'name',label:'Баримт бичгийн нэр',required:true,placeholder:'Дүрэм/Журамын нэр'},{id:'type',label:'Төрөл',type:'select',options:['Дүрэм','Журам','Тушаал','Шийдвэр','Тогтоол']},{id:'scope',label:'Хамрах хүрээ',type:'select',options:['Байгууллагын','Хэлтсийн','Улсын']},{id:'approvedDate',label:'Батлагдсан огноо',type:'date'},{id:'approvedBy',label:'Батлагч хэлтэс',placeholder:'ХН, Санхүү'},{id:'validUntil',label:'Хүчинтэй хугацаа',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Хүчинтэй','Хяналтанд','Хүчингүй']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Шинэ баримт нэмэх</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:18px;">
+        <div class="status-card" style="flex:1;"><span class="status-icon">📘</span><div class="status-info"><div class="status-val">47</div><div class="status-lbl">Дүрэм журам</div></div><span class="status-badge sb-ok">Хүчинтэй</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">📋</span><div class="status-info"><div class="status-val">183</div><div class="status-lbl">Тушаал шийдвэр</div></div><span class="status-badge sb-ok">2025 он</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">⚠️</span><div class="status-info"><div class="status-val">12</div><div class="status-lbl">Хяналт шаардлагатай</div></div><span class="status-badge sb-warn">Анхаарах</span></div>
+        <div class="status-card" style="flex:1;"><span class="status-icon">🚫</span><div class="status-info"><div class="status-val">23</div><div class="status-lbl">Хүчингүй болсон</div></div><span class="status-badge sb-danger">Хаагдсан</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Дүрэм журам тушаал шийдвэрийн бүртгэл <span>230 баримт</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Дүрэм, тушаал хайх..." />
+          <select class="tbl-filter"><option>Бүх төрөл</option><option>Дүрэм</option><option>Журам</option><option>Тушаал</option><option>Шийдвэр</option><option>Тогтоол</option></select>
+          <select class="tbl-filter"><option>Бүх хамрах хүрээ</option><option>Байгууллагын</option><option>Хэлтсийн</option><option>Улсын</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Хүчинтэй</option><option>Хяналтанд</option><option>Хүчингүй</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📜 Баримт бичиг бүртгэх',section:'Legal',block:'Compliance',tableSelector:'#legal-docs-table',fields:[{id:'docId',label:'Дугаар',placeholder:'ДЖ-2026-001'},{id:'name',label:'Баримт бичгийн нэр',required:true,placeholder:'Дүрэм/Журамын нэр'},{id:'type',label:'Төрөл',type:'select',options:['Дүрэм','Журам','Тушаал','Шийдвэр','Тогтоол']},{id:'scope',label:'Хамрах хүрээ',type:'select',options:['Байгууллагын','Хэлтсийн','Улсын']},{id:'approvedDate',label:'Батлагдсан огноо',type:'date'},{id:'approvedBy',label:'Батлагч хэлтэс',placeholder:'ХН, Санхүү'},{id:'validUntil',label:'Хүчинтэй хугацаа',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Хүчинтэй','Хяналтанд','Хүчингүй']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Шинэ баримт нэмэх</button>
+        </div>
+        <table class="data-table" id="legal-docs-table" data-live-table="legal.compliance" data-live-cols="docId,name,type,scope,approvedDate,approvedBy,validUntil,status,notes" data-live-local-section="Legal" data-live-local-block="Compliance">
+          <thead><tr><th>#</th><th>Нэр</th><th>Төрөл</th><th>Батлагдсан огноо</th><th>Хамрах хүрээ</th><th>Хариуцах хэлтэс</th><th>Хүчинтэй хугацаа</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>ДЖ-2025-001</td><td>Ажилтны ёс зүйн дүрэм</td><td>Дүрэм</td><td>2025.01.08</td><td>Байгууллагын</td><td>ХН, Хуулийн</td><td>2027.01.08</td><td><span class="badge badge-ok">Хүчинтэй</span></td></tr>
+            <tr><td>ТШ-2025-010</td><td>Мэдээллийн аюулгүй байдлын журам</td><td>Журам</td><td>2025.01.20</td><td>Байгууллагын</td><td>МТ</td><td>2026.01.20</td><td><span class="badge badge-ok">Хүчинтэй</span></td></tr>
+            <tr><td>ТШ-2025-018</td><td>Худалдан авалтын журам шинэчлэл</td><td>Журам</td><td>2025.02.05</td><td>Байгууллагын</td><td>ХН, Санхүү</td><td>2026.02.05</td><td><span class="badge badge-warn">Хяналтанд</span></td></tr>
+            <tr><td>ДЖ-2024-045</td><td>Архивын журам 2024</td><td>Журам</td><td>2024.03.01</td><td>Байгууллагын</td><td>ХН</td><td>2025.03.01</td><td><span class="badge badge-warn">Хяналтанд</span></td></tr>
+            <tr><td>ТШ-2025-024</td><td>Барилгын хяналтын дүрэм</td><td>Дүрэм</td><td>2025.02.15</td><td>Хэлтсийн</td><td>Барилга</td><td>2026.02.15</td><td><span class="badge badge-ok">Хүчинтэй</span></td></tr>
+            <tr><td>ТШ-2025-031</td><td>Гэрээ байгуулах журам</td><td>Журам</td><td>2025.03.01</td><td>Байгууллагын</td><td>Хуулийн</td><td>2027.03.01</td><td><span class="badge badge-ok">Хүчинтэй</span></td></tr>
+            <tr><td>ДЖ-2020-012</td><td>Оффисын дотоод дүрэм 2020</td><td>Дүрэм</td><td>2020.01.15</td><td>Байгууллагын</td><td>ХН</td><td>2024.01.15</td><td><span class="badge badge-danger">Хүчингүй</span></td></tr>
+            <tr><td>ТШ-2025-038</td><td>Томилолтын зардлын журам</td><td>Журам</td><td>2025.03.10</td><td>Байгууллагын</td><td>ХН, Санхүү</td><td>2026.03.10</td><td><span class="badge badge-ok">Хүчинтэй</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Шинэ баримт бичиг бүртгэх</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:4px 0 12px;">
+          <div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:5px;">Баримт бичгийн нэр</div>
+            <input type="text" class="tbl-search" style="width:100%;" placeholder="Нэр оруулах..." />
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:5px;">Төрөл</div>
+            <select class="tbl-filter" style="width:100%;"><option>Дүрэм</option><option>Журам</option><option>Тушаал</option><option>Шийдвэр</option><option>Тогтоол</option></select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:5px;">Батлагдсан огноо</div>
+            <input type="date" class="tbl-search" style="width:100%;" />
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:5px;">Хариуцах хэлтэс</div>
+            <select class="tbl-filter" style="width:100%;"><option>Хуулийн</option><option>ХН</option><option>МТ</option><option>Санхүү</option><option>Барилга</option></select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:5px;">Хамрах хүрээ</div>
+            <select class="tbl-filter" style="width:100%;"><option>Байгууллагын</option><option>Хэлтсийн</option><option>Улсын</option></select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:5px;">Хүчинтэй хугацаа</div>
+            <input type="date" class="tbl-search" style="width:100%;" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:8px;border-top:1px solid var(--border);">
+          <button class="tbl-action-btn">Цэвэрлэх</button>
+          <button class="tbl-action-btn primary">💾 Хадгалах</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+</main>
+
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-dept-title">Файл хавсаргах</div>
+    <div class="modal-sub" id="modal-dept-sub">Хэлтсийн тайлан, мэдээллийн файл оруулна уу</div>
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+      ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+      <div class="drop-icon">📂</div>
+      <div class="drop-text">Файлыг энд чирч тавих эсвэл товших</div>
+      <div class="drop-hint">.xlsx, .csv, .pdf, .docx — дээд тал 10MB</div>
+    </div>
+    <input type="file" class="file-input" id="file-input" multiple accept=".xlsx,.csv,.pdf,.docx,.xls" onchange="handleFileSelect(event)" />
+    <div class="file-list" id="file-list"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeUploadModal()">Болих</button>
+      <button class="modal-confirm" id="confirm-upload" onclick="confirmUpload()" disabled>Хавсаргах</button>
+    </div>
+  </div>
+
+
+
+
+<script>
+  // Энэ хуудсанд идэвхтэй байх page id
+  window.PAGE_ID = 'legal';
+</script>
+<script src="app.js"></script>
+<script src="./css-bundle.js"></script>
+</body>
+</html>

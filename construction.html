@@ -1,0 +1,652 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Барилга — Байгууллагын нэгдсэн систем</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- ══ MOBILE OVERLAY ══ -->
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">🏛</div>
+    <div class="logo-texts">
+      <div class="logo-tag">Dashboard v2.1</div>
+      <div class="logo-name">Байгууллагын нэгдсэн систем</div>
+    </div>
+    <button class="collapse-btn" id="collapse-btn" onclick="toggleSidebar()" title="Sidebar хумих">‹</button>
+  </div>
+
+  <!-- Search -->
+  <div class="sidebar-search" style="position:relative;">
+    <div class="search-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="sidebar-search" placeholder="Хайх..." oninput="handleSearch(this.value)" onfocus="showSearchResults()" onblur="setTimeout(hideSearchResults,200)" />
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Нүүр</div>
+    <div class="nav-item active" onclick="showPage('home', this)">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-text">Нийт тойм</span>
+      <span class="nav-tooltip">Нийт тойм</span>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Хэлтсүүд</div>
+
+    <!-- Хүний нөөц -->
+    <div class="nav-group" id="group-hr">
+      <div class="nav-item-parent" onclick="toggleGroup('hr', 'hr')" id="parent-hr">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text">Хүний нөөц</span>
+        <span class="nav-badge">42</span>
+        <span class="file-dot" id="nav-dot-hr" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хүний нөөцийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-hr">
+        <div class="sub-item active" onclick="showSubPage('hr', 'hr-overview', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-staff', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Ажилтны бүртгэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-training', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Сургалт хөгжил</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-docs', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Бичиг хэрэг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-archive', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Архив</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-procurement', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Худалдан авалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-report', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тайлан биелэлт</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хуулийн -->
+    <div class="nav-group" id="group-legal">
+      <div class="nav-item-parent" onclick="toggleGroup('legal', 'legal')" id="parent-legal">
+        <span class="nav-icon">⚖️</span>
+        <span class="nav-text">Хуулийн</span>
+        <span class="nav-badge">18</span>
+        <span class="file-dot" id="nav-dot-legal" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хуулийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-legal">
+        <div class="sub-item active" onclick="showSubPage('legal', 'legal-overview', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-regulations', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Дүрэм журам тушаал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-contracts', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Гэрээ хэлцэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-disputes', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Маргаан өргөдөл гомдол</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- МТ -->
+    <div class="nav-group" id="group-it">
+      <div class="nav-item-parent" onclick="toggleGroup('it', 'it')" id="parent-it">
+        <span class="nav-icon">💻</span>
+        <span class="nav-text">Мэдээлэл, технологи</span>
+        <span class="nav-badge">31</span>
+        <span class="file-dot" id="nav-dot-it" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">МТ хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-it">
+        <div class="sub-item active" onclick="showSubPage('it', 'it-overview', this, 'group-it')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-helpdesk', this, 'group-it')">
+          <span class="sub-dot"></span><span>Helpdesk</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-callpro', this, 'group-it')">
+          <span class="sub-dot"></span><span>Callpro дуудлага</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-social', this, 'group-it')">
+          <span class="sub-dot"></span><span>Сошиал медиа</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Санхүү -->
+    <div class="nav-group" id="group-finance">
+      <div class="nav-item-parent" onclick="toggleGroup('finance', 'finance')" id="parent-finance">
+        <span class="nav-icon">💰</span>
+        <span class="nav-text">Санхүүгийн</span>
+        <span class="nav-badge">24</span>
+        <span class="file-dot" id="nav-dot-finance" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Санхүүгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-finance">
+        <div class="sub-item active" onclick="showSubPage('finance', 'finance-overview', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-budget', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Төсөв, зардал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-income', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Орлого, ашиг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-report', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Санхүүгийн тайлан</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хөрөнгийн -->
+    <div class="nav-group" id="group-asset">
+      <div class="nav-item-parent" onclick="toggleGroup('asset', 'asset')" id="parent-asset">
+        <span class="nav-icon">🏛️</span>
+        <span class="nav-text">Хөрөнгийн удирдлага</span>
+        <span class="nav-badge">19</span>
+        <span class="file-dot" id="nav-dot-asset" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хөрөнгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-asset">
+        <div class="sub-item active" onclick="showSubPage('asset', 'asset-overview', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-list', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Хөрөнгийн бүртгэл</span><span class="sub-badge">19</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-maintenance', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Засвар, үйлчилгээ</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-depreciation', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Элэгдэл тооцоо</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Барилга -->
+    <div class="nav-group" id="group-construction">
+      <div class="nav-item-parent" onclick="toggleGroup('construction', 'construction')" id="parent-construction">
+        <span class="nav-icon">🏗️</span>
+        <span class="nav-text">Барилга, захиалагч</span>
+        <span class="nav-badge">35</span>
+        <span class="file-dot" id="nav-dot-construction" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Барилга хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-construction">
+        <div class="sub-item active" onclick="showSubPage('construction', 'const-overview', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-objects', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Объектийн жагсаалт</span><span class="sub-badge">35</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-progress', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гүйцэтгэлийн явц</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-contracts', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гэрээ, захиалга</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Төслийн менежмент -->
+    <div class="nav-group" id="group-pm">
+      <div class="nav-item-parent" onclick="toggleGroup('pm', 'pm')" id="parent-pm">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">Төслийн менежмент</span>
+        <span class="nav-badge">28</span>
+        <span class="file-dot" id="nav-dot-pm" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Төслийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-pm">
+        <div class="sub-item active" onclick="showSubPage('pm', 'pm-overview', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-active', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Идэвхтэй төслүүд</span><span class="sub-badge">28</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-timeline', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Хуваарь</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-resources', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Нөөц хуваарилалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-risk', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Эрсдэлийн удирдлага</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Газрын -->
+    <div class="nav-group" id="group-land">
+      <div class="nav-item-parent" onclick="toggleGroup('land', 'land')" id="parent-land">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-text">Газрын менежмент</span>
+        <span class="nav-badge">22</span>
+        <span class="file-dot" id="nav-dot-land" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Газрын хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-land">
+        <div class="sub-item active" onclick="showSubPage('land', 'land-overview', this, 'group-land')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-register', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын бүртгэл</span><span class="sub-badge">22</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-map', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын зураг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-lease', this, 'group-land')">
+          <span class="sub-dot"></span><span>Эзэмшил, хэрэглээ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Тохиргоо</div>
+    <div class="nav-item" onclick="showPage('config', this)">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-text">Google Sheets тохиргоо</span>
+      <span class="nav-tooltip">Тохиргоо</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="live-dot"></span>
+    <div class="sidebar-footer-text">
+      <div class="sidebar-clock" id="sidebar-clock"></div>
+      <div style="font-size:10px;margin-top:1px;" id="sidebar-date"></div>
+    </div>
+  </div>
+</aside>
+
+
+<!-- ══ MAIN ══ -->
+<main class="main" id="main">
+    <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-titles">
+        <div class="topbar-page" id="topbar-title">Нийт тойм</div>
+        <div class="topbar-crumb" id="topbar-crumb">home / overview</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <!-- Print -->
+      <button class="tb-btn" onclick="window.print()" title="Хэвлэх">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span class="hide-sm">Хэвлэх</span>
+      </button>
+
+      <!-- Upload -->
+      <button class="tb-btn" id="upload-trigger" onclick="openUploadModal()" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hide-sm">Файл</span>
+      </button>
+
+      <!-- Sheets link -->
+      <a class="tb-btn accent" id="global-sheets-btn" href="#" target="_blank" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" width="13" height="13">
+          <rect width="24" height="24" rx="4" fill="#0F9D58"/>
+          <rect x="5" y="7" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="11" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="15" width="9" height="2" rx="1" fill="white"/>
+        </svg>
+        <span class="hide-sm">Sheets</span>
+      </a>
+
+      <!-- Notifications -->
+      <div class="topbar-notif-wrap">
+        <button class="tb-btn notif-btn" id="notif-btn" onclick="toggleNotif()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-badge" id="notif-count">3</span>
+        </button>
+        <div class="notif-panel" id="notif-panel">
+          <div class="notif-header">
+            <span class="notif-title">Мэдэгдэл</span>
+            <span class="notif-clear" onclick="clearNotifs()">Бүгдийг унших</span>
+          </div>
+          <div id="notif-list">
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent4);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Барилгын хэлтэс 2 объект хоцрогдолтой байна</div>
+                <div class="notif-time">10 минутын өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent3);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Санхүүгийн гүйцэтгэл -5% буурсан байна</div>
+                <div class="notif-time">1 цагийн өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent2);"></div>
+              <div class="notif-body">
+                <div class="notif-text">МТ систем 99.8% ажиллагаатай — Шилдэг</div>
+                <div class="notif-time">3 цагийн өмнө</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme -->
+      <button class="tb-btn" id="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀</span>
+        <span id="theme-label" class="hide-sm">Цайлган</span>
+      </button>
+
+      <!-- User -->
+      <div class="user-badge" onclick="toggleUserMenu()" id="user-badge-wrap">
+        <div class="user-avatar" id="user-avatar" style="background:var(--accent);">A</div>
+        <span id="user-badge-name" class="hide-sm">Admin</span>
+        <div class="user-menu" id="user-menu">
+          <div class="user-menu-header">
+            <div class="user-menu-name" id="umenu-name">Администратор</div>
+            <div class="user-menu-role" id="umenu-role">admin · Бүх хэлтэс</div>
+          </div>
+          <div class="user-menu-item" onclick="toggleTheme();closeUserMenu()">
+            <span id="umenu-theme-icon">☀</span> Өнгөний горим
+          </div>
+          <div class="user-menu-item danger" onclick="doLogout()">
+            <span>⎋</span> Гарах
+          </div>
+        </div>
+      </div>
+
+      <div class="tag" id="topbar-date"></div>
+      <div class="tag" id="live-last-update" style="display:none;background:rgba(45,212,160,0.08);border-color:rgba(45,212,160,0.3);color:var(--accent2);cursor:pointer;" onclick="fetchLiveData(true)" title="Дарж одоо шинэчилнэ"></div>
+    </div>
+  </div>
+
+
+  <div class="page" id="page-construction">
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="showSubTab('construction','const-overview',this)">📊 Тойм</div>
+      <div class="sub-tab" onclick="showSubTab('construction','const-objects',this)">🏗️ Объектийн жагсаалт</div>
+      <div class="sub-tab" onclick="showSubTab('construction','const-progress',this)">📈 Гүйцэтгэлийн явц</div>
+      <div class="sub-tab" onclick="showSubTab('construction','const-contracts',this)">📄 Гэрээ, захиалга</div>
+    </div>
+    <div class="sub-page active" id="subp-const-overview">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🏗️ KPI шинэчлэх — Барилгын хэлтэс',section:'Construction',kpiMode:true,fields:[{id:'activeProjects',label:'Идэвхтэй объект',type:'number',placeholder:'35'},{id:'completionAvg',label:'Дундаж гүйцэтгэл %',type:'number',placeholder:'61'},{id:'totalEmployees',label:'Нийт ажилтан',type:'number',placeholder:'35'},{id:'onSchedule',label:'Хуваарьт явагдаж буй',type:'number',placeholder:'28'},{id:'totalBudget',label:'Нийт төсөв (тэрбум₮)',type:'number',placeholder:'1.2'},{id:'performance',label:'Гүйцэтгэл %',type:'number',placeholder:'61'}]})">📊 KPI шинэчлэх</button>
+        <button class="tbl-action-btn" onclick="openChartPanel({title:'📈 Барилгын хэлтэс — График',section:'Construction',pageId:'construction',charts:[{key:'progress',canvasId:'const-line',datasets:[{name:'Гүйцэтгэл %',fallback:[35,48,55,61]}]}]})">📈 График шинэчлэх</button>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card c-amber"><div class="metric-label">Идэвхтэй объект</div><div class="metric-value" data-live="construction.kpis.activeProjects">35</div><div class="metric-sub">Идэвхтэй</div><div class="metric-trend trend-flat">→ 4 дуусгасан</div></div>
+        <div class="metric-card c-red"><div class="metric-label">Дундаж гүйцэтгэл</div><div class="metric-value" data-live="construction.kpis.completionAvg" data-fmt="percent">61%</div><div class="metric-sub">Дундаж</div><div class="metric-trend trend-down">↓ Хоцрогдолтой</div></div>
+        <div class="metric-card c-blue"><div class="metric-label">Нийт ажилтан</div><div class="metric-value" data-live="construction.kpis.totalEmployees">35</div><div class="metric-sub">Инспектор: 18</div><div class="metric-trend trend-flat">→ Хэвийн</div></div>
+        <div class="metric-card c-amber"><div class="metric-label">Хуваарьт явагдаж буй</div><div class="metric-value" data-live="construction.kpis.onSchedule">28</div><div class="metric-sub">Объект</div><div class="metric-trend trend-down">↓ Анхаарах</div></div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card c-blue"><div class="metric-label">Нийт төсөв</div><div class="metric-value" data-live="construction.kpis.totalBudget">₮1.2Т</div><div class="metric-sub">Нийт объектод</div><div class="metric-trend trend-flat">→ Батлагдсан</div></div>
+        <div class="metric-card c-green"><div class="metric-label">Гүйцэтгэл</div><div class="metric-value" data-live="construction.kpis.performance" data-fmt="percent">61%</div><div class="metric-sub">Хэлтсийн гүйцэтгэл</div><div class="metric-trend trend-up">↑ Хэвийн</div></div>
+        <div class="metric-card c-red"><div class="metric-label">Төсвийн хэтрэлт</div><div class="metric-value">₮42M</div><div class="metric-sub">2 объектод</div><div class="metric-trend trend-down">↓ Анхаарах</div></div>
+        <div class="metric-card c-purple"><div class="metric-label">Аюулгүй ажиллагаа</div><div class="metric-value">0</div><div class="metric-sub">Ослын тоо (жил)</div><div class="metric-trend trend-up">↑ Шилдэг</div></div>
+      </div>
+
+      <div class="alert-strip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> "Агуулахын байр" болон "Захиргааны байр" хоцрогдолтой — яаралтай шийдвэрлэлт шаардлагатай</div>
+
+      <div class="two-col">
+        <div class="card"><div class="card-title">Нийт гүйцэтгэлийн өөрчлөлт <span>%</span></div><div class="chart-wrap"><canvas id="const-line"></canvas></div></div>
+        <div class="card">
+          <div class="card-title">Объектуудын төсвийн биелэлт</div>
+          <div class="chart-wrap"><canvas id="const-budget-bar"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Төслүүдийн Gantt диаграм <span>12 объект · 2024–2026</span></div>
+        <div style="padding:10px 0;overflow-x:auto;">
+          <div style="min-width:700px;">
+            <!-- Gantt header -->
+            <div style="display:grid;grid-template-columns:180px repeat(12, 1fr) 80px;gap:2px;padding:6px 0;border-bottom:1px solid var(--border);margin-bottom:4px;font-size:9px;font-family:var(--mono);color:var(--text3);letter-spacing:1px;">
+              <div>ОБЪЕКТ</div>
+              <div style="text-align:center;">1</div><div style="text-align:center;">2</div><div style="text-align:center;">3</div><div style="text-align:center;">4</div><div style="text-align:center;">5</div><div style="text-align:center;">6</div><div style="text-align:center;">7</div><div style="text-align:center;">8</div><div style="text-align:center;">9</div><div style="text-align:center;">10</div><div style="text-align:center;">11</div><div style="text-align:center;">12</div>
+              <div style="text-align:right;">ЯВЦ</div>
+            </div>
+            <!-- Gantt rows -->
+            <div class="gantt-row" style="grid-template-columns:180px 1fr 60px;">
+              <div class="gantt-label">Захиргааны байр</div>
+              <div class="gantt-track"><div class="gantt-bar gb-amber" style="left:5%;width:60%;"></div></div>
+              <div class="gantt-pct" style="color:var(--accent3);">78%</div>
+            </div>
+            <div class="gantt-row" style="grid-template-columns:180px 1fr 60px;">
+              <div class="gantt-label">Агуулахын байр</div>
+              <div class="gantt-track"><div class="gantt-bar gb-red" style="left:15%;width:25%;"></div></div>
+              <div class="gantt-pct" style="color:var(--accent4);">45%</div>
+            </div>
+            <div class="gantt-row" style="grid-template-columns:180px 1fr 60px;">
+              <div class="gantt-label">Гадна замын засвар</div>
+              <div class="gantt-track"><div class="gantt-bar gb-green" style="left:40%;width:30%;"></div></div>
+              <div class="gantt-pct" style="color:var(--accent2);">55%</div>
+            </div>
+            <div class="gantt-row" style="grid-template-columns:180px 1fr 60px;">
+              <div class="gantt-label">Ус хангамж</div>
+              <div class="gantt-track"><div class="gantt-bar" style="left:55%;width:15%;"></div></div>
+              <div class="gantt-pct" style="color:var(--accent);">30%</div>
+            </div>
+            <div class="gantt-row" style="grid-template-columns:180px 1fr 60px;">
+              <div class="gantt-label">Цахилгаан шугам</div>
+              <div class="gantt-track"><div class="gantt-bar" style="left:58%;width:8%;"></div></div>
+              <div class="gantt-pct" style="color:var(--accent);">15%</div>
+            </div>
+            <div class="gantt-row" style="grid-template-columns:180px 1fr 60px;">
+              <div class="gantt-label">Хашаа, хаалга</div>
+              <div class="gantt-track"><div class="gantt-bar gb-green" style="left:15%;width:85%;"></div></div>
+              <div class="gantt-pct" style="color:var(--accent2);">100%</div>
+            </div>
+            <div class="gantt-row" style="grid-template-columns:180px 1fr 60px;">
+              <div class="gantt-label">Гараж барих</div>
+              <div class="gantt-track"><div class="gantt-bar gb-green" style="left:20%;width:80%;"></div></div>
+              <div class="gantt-pct" style="color:var(--accent2);">100%</div>
+            </div>
+            <div class="gantt-row" style="grid-template-columns:180px 1fr 60px;">
+              <div class="gantt-label">Сургуулийн барилга</div>
+              <div class="gantt-track"><div class="gantt-bar" style="left:60%;width:30%;"></div></div>
+              <div class="gantt-pct" style="color:var(--accent);">40%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-const-objects">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🏗️ Шинэ объект нэмэх',section:'Construction',block:'Objects',tableSelector:'#construction-objects-table',fields:[{id:'code',label:'Код',placeholder:'BC-13'},{id:'name',label:'Объектын нэр',placeholder:'Барилгын объект',required:true},{id:'client',label:'Гүйцэтгэгч',placeholder:'А ХХК'},{id:'start',label:'Эхлэсэн',type:'date'},{id:'end',label:'Дуусах',type:'date'},{id:'progress',label:'Гүйцэтгэл %',type:'number',placeholder:'0'},{id:'status',label:'Төлөв',type:'select',options:['Хэвийн','Хоцрогдол','Дуусгасан','Шинэ']}]})">➕ Шинэ объект нэмэх</button>
+      </div>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-icon">🏗️</span><div class="status-info"><div class="status-val">12</div><div class="status-lbl">Нийт объект</div></div><span class="status-badge sb-warn">Идэвхтэй</span></div>
+        <div class="status-card"><span class="status-icon">✅</span><div class="status-info"><div class="status-val">4</div><div class="status-lbl">Дуусгасан</div></div><span class="status-badge sb-ok">2025 он</span></div>
+        <div class="status-card"><span class="status-icon">⚠️</span><div class="status-info"><div class="status-val">2</div><div class="status-lbl">Хоцрогдолтой</div></div><span class="status-badge sb-danger">Яаралтай</span></div>
+        <div class="status-card"><span class="status-icon">📐</span><div class="status-info"><div class="status-val">24,850м²</div><div class="status-lbl">Нийт талбай</div></div><span class="status-badge sb-ok">Хэвийн</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Объектийн дэлгэрэнгүй жагсаалт</div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Объект хайх..." />
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Хэвийн</option><option>Хоцрогдол</option><option>Дуусгасан</option><option>Шинэ</option></select>
+          <select class="tbl-filter"><option>Бүх төрөл</option><option>Барилга</option><option>Зам</option><option>Коммуникаци</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🏗️ Шинэ объект нэмэх',section:'Construction',block:'Objects',tableSelector:'#construction-objects-table',fields:[{id:'code',label:'Код',placeholder:'BC-13'},{id:'name',label:'Объектын нэр',placeholder:'Барилгын объект',required:true},{id:'client',label:'Гүйцэтгэгч',placeholder:'А ХХК'},{id:'start',label:'Эхлэсэн',type:'date'},{id:'end',label:'Дуусах',type:'date'},{id:'progress',label:'Гүйцэтгэл %',type:'number',placeholder:'0'},{id:'status',label:'Төлөв',type:'select',options:['Хэвийн','Хоцрогдол','Дуусгасан','Шинэ']}]})">➕ Шинэ объект</button>
+        </div>
+        <table class="data-table" id="construction-objects-table" data-live-table="construction.objects" data-live-cols="code,name,client,start,end,progress,status" data-live-local-section="Construction" data-live-local-block="Objects">
+          <thead><tr><th>Код</th><th>Объект</th><th>Төрөл</th><th>Талбай (м²)</th><th>Гүйцэтгэгч</th><th>Эхлэсэн</th><th>Дуусах</th><th>Гүйцэтгэл</th><th>Төсөв (M₮)</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>BC-01</td><td>Захиргааны байр (3 давхар)</td><td>Барилга</td><td>4,200</td><td>А ХХК</td><td>2024.03.01</td><td>2025.06.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:78%;"></div></div><span class="progress-inline-val">78</span></div></td><td>420</td><td><span class="badge badge-warn">Хоцрогдол</span></td></tr>
+            <tr><td>BC-02</td><td>Агуулахын байр 5,000 м²</td><td>Барилга</td><td>5,000</td><td>Б ХХК</td><td>2024.06.15</td><td>2025.03.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-red" style="width:45%;"></div></div><span class="progress-inline-val">45</span></div></td><td>280</td><td><span class="badge badge-danger">Хоцрогдол</span></td></tr>
+            <tr><td>BC-03</td><td>Гадна замын засвар (1.2 км)</td><td>Зам</td><td>4,800</td><td>В ХХК</td><td>2024.09.01</td><td>2025.04.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:55%;"></div></div><span class="progress-inline-val">55</span></div></td><td>150</td><td><span class="badge badge-ok">Хэвийн</span></td></tr>
+            <tr><td>BC-04</td><td>Ус хангамжийн шугам</td><td>Коммуникаци</td><td>—</td><td>Г ХХК</td><td>2024.11.01</td><td>2025.08.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:30%;"></div></div><span class="progress-inline-val">30</span></div></td><td>95</td><td><span class="badge badge-ok">Хэвийн</span></td></tr>
+            <tr><td>BC-05</td><td>Цахилгаан шугам 10кВ</td><td>Коммуникаци</td><td>—</td><td>Д ХХК</td><td>2024.12.15</td><td>2025.09.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:15%;"></div></div><span class="progress-inline-val">15</span></div></td><td>72</td><td><span class="badge badge-info">Шинэ</span></td></tr>
+            <tr><td>BC-06</td><td>Хашаа, хаалга</td><td>Барилга</td><td>—</td><td>Е ХХК</td><td>2024.04.01</td><td>2024.10.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:100%;"></div></div><span class="progress-inline-val">100</span></div></td><td>28</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>BC-07</td><td>Гараж барих (8 суудал)</td><td>Барилга</td><td>480</td><td>А ХХК</td><td>2024.05.15</td><td>2024.11.15</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:100%;"></div></div><span class="progress-inline-val">100</span></div></td><td>85</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>BC-08</td><td>Сургуулийн барилга</td><td>Барилга</td><td>6,500</td><td>Ж ХХК</td><td>2024.06.30</td><td>2026.08.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:40%;"></div></div><span class="progress-inline-val">40</span></div></td><td>580</td><td><span class="badge badge-ok">Хэвийн</span></td></tr>
+            <tr><td>BC-09</td><td>Салхивчны систем</td><td>Коммуникаци</td><td>—</td><td>З ХХК</td><td>2024.10.01</td><td>2025.01.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:100%;"></div></div><span class="progress-inline-val">100</span></div></td><td>34</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>BC-10</td><td>Талбайн газар зүй</td><td>Зам</td><td>2,400</td><td>В ХХК</td><td>2025.02.01</td><td>2025.06.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:35%;"></div></div><span class="progress-inline-val">35</span></div></td><td>42</td><td><span class="badge badge-ok">Хэвийн</span></td></tr>
+            <tr><td>BC-11</td><td>Дулааны шугам холболт</td><td>Коммуникаци</td><td>—</td><td>И ХХК</td><td>2025.03.01</td><td>2025.08.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:20%;"></div></div><span class="progress-inline-val">20</span></div></td><td>48</td><td><span class="badge badge-info">Шинэ</span></td></tr>
+            <tr><td>BC-12</td><td>Цахилгаан станц</td><td>Барилга</td><td>1,470</td><td>Ө ХХК</td><td>2025.01.15</td><td>2026.12.30</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:100%;"></div></div><span class="progress-inline-val">100</span></div></td><td>168</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-const-progress">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📈 Гүйцэтгэлийн явц оруулах',section:'Construction',block:'Progress',tableSelector:'#construction-progress-table',fields:[{id:'name',label:'Объект',placeholder:'Захиргааны байр',required:true},{id:'planned',label:'Төлөвлөсөн %',type:'number',placeholder:'90'},{id:'actual',label:'Гүйцэтгэл %',type:'number',placeholder:'78'},{id:'risk',label:'Эрсдэл/Саад',placeholder:'Материал хүлээлт'},{id:'deadline',label:'Дуусах хугацаа',type:'date'},{id:'responsible',label:'Хариуцагч',placeholder:'Р. Ганзориг'},{id:'nextCheck',label:'Дараагийн хяналт',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Хэвийн','Хоцрогдол','Дуусгасан','Шинэ']},{id:'notes',label:'Тэмдэглэл',type:'textarea',span2:true}]})">➕ Явц бүртгэх</button>
+      </div>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-icon">📈</span><div class="status-info"><div class="status-val">61%</div><div class="status-lbl">Дундаж гүйцэтгэл</div></div><span class="status-badge sb-warn">Хоцрогдолтой</span></div>
+        <div class="status-card"><span class="status-icon">🗓️</span><div class="status-info"><div class="status-val">+18 хоног</div><div class="status-lbl">Дундаж хоцрогдол</div></div><span class="status-badge sb-danger">Яаралтай</span></div>
+        <div class="status-card"><span class="status-icon">💰</span><div class="status-info"><div class="status-val">₮280M</div><div class="status-lbl">Нийт гүйцэтгэлийн зардал</div></div><span class="status-badge sb-ok">IV улирал</span></div>
+        <div class="status-card"><span class="status-icon">👷</span><div class="status-info"><div class="status-val">142</div><div class="status-lbl">Талбай дээрх ажилчид</div></div><span class="status-badge sb-ok">Хэвийн</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Объект тус бүрийн явц <span>Төлөвлөсөн vs Бодит</span></div>
+        <div class="table-toolbar" style="margin-bottom:8px;">
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📈 Гүйцэтгэлийн явц оруулах',section:'Construction',block:'Progress',tableSelector:'#construction-progress-table',fields:[{id:'name',label:'Объект',placeholder:'Захиргааны байр',required:true},{id:'planned',label:'Төлөвлөсөн %',type:'number',placeholder:'90'},{id:'actual',label:'Гүйцэтгэл %',type:'number',placeholder:'78'},{id:'risk',label:'Эрсдэл/Саад',placeholder:'Материал хүлээлт'},{id:'deadline',label:'Дуусах хугацаа',type:'date'},{id:'responsible',label:'Хариуцагч',placeholder:'Р. Ганзориг'},{id:'nextCheck',label:'Дараагийн хяналт',type:'date'},{id:'status',label:'Төлөв',type:'select',options:['Хэвийн','Хоцрогдол','Дуусгасан','Шинэ']},{id:'notes',label:'Тэмдэглэл',type:'textarea',span2:true}]})">➕ Явц оруулах</button>
+        </div>
+        <table class="data-table" id="construction-progress-table" data-live-table="construction.progress" data-live-cols="name,planned,actual,risk,deadline,responsible,nextCheck,status,notes" data-live-local-section="Construction" data-live-local-block="Progress">
+          <thead><tr><th>Объект</th><th>Төлөвлөсөн %</th><th>Гүйцэтгэл %</th><th>Зөрүү</th><th>Илэрсэн эрсдэл</th><th>Дуусах хугацаа</th><th>Хариуцагч</th><th>Дараагийн хяналт</th></tr></thead>
+          <tbody>
+            <tr><td>Захиргааны байр</td><td>90%</td><td>78%</td><td><span style="color:var(--accent4);">-12%</span></td><td>Материал хүлээлт</td><td>2025.06.30 → 2025.08.15</td><td>Р. Ганзориг</td><td>2026.04.28</td></tr>
+            <tr><td>Агуулахын байр</td><td>80%</td><td>45%</td><td><span style="color:var(--accent4);">-35%</span></td><td>Гүйцэтгэгчийн чадвар</td><td>2025.03.30 → 2025.09.15</td><td>Т. Баярмаа</td><td>2026.04.25</td></tr>
+            <tr><td>Гадна зам</td><td>60%</td><td>55%</td><td><span style="color:var(--accent3);">-5%</span></td><td>Цаг агаар</td><td>2025.04.30 → 2025.05.10</td><td>Р. Ганзориг</td><td>2026.05.01</td></tr>
+            <tr><td>Ус хангамж</td><td>35%</td><td>30%</td><td><span style="color:var(--accent3);">-5%</span></td><td>—</td><td>2025.08.30</td><td>Т. Баярмаа</td><td>2026.05.10</td></tr>
+            <tr><td>Цахилгаан шугам</td><td>20%</td><td>15%</td><td><span style="color:var(--accent3);">-5%</span></td><td>—</td><td>2025.09.30</td><td>Р. Ганзориг</td><td>2026.05.15</td></tr>
+            <tr><td>Сургуулийн барилга</td><td>45%</td><td>40%</td><td><span style="color:var(--accent3);">-5%</span></td><td>—</td><td>2026.08.30</td><td>Р. Ганзориг</td><td>2026.05.20</td></tr>
+            <tr><td>Талбайн газар зүй</td><td>40%</td><td>35%</td><td><span style="color:var(--accent3);">-5%</span></td><td>—</td><td>2025.06.30</td><td>Т. Баярмаа</td><td>2026.05.05</td></tr>
+            <tr><td>Дулааны шугам</td><td>25%</td><td>20%</td><td><span style="color:var(--accent3);">-5%</span></td><td>—</td><td>2025.08.30</td><td>Р. Ганзориг</td><td>2026.05.12</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Шалгалтын тэмдэглэл <span>сүүлийн 30 хоног</span></div>
+        <div class="activity-feed">
+          <div class="activity-item">
+            <div class="activity-icon ai-red">🚨</div>
+            <div class="activity-content">
+              <div class="activity-title">BC-02 Агуулахын байр — бетон цутгах ажил хугацаа хоцорсон</div>
+              <div class="activity-meta">Инспектор: Т.Баярмаа · Шалтгаан: материалын хомсдол</div>
+            </div>
+            <div class="activity-time">2 хоногийн өмнө</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-green">✅</div>
+            <div class="activity-content">
+              <div class="activity-title">BC-01 Захиргааны байр — дотор заслын ажил эхэлсэн</div>
+              <div class="activity-meta">Инспектор: Р.Ганзориг · Гүйцэтгэгч: А ХХК</div>
+            </div>
+            <div class="activity-time">4 хоногийн өмнө</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-amber">⚠️</div>
+            <div class="activity-content">
+              <div class="activity-title">BC-03 Гадна замд асфальтны зузаан стандартаас 2см бага</div>
+              <div class="activity-meta">Инспектор: Р.Ганзориг · Засах шаардлагатай</div>
+            </div>
+            <div class="activity-time">1 долоо хоногийн өмнө</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai-blue">📋</div>
+            <div class="activity-content">
+              <div class="activity-title">BC-08 Сургуулийн барилга — суурь шалгалт хийгдсэн</div>
+              <div class="activity-meta">Үнэлгээ: Хангалттай · Тунхаглалтай эцэс</div>
+            </div>
+            <div class="activity-time">2 долоо хоногийн өмнө</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-const-contracts">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📝 Барилгын гэрээ нэмэх',section:'Construction',block:'Contracts',tableSelector:'#construction-contracts-table',fields:[{id:'code',label:'Гэрээний №',placeholder:'BC-2025-03'},{id:'name',label:'Объектын нэр',placeholder:'Захиргааны байр',required:true},{id:'subcontractor',label:'Гүйцэтгэгч',required:true,placeholder:'А ХХК'},{id:'amount',label:'Дүн (M₮)',type:'number',placeholder:'100'},{id:'start',label:'Эхлэх',type:'date'},{id:'end',label:'Дуусах',type:'date'},{id:'paid',label:'Төлсөн (M₮)',type:'number',placeholder:'0'},{id:'balance',label:'Үлдэгдэл (M₮)',type:'number',placeholder:'100'},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Явагдаж байна','Дуусгасан','Хоцрогдол']}]})">➕ Гэрээ нэмэх</button>
+      </div>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-icon">📋</span><div class="status-info"><div class="status-val">8</div><div class="status-lbl">Нийт гэрээ</div></div><span class="status-badge sb-ok">Идэвхтэй</span></div>
+        <div class="status-card"><span class="status-icon">💵</span><div class="status-info"><div class="status-val">₮1.8Т</div><div class="status-lbl">Нийт гэрээний дүн</div></div><span class="status-badge sb-ok">Баталгаажсан</span></div>
+        <div class="status-card"><span class="status-icon">⏳</span><div class="status-info"><div class="status-val">2</div><div class="status-lbl">Дуусах дөхсөн</div></div><span class="status-badge sb-warn">Анхаарах</span></div>
+        <div class="status-card"><span class="status-icon">📄</span><div class="status-info"><div class="status-val">24</div><div class="status-lbl">Хавсралт, нэмэлт</div></div><span class="status-badge sb-ok">Хүчинтэй</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Барилгын гэрээ болон захиалгын жагсаалт</div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Гэрээ хайх..." />
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Хүчинтэй</option><option>Явагдаж байна</option><option>Хоцрогдол</option><option>Дуусгасан</option></select>
+          <select class="tbl-filter"><option>Бүх гүйцэтгэгч</option><option>А ХХК</option><option>Б ХХК</option><option>В ХХК</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📝 Барилгын гэрээ нэмэх',section:'Construction',block:'Contracts',tableSelector:'#construction-contracts-table',fields:[{id:'code',label:'Гэрээний №',placeholder:'BC-2025-03'},{id:'name',label:'Объектын нэр',placeholder:'Захиргааны байр',required:true},{id:'subcontractor',label:'Гүйцэтгэгч',required:true,placeholder:'А ХХК'},{id:'amount',label:'Дүн (M₮)',type:'number',placeholder:'100'},{id:'start',label:'Эхлэх',type:'date'},{id:'end',label:'Дуусах',type:'date'},{id:'paid',label:'Төлсөн (M₮)',type:'number',placeholder:'0'},{id:'balance',label:'Үлдэгдэл (M₮)',type:'number',placeholder:'100'},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Явагдаж байна','Дуусгасан','Хоцрогдол']}]})">➕ Шинэ гэрээ</button>
+        </div>
+        <table class="data-table" id="construction-contracts-table" data-live-table="construction.contracts" data-live-cols="code,name,subcontractor,amount,start,end,paid,balance,status" data-live-local-section="Construction" data-live-local-block="Contracts">
+          <thead><tr><th>№</th><th>Объект</th><th>Гүйцэтгэгч</th><th>Дүн (M₮)</th><th>Эхлэх</th><th>Дуусах</th><th>Төлсөн</th><th>Үлдэгдэл</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>BC-2024-01</td><td>Захиргааны байр</td><td>А ХХК</td><td>420</td><td>2024.03.01</td><td>2025.06.30</td><td>328</td><td>92</td><td><span class="badge badge-warn">Явагдаж байна</span></td></tr>
+            <tr><td>BC-2024-02</td><td>Агуулах барилга</td><td>Б ХХК</td><td>280</td><td>2024.06.15</td><td>2025.03.30</td><td>126</td><td>154</td><td><span class="badge badge-danger">Хоцрогдол</span></td></tr>
+            <tr><td>BC-2024-03</td><td>Гадна зам</td><td>В ХХК</td><td>150</td><td>2024.09.01</td><td>2025.04.30</td><td>83</td><td>67</td><td><span class="badge badge-ok">Хэвийн</span></td></tr>
+            <tr><td>BC-2024-04</td><td>Ус хангамж</td><td>Г ХХК</td><td>95</td><td>2024.11.01</td><td>2025.08.30</td><td>29</td><td>66</td><td><span class="badge badge-ok">Хэвийн</span></td></tr>
+            <tr><td>BC-2024-05</td><td>Цахилгаан шугам</td><td>Д ХХК</td><td>72</td><td>2024.12.15</td><td>2025.09.30</td><td>11</td><td>61</td><td><span class="badge badge-info">Шинэ</span></td></tr>
+            <tr><td>BC-2024-06</td><td>Сургуулийн барилга</td><td>Ж ХХК</td><td>580</td><td>2024.06.30</td><td>2026.08.30</td><td>232</td><td>348</td><td><span class="badge badge-ok">Хэвийн</span></td></tr>
+            <tr><td>BC-2025-01</td><td>Талбайн газар зүй</td><td>В ХХК</td><td>42</td><td>2025.02.01</td><td>2025.06.30</td><td>15</td><td>27</td><td><span class="badge badge-ok">Хэвийн</span></td></tr>
+            <tr><td>BC-2025-02</td><td>Дулааны шугам</td><td>И ХХК</td><td>48</td><td>2025.03.01</td><td>2025.08.30</td><td>10</td><td>38</td><td><span class="badge badge-info">Шинэ</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+</main>
+
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-dept-title">Файл хавсаргах</div>
+    <div class="modal-sub" id="modal-dept-sub">Хэлтсийн тайлан, мэдээллийн файл оруулна уу</div>
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+      ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+      <div class="drop-icon">📂</div>
+      <div class="drop-text">Файлыг энд чирч тавих эсвэл товших</div>
+      <div class="drop-hint">.xlsx, .csv, .pdf, .docx — дээд тал 10MB</div>
+    </div>
+    <input type="file" class="file-input" id="file-input" multiple accept=".xlsx,.csv,.pdf,.docx,.xls" onchange="handleFileSelect(event)" />
+    <div class="file-list" id="file-list"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeUploadModal()">Болих</button>
+      <button class="modal-confirm" id="confirm-upload" onclick="confirmUpload()" disabled>Хавсаргах</button>
+    </div>
+  </div>
+
+
+
+
+<script>
+  // Энэ хуудсанд идэвхтэй байх page id
+  window.PAGE_ID = 'construction';
+</script>
+<script src="app.js"></script>
+<script src="./css-bundle.js"></script>
+</body>
+</html>

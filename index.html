@@ -1,0 +1,230 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Нэвтрэх — Байгууллагын нэгдсэн систем</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">🏛</div>
+      <div class="login-logo-text">
+        <div class="login-logo-tag">Dashboard v3.0</div>
+        <div class="login-logo-name">Байгууллагын нэгдсэн систем</div>
+      </div>
+    </div>
+    <div class="login-title">Нэвтрэх</div>
+    <div class="login-sub">Системд нэвтрэхийн тулд мэдээллээ оруулна уу</div>
+
+    <div class="login-field">
+      <label class="login-label">Хэрэглэгчийн нэр</label>
+      <input class="login-input" id="login-user" type="text" placeholder="username" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <div class="login-field">
+      <label class="login-label">Нууц үг</label>
+      <input class="login-input" id="login-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+
+    <div class="login-label" style="margin-bottom:8px;">Дүр / Хэлтэс сонгох</div>
+    <div class="login-role-grid" id="role-grid">
+      <div class="role-card selected" onclick="selectRole(this,'admin')">
+        <span class="role-card-icon">🔑</span>
+        <div class="role-card-info">
+          <div class="role-card-name">Администратор</div>
+          <div class="role-card-desc">Бүх хэлтэс</div>
+        </div>
+      </div>
+      <div class="role-card" onclick="selectRole(this,'hr')">
+        <span class="role-card-icon">👥</span>
+        <div class="role-card-info">
+          <div class="role-card-name">Хүний нөөц</div>
+          <div class="role-card-desc">HR хэлтэс</div>
+        </div>
+      </div>
+      <div class="role-card" onclick="selectRole(this,'finance')">
+        <span class="role-card-icon">💰</span>
+        <div class="role-card-info">
+          <div class="role-card-name">Санхүү</div>
+          <div class="role-card-desc">Санхүүгийн хэлтэс</div>
+        </div>
+      </div>
+      <div class="role-card" onclick="selectRole(this,'it')">
+        <span class="role-card-icon">💻</span>
+        <div class="role-card-info">
+          <div class="role-card-name">МТ</div>
+          <div class="role-card-desc">МТ хэлтэс</div>
+        </div>
+      </div>
+      <div class="role-card" onclick="selectRole(this,'legal')">
+        <span class="role-card-icon">⚖️</span>
+        <div class="role-card-info">
+          <div class="role-card-name">Хуулийн</div>
+          <div class="role-card-desc">Хуулийн хэлтэс</div>
+        </div>
+      </div>
+      <div class="role-card" onclick="selectRole(this,'construction')">
+        <span class="role-card-icon">🏗️</span>
+        <div class="role-card-info">
+          <div class="role-card-name">Барилга</div>
+          <div class="role-card-desc">Барилгын хэлтэс</div>
+        </div>
+      </div>
+      <div class="role-card" onclick="selectRole(this,'asset')">
+        <span class="role-card-icon">🏛️</span>
+        <div class="role-card-info">
+          <div class="role-card-name">Хөрөнгийн удирдлага</div>
+          <div class="role-card-desc">Хөрөнгийн хэлтэс</div>
+        </div>
+      </div>
+      <div class="role-card" onclick="selectRole(this,'pm')">
+        <span class="role-card-icon">📋</span>
+        <div class="role-card-info">
+          <div class="role-card-name">Төслийн менежмент</div>
+          <div class="role-card-desc">Төслийн хэлтэс</div>
+        </div>
+      </div>
+      <div class="role-card" onclick="selectRole(this,'land')">
+        <span class="role-card-icon">🗺️</span>
+        <div class="role-card-info">
+          <div class="role-card-name">Газрын менежмент</div>
+          <div class="role-card-desc">Газрын хэлтэс</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-error" id="login-error">Хэрэглэгчийн нэр эсвэл нууц үг буруу байна</div>
+    <button class="login-btn" onclick="doLogin()">Нэвтрэх →</button>
+    <!-- <div class="login-demo">Нэвтрэлт: <span>admin</span>, <span>hr</span>, <span>finance</span>, <span>it</span>, <span>legal</span>, <span>construction</span> — нууц үг: <span>1234</span></div> -->
+  </div>
+</div>
+
+
+<script>
+// ─── LOGIN SYSTEM ───
+const USERS = [
+  { username: 'admin',        password: 'CHANGE_ME', name: 'Администратор',         color: '#4f8ef7' },
+  { username: 'hr',           password: 'CHANGE_ME',     name: 'ХН Мэргэжилтэн',        color: '#2dd4a0' },
+  { username: 'finance',      password: 'CHANGE_ME',     name: 'Санхүүч',                color: '#f5a623' },
+  { username: 'it',           password: 'CHANGE_ME',     name: 'МТ Инженер',             color: '#a78bfa' },
+  { username: 'legal',        password: 'CHANGE_ME',     name: 'Хуульч',                 color: '#f472b6' },
+  { username: 'construction', password: 'CHANGE_ME',     name: 'Барилгын инспектор',     color: '#e05c5c' },
+  { username: 'asset',        password: 'CHANGE_ME',     name: 'Хөрөнгийн мэргэжилтэн', color: '#60a5fa' },
+  { username: 'pm',           password: 'CHANGE_ME',     name: 'Төслийн менежер',        color: '#34d399' },
+  { username: 'land',         password: 'CHANGE_ME',     name: 'Газрын мэргэжилтэн',     color: '#fb923c' },
+];
+
+// DEFAULT permission (admin settings-ээс өөрчлөх боломжтой)
+const DEFAULT_PERMISSIONS = {
+  admin:        { depts: 'all',                 home: true,  settings: true  },
+  hr:           { depts: ['hr'],                home: false, settings: false },
+  finance:      { depts: ['finance'],           home: false, settings: false },
+  it:           { depts: ['it'],                home: false, settings: false },
+  legal:        { depts: ['legal'],             home: false, settings: false },
+  construction: { depts: ['construction'],      home: false, settings: false },
+  asset:        { depts: ['asset'],             home: false, settings: false },
+  pm:           { depts: ['pm'],               home: false, settings: false },
+  land:         { depts: ['land'],              home: false, settings: false },
+};
+
+const PAGE_FILE = {
+  home: 'dashboard.html', hr: 'hr.html', legal: 'legal.html', it: 'it.html',
+  finance: 'finance.html', asset: 'asset.html', construction: 'construction.html',
+  pm: 'pm.html', land: 'land.html', config: 'settings.html',
+};
+
+function getPerms(username) {
+  if (username === 'admin') return { depts: 'all', home: true, settings: true };
+  let all;
+  try { all = JSON.parse(localStorage.getItem('user_permissions') || 'null'); } catch {}
+  if (!all) all = DEFAULT_PERMISSIONS;
+  return all[username] || { depts: [], home: false, settings: false };
+}
+
+function defaultPageFor(username) {
+  const p = getPerms(username);
+  if (p.home || p.depts === 'all') return 'home';
+  if (Array.isArray(p.depts) && p.depts.length > 0) return p.depts[0];
+  return null;
+}
+
+let selectedRole = 'admin';
+function selectRole(el, role) {
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRole = role;
+  const u = document.getElementById('login-user');
+  if (u) u.value = role;
+}
+
+// Google Sheets-с permission татаж localStorage шинэчлэх
+async function fetchAndSyncPermissions() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem('live_sync_config_v1') || 'null');
+    if (!cfg || !cfg.url || !cfg.key) return;
+    const res = await fetch(
+      `${cfg.url}?key=${encodeURIComponent(cfg.key)}&section=permissions`,
+      { method: 'GET', redirect: 'follow', mode: 'cors' }
+    );
+    const data = await res.json();
+    if (data.ok && data.permissions) {
+      data.permissions['admin'] = { depts: 'all', home: true, settings: true };
+      localStorage.setItem('user_permissions', JSON.stringify(data.permissions));
+    }
+  } catch {}
+}
+
+async function doLogin() {
+  const username = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  const user = USERS.find(u => u.username === username && u.password === password);
+  if (!user) {
+    errEl.textContent = 'Хэрэглэгчийн нэр эсвэл нууц үг буруу байна';
+    errEl.classList.add('show');
+    setTimeout(() => errEl.classList.remove('show'), 3000);
+    return;
+  }
+
+  // Серверээс шинэ permission татна (1.5с хүлээнэ, дараа нь local-аар явна)
+  await Promise.race([
+    fetchAndSyncPermissions(),
+    new Promise(r => setTimeout(r, 1500))
+  ]);
+
+  // Permission шалгах
+  const target = defaultPageFor(username);
+  if (!target) {
+    errEl.textContent = 'Энэ хэрэглэгчид ямар ч эрх олгоогүй. Админтай холбогдоно уу.';
+    errEl.classList.add('show');
+    setTimeout(() => errEl.classList.remove('show'), 4000);
+    return;
+  }
+
+  localStorage.setItem('currentUser', JSON.stringify(user));
+
+  const ls = document.getElementById('login-screen');
+  ls.classList.add('fade-out');
+  setTimeout(() => { window.location.href = PAGE_FILE[target]; }, 380);
+}
+
+// Өмнө нэвтэрсэн бол шууд явуулах
+(function() {
+  const saved = localStorage.getItem('currentUser');
+  if (saved) {
+    try {
+      const u = JSON.parse(saved);
+      const target = defaultPageFor(u.username);
+      if (target) window.location.href = PAGE_FILE[target];
+    } catch {}
+  }
+  if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light');
+})();
+</script>
+<script src="./css-bundle.js"></script>
+</body>
+</html>

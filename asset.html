@@ -1,0 +1,1539 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Хөрөнгө — Байгууллагын нэгдсэн систем</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- ══ MOBILE OVERLAY ══ -->
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">🏛</div>
+    <div class="logo-texts">
+      <div class="logo-tag">Dashboard v2.1</div>
+      <div class="logo-name">Байгууллагын нэгдсэн систем</div>
+    </div>
+    <button class="collapse-btn" id="collapse-btn" onclick="toggleSidebar()" title="Sidebar хумих">‹</button>
+  </div>
+
+  <!-- Search -->
+  <div class="sidebar-search" style="position:relative;">
+    <div class="search-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="sidebar-search" placeholder="Хайх..." oninput="handleSearch(this.value)" onfocus="showSearchResults()" onblur="setTimeout(hideSearchResults,200)" />
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Нүүр</div>
+    <div class="nav-item active" onclick="showPage('home', this)">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-text">Нийт тойм</span>
+      <span class="nav-tooltip">Нийт тойм</span>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Хэлтсүүд</div>
+
+    <!-- Хүний нөөц -->
+    <div class="nav-group" id="group-hr">
+      <div class="nav-item-parent" onclick="toggleGroup('hr', 'hr')" id="parent-hr">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text">Хүний нөөц</span>
+        <span class="nav-badge">42</span>
+        <span class="file-dot" id="nav-dot-hr" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хүний нөөцийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-hr">
+        <div class="sub-item active" onclick="showSubPage('hr', 'hr-overview', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-staff', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Ажилтны бүртгэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-training', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Сургалт хөгжил</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-docs', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Бичиг хэрэг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-archive', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Архив</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-procurement', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Худалдан авалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-report', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тайлан биелэлт</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хуулийн -->
+    <div class="nav-group" id="group-legal">
+      <div class="nav-item-parent" onclick="toggleGroup('legal', 'legal')" id="parent-legal">
+        <span class="nav-icon">⚖️</span>
+        <span class="nav-text">Хуулийн</span>
+        <span class="nav-badge">18</span>
+        <span class="file-dot" id="nav-dot-legal" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хуулийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-legal">
+        <div class="sub-item active" onclick="showSubPage('legal', 'legal-overview', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-regulations', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Дүрэм журам тушаал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-contracts', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Гэрээ хэлцэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-disputes', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Маргаан өргөдөл гомдол</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- МТ -->
+    <div class="nav-group" id="group-it">
+      <div class="nav-item-parent" onclick="toggleGroup('it', 'it')" id="parent-it">
+        <span class="nav-icon">💻</span>
+        <span class="nav-text">Мэдээлэл, технологи</span>
+        <span class="nav-badge">31</span>
+        <span class="file-dot" id="nav-dot-it" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">МТ хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-it">
+        <div class="sub-item active" onclick="showSubPage('it', 'it-overview', this, 'group-it')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-helpdesk', this, 'group-it')">
+          <span class="sub-dot"></span><span>Helpdesk</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-callpro', this, 'group-it')">
+          <span class="sub-dot"></span><span>Callpro дуудлага</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-social', this, 'group-it')">
+          <span class="sub-dot"></span><span>Сошиал медиа</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Санхүү -->
+    <div class="nav-group" id="group-finance">
+      <div class="nav-item-parent" onclick="toggleGroup('finance', 'finance')" id="parent-finance">
+        <span class="nav-icon">💰</span>
+        <span class="nav-text">Санхүүгийн</span>
+        <span class="nav-badge">24</span>
+        <span class="file-dot" id="nav-dot-finance" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Санхүүгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-finance">
+        <div class="sub-item active" onclick="showSubPage('finance', 'finance-overview', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-budget', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Төсөв, зардал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-income', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Орлого, ашиг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-report', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Санхүүгийн тайлан</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хөрөнгийн -->
+    <div class="nav-group" id="group-asset">
+      <div class="nav-item-parent" onclick="toggleGroup('asset', 'asset')" id="parent-asset">
+        <span class="nav-icon">🏛️</span>
+        <span class="nav-text">Хөрөнгийн удирдлага</span>
+        <span class="nav-badge">19</span>
+        <span class="file-dot" id="nav-dot-asset" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хөрөнгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-asset">
+        <div class="sub-item active" onclick="showSubPage('asset', 'asset-overview', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-list', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Хөрөнгийн бүртгэл</span><span class="sub-badge">19</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-maintenance', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Засвар, үйлчилгээ</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-depreciation', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Элэгдэл тооцоо</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-contract', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Гэрээ бүртгэх</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Барилга -->
+    <div class="nav-group" id="group-construction">
+      <div class="nav-item-parent" onclick="toggleGroup('construction', 'construction')" id="parent-construction">
+        <span class="nav-icon">🏗️</span>
+        <span class="nav-text">Барилга, захиалагч</span>
+        <span class="nav-badge">35</span>
+        <span class="file-dot" id="nav-dot-construction" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Барилга хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-construction">
+        <div class="sub-item active" onclick="showSubPage('construction', 'const-overview', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-objects', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Объектийн жагсаалт</span><span class="sub-badge">35</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-progress', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гүйцэтгэлийн явц</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-contracts', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гэрээ, захиалга</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Төслийн менежмент -->
+    <div class="nav-group" id="group-pm">
+      <div class="nav-item-parent" onclick="toggleGroup('pm', 'pm')" id="parent-pm">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">Төслийн менежмент</span>
+        <span class="nav-badge">28</span>
+        <span class="file-dot" id="nav-dot-pm" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Төслийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-pm">
+        <div class="sub-item active" onclick="showSubPage('pm', 'pm-overview', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-active', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Идэвхтэй төслүүд</span><span class="sub-badge">28</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-timeline', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Хуваарь</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-resources', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Нөөц хуваарилалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-risk', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Эрсдэлийн удирдлага</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Газрын -->
+    <div class="nav-group" id="group-land">
+      <div class="nav-item-parent" onclick="toggleGroup('land', 'land')" id="parent-land">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-text">Газрын менежмент</span>
+        <span class="nav-badge">22</span>
+        <span class="file-dot" id="nav-dot-land" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Газрын хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-land">
+        <div class="sub-item active" onclick="showSubPage('land', 'land-overview', this, 'group-land')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-register', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын бүртгэл</span><span class="sub-badge">22</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-map', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын зураг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-lease', this, 'group-land')">
+          <span class="sub-dot"></span><span>Эзэмшил, хэрэглээ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Тохиргоо</div>
+    <div class="nav-item" onclick="showPage('config', this)">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-text">Google Sheets тохиргоо</span>
+      <span class="nav-tooltip">Тохиргоо</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="live-dot"></span>
+    <div class="sidebar-footer-text">
+      <div class="sidebar-clock" id="sidebar-clock"></div>
+      <div style="font-size:10px;margin-top:1px;" id="sidebar-date"></div>
+    </div>
+  </div>
+</aside>
+
+
+<!-- ══ MAIN ══ -->
+<main class="main" id="main">
+    <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-titles">
+        <div class="topbar-page" id="topbar-title">Нийт тойм</div>
+        <div class="topbar-crumb" id="topbar-crumb">home / overview</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <!-- Print -->
+      <button class="tb-btn" onclick="window.print()" title="Хэвлэх">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span class="hide-sm">Хэвлэх</span>
+      </button>
+
+      <!-- Upload -->
+      <button class="tb-btn" id="upload-trigger" onclick="openUploadModal()" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hide-sm">Файл</span>
+      </button>
+
+      <!-- Sheets link -->
+      <a class="tb-btn accent" id="global-sheets-btn" href="#" target="_blank" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" width="13" height="13">
+          <rect width="24" height="24" rx="4" fill="#0F9D58"/>
+          <rect x="5" y="7" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="11" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="15" width="9" height="2" rx="1" fill="white"/>
+        </svg>
+        <span class="hide-sm">Sheets</span>
+      </a>
+
+      <!-- Notifications -->
+      <div class="topbar-notif-wrap">
+        <button class="tb-btn notif-btn" id="notif-btn" onclick="toggleNotif()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-badge" id="notif-count">3</span>
+        </button>
+        <div class="notif-panel" id="notif-panel">
+          <div class="notif-header">
+            <span class="notif-title">Мэдэгдэл</span>
+            <span class="notif-clear" onclick="clearNotifs()">Бүгдийг унших</span>
+          </div>
+          <div id="notif-list">
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent4);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Барилгын хэлтэс 2 объект хоцрогдолтой байна</div>
+                <div class="notif-time">10 минутын өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent3);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Санхүүгийн гүйцэтгэл -5% буурсан байна</div>
+                <div class="notif-time">1 цагийн өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent2);"></div>
+              <div class="notif-body">
+                <div class="notif-text">МТ систем 99.8% ажиллагаатай — Шилдэг</div>
+                <div class="notif-time">3 цагийн өмнө</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme -->
+      <button class="tb-btn" id="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀</span>
+        <span id="theme-label" class="hide-sm">Цайлган</span>
+      </button>
+
+      <!-- User -->
+      <div class="user-badge" onclick="toggleUserMenu()" id="user-badge-wrap">
+        <div class="user-avatar" id="user-avatar" style="background:var(--accent);">A</div>
+        <span id="user-badge-name" class="hide-sm">Admin</span>
+        <div class="user-menu" id="user-menu">
+          <div class="user-menu-header">
+            <div class="user-menu-name" id="umenu-name">Администратор</div>
+            <div class="user-menu-role" id="umenu-role">admin · Бүх хэлтэс</div>
+          </div>
+          <div class="user-menu-item" onclick="toggleTheme();closeUserMenu()">
+            <span id="umenu-theme-icon">☀</span> Өнгөний горим
+          </div>
+          <div class="user-menu-item danger" onclick="doLogout()">
+            <span>⎋</span> Гарах
+          </div>
+        </div>
+      </div>
+
+      <div class="tag" id="topbar-date"></div>
+      <div class="tag" id="live-last-update" style="display:none;background:rgba(45,212,160,0.08);border-color:rgba(45,212,160,0.3);color:var(--accent2);cursor:pointer;" onclick="fetchLiveData(true)" title="Дарж одоо шинэчилнэ"></div>
+    </div>
+  </div>
+
+
+  <div class="page" id="page-asset">
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="showSubTab('asset','asset-overview',this)">📊 Тойм</div>
+      <div class="sub-tab" onclick="showSubTab('asset','asset-list',this)">📋 Хөрөнгийн бүртгэл</div>
+      <div class="sub-tab" onclick="showSubTab('asset','asset-maintenance',this)">🔧 Засвар, үйлчилгээ</div>
+      <div class="sub-tab" onclick="showSubTab('asset','asset-depreciation',this)">📉 Элэгдэл тооцоо</div>
+      <div class="sub-tab" onclick="showSubTab('asset','asset-contract',this)">📝 Гэрээ бүртгэх</div>
+    </div>
+    <div class="sub-page active" id="subp-asset-overview">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🏛️ KPI шинэчлэх — Хөрөнгийн хэлтэс',section:'Asset',kpiMode:true,fields:[{id:'itemCount',label:'Нийт хөрөнгийн тоо',type:'number',placeholder:'342'},{id:'maintenanceMonth',label:'Сарын засварын зардал (M₮)',type:'number',placeholder:'12'},{id:'performance',label:'Гүйцэтгэл %',type:'number',placeholder:'88'},{id:'totalEmployees',label:'Нийт ажилтан',type:'number',placeholder:'19'},{id:'totalAssets',label:'Нийт хөрөнгийн дүн (тэрбум₮)',type:'number',placeholder:'2.8'},{id:'depreciationYear',label:'Жилийн элэгдэл (M₮)',type:'number',placeholder:'280'},{id:'bookValue',label:'Балансын үнэ (тэрбум₮)',type:'number',placeholder:'8.6'},{id:'maintenanceQuarter',label:'Улирлын засварын зардал (M₮)',type:'number',placeholder:'117'}]})">📊 KPI шинэчлэх</button>
+        <button class="tbl-action-btn" onclick="openChartPanel({title:'📈 Хөрөнгийн хэлтэс — График',section:'Asset',pageId:'asset',charts:[{key:'maintenance',canvasId:'asset-bar',datasets:[{name:'Засварын зардал',fallback:[92,105,98,117]}]}]})">📈 График шинэчлэх</button>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card c-green"><div class="metric-label">Нийт хөрөнгийн тоо</div><div class="metric-value" data-live="asset.kpis.itemCount">342</div><div class="metric-sub">Бүртгэлтэй нийт</div><div class="metric-trend trend-up">↑ Бүрэн бүртгэлтэй</div></div>
+        <div class="metric-card c-amber"><div class="metric-label">Засварын зардал</div><div class="metric-value" data-live="asset.kpis.maintenanceMonth">₮12M</div><div class="metric-sub">Сарын дундаж</div><div class="metric-trend trend-down">↓ 115 дуусгасан</div></div>
+        <div class="metric-card c-blue"><div class="metric-label">Гүйцэтгэл</div><div class="metric-value" data-live="asset.kpis.performance" data-fmt="percent">88%</div><div class="metric-sub">Засварын гүйцэтгэл</div><div class="metric-trend trend-up">↑ Сайн</div></div>
+        <div class="metric-card c-purple"><div class="metric-label">Нийт ажилтан</div><div class="metric-value" data-live="asset.kpis.totalEmployees">19</div><div class="metric-sub">Мэргэжилтэн: 14</div><div class="metric-trend trend-flat">→ Хэвийн</div></div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card c-blue"><div class="metric-label">Нийт хөрөнгийн дүн</div><div class="metric-value" data-live="asset.kpis.totalAssets">₮2.8Т</div><div class="metric-sub">Анхны үнэ</div><div class="metric-trend trend-up">↑ +4.6%</div></div>
+        <div class="metric-card c-red"><div class="metric-label">Жилийн элэгдэл</div><div class="metric-value" data-live="asset.kpis.depreciationYear">₮280M</div><div class="metric-sub">Жилийн нийт</div><div class="metric-trend trend-up">↑ +8%</div></div>
+        <div class="metric-card c-green"><div class="metric-label">Балансын үнэ</div><div class="metric-value" data-live="asset.kpis.bookValue">₮8.6Т</div><div class="metric-sub">Нэмж 70% ашиглах насан</div><div class="metric-trend trend-flat">→ Хэвийн</div></div>
+        <div class="metric-card c-amber"><div class="metric-label">Засварын зардал</div><div class="metric-value" data-live="asset.kpis.maintenanceQuarter">₮117M</div><div class="metric-sub">IV улирал</div><div class="metric-trend trend-down">↓ Хянах</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Хэлтсийн бүрэлдэхүүн <span>Хөрөнгийн удирдлагын хэлтэс</span></div>
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Албан тушаал</th><th>Ажилтан</th><th>Тоо</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Гэрээний бүртгэл хариуцсан ахлах мэргэжилтэн</td><td>Б. Болд</td><td>1</td><td><span class="badge badge-ok">Ажиллаж байна</span></td></tr>
+            <tr><td>2</td><td>Эрсдэлийн шинжээч</td><td>Д. Сарнай, Т. Мөнх</td><td>2</td><td><span class="badge badge-ok">Ажиллаж байна</span></td></tr>
+            <tr><td>3</td><td>Орон сууц ашиглалтын мэргэжилтэн</td><td>Н. Эрдэнэ, О. Номун, Ж. Бат</td><td>3</td><td><span class="badge badge-ok">Ажиллаж байна</span></td></tr>
+            <tr><td>4</td><td>Гэрээний мэргэжилтэн</td><td>А. Дорж, С. Мөнхбаяр, Ч. Ганзориг, Л. Нарантуяа</td><td>4</td><td><span class="badge badge-ok">Ажиллаж байна</span></td></tr>
+            <tr><td>5</td><td>Хөрөнгийн бүртгэл, ашиглалт хариуцсан мэргэжилтэн</td><td>Р. Батбаяр, Ц. Оюун, Х. Дэлгэр, Э. Алтан, Г. Сувд</td><td>5</td><td><span class="badge badge-ok">Ажиллаж байна</span></td></tr>
+            <tr><td>6</td><td>Борлуулалт хариуцсан мэргэжилтэн</td><td>М. Ундрал, Х. Баянмөнх, С. Жаргал, Б. Эрдэнэбаяр</td><td>4</td><td><span class="badge badge-ok">Ажиллаж байна</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col">
+        <div class="card"><div class="card-title">Хөрөнгийн ангиллаар</div>
+          <table class="data-table"><thead><tr><th>Ангилал</th><th>Нийт тоо</th><th>Засвартай</th><th>Гүйцэтгэл</th></tr></thead>
+          <tbody>
+            <tr><td>🖥️ Тоног төхөөрөмж</td><td>3,240</td><td>45</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:89%;"></div></div><span class="progress-inline-val">89</span></div></td></tr>
+            <tr><td>🪑 Тавилга</td><td>2,180</td><td>28</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:93%;"></div></div><span class="progress-inline-val">93</span></div></td></tr>
+            <tr><td>🚗 Тээврийн хэрэгсэл</td><td>86</td><td>12</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:92%;"></div></div><span class="progress-inline-val">92</span></div></td></tr>
+            <tr><td>🏢 Барилга, байгууламж</td><td>24</td><td>4</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:95%;"></div></div><span class="progress-inline-val">95</span></div></td></tr>
+            <tr><td>💻 МТ, цахилгаан хэрэгсэл</td><td>568</td><td>18</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:87%;"></div></div><span class="progress-inline-val">87</span></div></td></tr>
+            <tr><td>📦 Бусад</td><td>2,322</td><td>17</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:97%;"></div></div><span class="progress-inline-val">97</span></div></td></tr>
+          </tbody></table>
+        </div>
+        <div class="card"><div class="card-title">Засварын зардал <span>сая₮</span></div><div class="chart-wrap"><canvas id="asset-bar"></canvas></div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Хөрөнгийн байршил <span>хэлтэсээр</span></div>
+          <div class="chart-wrap"><canvas id="asset-location-pie"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Хөрөнгийн насны бүтэц</div>
+          <div class="chart-wrap"><canvas id="asset-age-bar"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-asset-list">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📦 Хөрөнгө бүртгэх',section:'Asset',block:'Items',tableSelector:'#asset-items-table',fields:[{id:'id',label:'Дугаар',placeholder:'A-1025'},{id:'name',label:'Нэр',placeholder:'Хөрөнгийн нэр',required:true},{id:'category',label:'Ангилал',type:'select',options:['Тоног төхөөрөмж','Тээврийн хэрэгсэл','МТ','Тавилга','Барилга']},{id:'value',label:'Үнэ (сая₮)',type:'number',placeholder:'10'},{id:'location',label:'Байршил/Хэлтэс',placeholder:'Захиргаа'},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Засвар','Нөөц','Хасагдсан']}]})">➕ Хөрөнгө бүртгэх</button>
+      </div>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-icon">🏛️</span><div class="status-info"><div class="status-val">8,420</div><div class="status-lbl">Нийт хөрөнгө</div></div><span class="status-badge sb-ok">Бүртгэлтэй</span></div>
+        <div class="status-card"><span class="status-icon">💎</span><div class="status-info"><div class="status-val">₮12.4Т</div><div class="status-lbl">Нийт үнэ</div></div><span class="status-badge sb-ok">Дансны үнэ</span></div>
+        <div class="status-card"><span class="status-icon">📌</span><div class="status-info"><div class="status-val">98%</div><div class="status-lbl">Бүртгэлийн бүрэн байдал</div></div><span class="status-badge sb-ok">Сайн</span></div>
+        <div class="status-card"><span class="status-icon">🏷️</span><div class="status-info"><div class="status-val">8,180</div><div class="status-lbl">Барcod/QR tagтай</div></div><span class="status-badge sb-ok">97%</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Хөрөнгийн дэлгэрэнгүй бүртгэл</div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Хөрөнгө хайх (дугаар, нэр)..." />
+          <select class="tbl-filter"><option>Бүх ангилал</option><option>Тоног төхөөрөмж</option><option>Тээврийн хэрэгсэл</option><option>МТ</option><option>Тавилга</option><option>Барилга</option></select>
+          <select class="tbl-filter"><option>Бүх хэлтэс</option><option>Захиргаа</option><option>МТ</option><option>Барилга</option><option>Газрын</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Идэвхтэй</option><option>Засвар</option><option>Нөөц</option><option>Хасагдсан</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📦 Хөрөнгө бүртгэх',section:'Asset',block:'Items',tableSelector:'#asset-items-table',fields:[{id:'id',label:'Дугаар',placeholder:'A-1025'},{id:'name',label:'Нэр',placeholder:'Хөрөнгийн нэр',required:true},{id:'category',label:'Ангилал',type:'select',options:['Тоног төхөөрөмж','Тээврийн хэрэгсэл','МТ','Тавилга','Барилга']},{id:'value',label:'Үнэ (сая₮)',type:'number',placeholder:'10'},{id:'location',label:'Байршил/Хэлтэс',placeholder:'Захиргаа'},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Засвар','Нөөц','Хасагдсан']}]})">➕ Хөрөнгө бүртгэх</button>
+        </div>
+        <table class="data-table" id="asset-items-table" data-live-table="asset.items" data-live-cols="id,name,category,value,location,status" data-live-local-section="Asset" data-live-local-block="Items">
+          <thead><tr><th>Дугаар</th><th>Нэр</th><th>Ангилал</th><th>Анхны үнэ</th><th>Дансны үнэ</th><th>Хэлтэс</th><th>Ашиглагч</th><th>Худ.авсан</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>A-0001</td><td>Konica C3300 хэвлэх машин</td><td>Тоног</td><td>5.8</td><td>4.2</td><td>Захиргаа</td><td>Б. Дорж</td><td>2022.03.01</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-0002</td><td>Серверийн шкаф APC NetShelter</td><td>МТ</td><td>35.0</td><td>28.5</td><td>МТ</td><td>Дата төв</td><td>2021.06.15</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-0003</td><td>Dell PowerEdge R750 сервер</td><td>МТ</td><td>42.0</td><td>32.4</td><td>МТ</td><td>Дата төв</td><td>2022.11.20</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-0045</td><td>Toyota Land Cruiser Prado 2022</td><td>Тээвэр</td><td>120.0</td><td>85.0</td><td>Захиргаа</td><td>Б. Болд</td><td>2022.05.10</td><td><span class="badge badge-warn">Засвар</span></td></tr>
+            <tr><td>A-0046</td><td>Hyundai Staria 2023</td><td>Тээвэр</td><td>95.0</td><td>76.0</td><td>Захиргаа</td><td>Нийтийн</td><td>2023.02.15</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-0128</td><td>Лазер хэмжигч Leica DISTO</td><td>Тоног</td><td>2.4</td><td>1.8</td><td>Газрын</td><td>Ж. Ганбат</td><td>2023.04.20</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-0129</td><td>GPS Trimble R12</td><td>Тоног</td><td>45.0</td><td>32.5</td><td>Газрын</td><td>Газрын багаж</td><td>2022.08.10</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-0247</td><td>HP EliteBook 850 ноутбук</td><td>МТ</td><td>5.2</td><td>2.8</td><td>HR</td><td>Д. Сарнай</td><td>2021.09.15</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-0248</td><td>MacBook Pro M3 14"</td><td>МТ</td><td>8.5</td><td>7.2</td><td>МТ</td><td>Э. Батбаяр</td><td>2024.01.10</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-0512</td><td>Конференцийн ширээ 3.5м</td><td>Тавилга</td><td>3.2</td><td>1.9</td><td>Захиргаа</td><td>Хурлын танхим</td><td>2020.04.05</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-0513</td><td>Ergonomic кресло (20ш)</td><td>Тавилга</td><td>12.0</td><td>8.4</td><td>Бүгд</td><td>Ажлын орчин</td><td>2022.06.20</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-0845</td><td>Инженерийн багаж — иж бүрдэл</td><td>Тоног</td><td>4.5</td><td>2.8</td><td>Барилга</td><td>Р. Ганзориг</td><td>2023.03.18</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+            <tr><td>A-1024</td><td>Самбарын цэнэглэгч станц</td><td>Тоног</td><td>18.0</td><td>14.2</td><td>МТ</td><td>Бүгд</td><td>2023.09.05</td><td><span class="badge badge-ok">Идэвхтэй</span></td></tr>
+          </tbody>
+        </table>
+        <div class="tbl-pagination">
+          <div class="tbl-page-info">1–13 / 8,420 хөрөнгө</div>
+          <div class="tbl-page-ctrls">
+            <button class="tbl-page-btn" disabled>‹</button>
+            <button class="tbl-page-btn active">1</button>
+            <button class="tbl-page-btn">2</button>
+            <button class="tbl-page-btn">3</button>
+            <button class="tbl-page-btn">…</button>
+            <button class="tbl-page-btn">648</button>
+            <button class="tbl-page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-asset-maintenance">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🔧 Засварын тикет нэмэх',section:'Asset',block:'Maintenance',tableSelector:'#asset-maintenance-table',fields:[{id:'ticketId',label:'Тикет №',placeholder:'M-0130'},{id:'assetId',label:'Хөрөнгийн дугаар',placeholder:'A-0045',required:true},{id:'assetName',label:'Хөрөнгийн нэр',placeholder:'Toyota Prado',required:true},{id:'type',label:'Засварын төрөл',type:'select',options:['Урьдчилан сэргийлэх','Онцгой','Нөөц хэсэг солих','Гэмтэл засвар']},{id:'contractor',label:'Гүйцэтгэгч',placeholder:'Toyota зочид'},{id:'cost',label:'Зардал (K₮)',type:'number',placeholder:'850'},{id:'startDate',label:'Эхлэх огноо',type:'date'},{id:'duration',label:'Хугацаа',placeholder:'2 өдөр'},{id:'status',label:'Төлөв',type:'select',options:['Төлөвлөсөн','Явагдаж байна','Дуусгасан']},{id:'notes',label:'Тэмдэглэл',type:'textarea',span2:true}]})">➕ Засварын тикет нэмэх</button>
+      </div>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-icon">🔧</span><div class="status-info"><div class="status-val">124</div><div class="status-lbl">Нийт засвар</div></div><span class="status-badge sb-warn">Хяналтанд</span></div>
+        <div class="status-card"><span class="status-icon">✅</span><div class="status-info"><div class="status-val">115</div><div class="status-lbl">Дуусгасан</div></div><span class="status-badge sb-ok">93%</span></div>
+        <div class="status-card"><span class="status-icon">⚙️</span><div class="status-info"><div class="status-val">9</div><div class="status-lbl">Явагдаж байна</div></div><span class="status-badge sb-warn">Хяналтанд</span></div>
+        <div class="status-card"><span class="status-icon">💸</span><div class="status-info"><div class="status-val">₮117M</div><div class="status-lbl">Засварын зардал</div></div><span class="status-badge sb-ok">IV улирал</span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Засварын төрөл <span>IV улирал</span></div>
+          <div class="chart-wrap"><canvas id="asset-maintenance-pie"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Урьдчилан сэргийлэх хуваарь <span>ойрын 30 хоног</span></div>
+          <div class="timeline-wrap">
+            <div class="timeline-item">
+              <div class="timeline-title">Toyota Prado A-0045 — жилийн ерөнхий үйлчилгээ</div>
+              <div class="timeline-meta">2026.05.02 · Арай хурдан · ₮850K</div>
+              <div class="timeline-desc">12,000 км дарсан. Хөдөлгүүр, тос, шүүлтүүр солих.</div>
+            </div>
+            <div class="timeline-item warn">
+              <div class="timeline-title">Серверийн шкаф — хөргөлтийн шүүлтүүр</div>
+              <div class="timeline-meta">2026.05.10 · ₮600K</div>
+              <div class="timeline-desc">Дата төвийн тохиргоог шалгах, цэвэрлэх.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-title">Принтер A-0001 — нөөц хэсгүүд солих</div>
+              <div class="timeline-meta">2026.05.15 · ₮320K</div>
+              <div class="timeline-desc">Toner, drum unit солих, их цэвэрлэгээ хийх.</div>
+            </div>
+            <div class="timeline-item warn">
+              <div class="timeline-title">Хэвлэх машин — олон ч бол</div>
+              <div class="timeline-meta">2026.05.20 · ₮1.8M</div>
+              <div class="timeline-desc">8 принтерт ээлжит засвар, calibration хийх.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-title">Захиргааны барилгын дээврийн засвар</div>
+              <div class="timeline-meta">2026.05.25 – 2026.05.30 · ₮12M</div>
+              <div class="timeline-desc">Хороо дээвэр дээгүүр ус алдаж буй газрыг засах.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Засварын ажлын жагсаалт <span>2026 эхэн</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Засвар хайх..." />
+          <select class="tbl-filter"><option>Бүх төрөл</option><option>Урьдчилан сэргийлэх</option><option>Онцгой</option><option>Нөөц хэсэг</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Төлөвлөсөн</option><option>Явагдаж байна</option><option>Дуусгасан</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'🔧 Засварын тикет нэмэх',section:'Asset',block:'Maintenance',tableSelector:'#asset-maintenance-table',fields:[{id:'ticketId',label:'Тикет №',placeholder:'M-0130'},{id:'assetId',label:'Хөрөнгийн дугаар',placeholder:'A-0045',required:true},{id:'assetName',label:'Хөрөнгийн нэр',placeholder:'Toyota Prado',required:true},{id:'type',label:'Засварын төрөл',type:'select',options:['Урьдчилан сэргийлэх','Онцгой','Нөөц хэсэг солих','Гэмтэл засвар']},{id:'contractor',label:'Гүйцэтгэгч',placeholder:'Toyota зочид'},{id:'cost',label:'Зардал (K₮)',type:'number',placeholder:'850'},{id:'startDate',label:'Эхлэх огноо',type:'date'},{id:'duration',label:'Хугацаа',placeholder:'2 өдөр'},{id:'status',label:'Төлөв',type:'select',options:['Төлөвлөсөн','Явагдаж байна','Дуусгасан']},{id:'notes',label:'Тэмдэглэл',type:'textarea',span2:true}]})">➕ Тикет нэмэх</button>
+        </div>
+        <table class="data-table" id="asset-maintenance-table" data-live-table="asset.maintenance" data-live-cols="ticketId,assetId,assetName,type,contractor,cost,startDate,duration,status,notes" data-live-local-section="Asset" data-live-local-block="Maintenance">
+          <thead><tr><th>Тикет</th><th>Хөрөнгө</th><th>Засварын төрөл</th><th>Гүйцэтгэгч</th><th>Зардал</th><th>Огноо эхэлсэн</th><th>Хугацаа</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>M-0121</td><td>Toyota Prado A-0045</td><td>Ерөнхий үйлчилгээ</td><td>Toyota зочид</td><td>850K</td><td>2026.01.10</td><td>2 өдөр</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>M-0122</td><td>Серверийн шкаф A-0002</td><td>Хөргөлтийн систем</td><td>Дотоод инженер</td><td>1,200K</td><td>2026.01.15</td><td>5 өдөр</td><td><span class="badge badge-warn">Явагдаж байна</span></td></tr>
+            <tr><td>M-0123</td><td>Хэвлэх машин A-0001</td><td>Нөөц хэсэг солих</td><td>Konica-Service</td><td>320K</td><td>2026.01.20</td><td>1 өдөр</td><td><span class="badge badge-info">Төлөвлөсөн</span></td></tr>
+            <tr><td>M-0124</td><td>Hyundai Staria A-0046</td><td>Их засвар — тоормос</td><td>Hyundai Mon</td><td>2,100K</td><td>2026.02.05</td><td>3 өдөр</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>M-0125</td><td>Ноутбук A-0247</td><td>Монитор солих</td><td>HP service</td><td>450K</td><td>2026.02.10</td><td>7 өдөр</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>M-0126</td><td>Захиргааны барилга</td><td>Дээврийн засвар</td><td>Барилгын бригад</td><td>12,000K</td><td>2026.03.01</td><td>14 өдөр</td><td><span class="badge badge-warn">Явагдаж байна</span></td></tr>
+            <tr><td>M-0127</td><td>GPS A-0129</td><td>Calibration, шинэчлэл</td><td>Trimble Дистрибь.</td><td>800K</td><td>2026.03.15</td><td>5 өдөр</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+            <tr><td>M-0128</td><td>Хурлын танхим — кондиционер</td><td>Гэмтэл засвар</td><td>HVAC инженер</td><td>1,500K</td><td>2026.04.01</td><td>2 өдөр</td><td><span class="badge badge-ok">Дуусгасан</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-asset-depreciation">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📉 Элэгдлийн мэдээлэл оруулах',section:'Asset',block:'Depreciation',tableSelector:'#asset-depreciation-table',fields:[{id:'category',label:'Ангилал',type:'select',options:['Барилга, байгууламж','Тоног төхөөрөмж','Тээврийн хэрэгсэл','Компьютер, МТ','Тавилга, дотор хэрэглэл','Сүлжээ, комм.'],required:true},{id:'originalValue',label:'Анхны үнэ (сая₮)',type:'number',placeholder:'4200'},{id:'lifespan',label:'Ашиглалтын нас (жил)',type:'number',placeholder:'40'},{id:'depRate',label:'Элэгдлийн хувь',placeholder:'2.5%'},{id:'accumulated',label:'Хуримтлагдсан (сая₮)',type:'number',placeholder:'420'},{id:'annualDep',label:'Жилийн элэгдэл (сая₮)',type:'number',placeholder:'210'},{id:'bookValue',label:'Балансын үнэ (сая₮)',type:'number',placeholder:'3780'},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Хасагдсан','Дуусах']}]})">➕ Элэгдлийн мэдээлэл нэмэх</button>
+      </div>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-icon">📉</span><div class="status-info"><div class="status-val">₮840M</div><div class="status-lbl">Жилийн элэгдэл</div></div><span class="status-badge sb-ok">Тооцсон</span></div>
+        <div class="status-card"><span class="status-icon">📅</span><div class="status-info"><div class="status-val">12</div><div class="status-lbl">Хасах хугацаа дуусах</div></div><span class="status-badge sb-warn">Анхаарах</span></div>
+        <div class="status-card"><span class="status-icon">🔢</span><div class="status-info"><div class="status-val">₮8.6Т</div><div class="status-lbl">Үлдэгдэл балансын үнэ</div></div><span class="status-badge sb-ok">2025 он</span></div>
+        <div class="status-card"><span class="status-icon">📊</span><div class="status-info"><div class="status-val">67%</div><div class="status-lbl">Ашиглалтын үлдэгдэл</div></div><span class="status-badge sb-ok">Дундаж</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Элэгдлийн тооцоо <span>сая₮ · шулуун шугам арга</span></div>
+        <div class="table-toolbar" style="margin-bottom:8px;">
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📉 Элэгдлийн мэдээлэл оруулах',section:'Asset',block:'Depreciation',tableSelector:'#asset-depreciation-table',fields:[{id:'category',label:'Ангилал',type:'select',options:['Барилга, байгууламж','Тоног төхөөрөмж','Тээврийн хэрэгсэл','Компьютер, МТ','Тавилга, дотор хэрэглэл','Сүлжээ, комм.'],required:true},{id:'originalValue',label:'Анхны үнэ (сая₮)',type:'number',placeholder:'4200'},{id:'lifespan',label:'Ашиглалтын нас (жил)',type:'number',placeholder:'40'},{id:'depRate',label:'Элэгдлийн хувь',placeholder:'2.5%'},{id:'accumulated',label:'Хуримтлагдсан (сая₮)',type:'number',placeholder:'420'},{id:'annualDep',label:'Жилийн элэгдэл (сая₮)',type:'number',placeholder:'210'},{id:'bookValue',label:'Балансын үнэ (сая₮)',type:'number',placeholder:'3780'},{id:'status',label:'Төлөв',type:'select',options:['Идэвхтэй','Хасагдсан','Дуусах']}]})">➕ Мэдээлэл нэмэх</button>
+        </div>
+        <table class="data-table" id="asset-depreciation-table" data-live-table="asset.depreciation" data-live-cols="category,originalValue,lifespan,depRate,accumulated,annualDep,bookValue,status" data-live-local-section="Asset" data-live-local-block="Depreciation">
+          <thead><tr><th>Ангилал</th><th>Анхны үнэ</th><th>Ашиглалтын нас</th><th>Элэгдлийн хувь</th><th>Хуримтлагдсан</th><th>Жилийн элэгдэл</th><th>Балансын үнэ</th><th>Үлдэгдэл %</th></tr></thead>
+          <tbody>
+            <tr><td>🏢 Барилга, байгууламж</td><td>4,200</td><td>40 жил</td><td>2.5% (5%)</td><td>420</td><td>210</td><td>3,780</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:90%;"></div></div><span class="progress-inline-val">90</span></div></td></tr>
+            <tr><td>🔧 Тоног төхөөрөмж</td><td>1,850</td><td>10 жил</td><td>10% (20%)</td><td>740</td><td>370</td><td>1,110</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:60%;"></div></div><span class="progress-inline-val">60</span></div></td></tr>
+            <tr><td>🚗 Тээврийн хэрэгсэл</td><td>520</td><td>8 жил</td><td>12.5% (25%)</td><td>260</td><td>130</td><td>260</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:50%;"></div></div><span class="progress-inline-val">50</span></div></td></tr>
+            <tr><td>💻 Компьютер, МТ</td><td>380</td><td>6 жил</td><td>16.5% (33%)</td><td>228</td><td>126</td><td>152</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-red" style="width:40%;"></div></div><span class="progress-inline-val">40</span></div></td></tr>
+            <tr><td>🪑 Тавилга, дотор хэрэглэл</td><td>280</td><td>15 жил</td><td>6.7% (15%)</td><td>98</td><td>42</td><td>182</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:65%;"></div></div><span class="progress-inline-val">65</span></div></td></tr>
+            <tr><td>📡 Сүлжээ, комм.</td><td>120</td><td>8 жил</td><td>12.5% (25%)</td><td>60</td><td>30</td><td>60</td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:50%;"></div></div><span class="progress-inline-val">50</span></div></td></tr>
+            <tr style="background:var(--bg3);font-weight:600;"><td><strong>Нийт</strong></td><td><strong>7,350</strong></td><td>—</td><td>—</td><td><strong>1,806</strong></td><td><strong>908</strong></td><td><strong>5,544</strong></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:75%;"></div></div><span class="progress-inline-val">75</span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Элэгдлийн хугацаа дуусах хөрөнгө <span>ойрын 12 сарт</span></div>
+        <table class="data-table">
+          <thead><tr><th>Хөрөнгө</th><th>Ангилал</th><th>Худ.авсан</th><th>Ашиглалтын нас</th><th>Элэгдэх хугацаа</th><th>Дансны үнэ</th><th>Санал</th></tr></thead>
+          <tbody>
+            <tr><td>Принтер A-0001</td><td>Тоног</td><td>2018.03.01</td><td>8 жил</td><td>2026.03.01</td><td>0.3</td><td><span class="badge badge-warn">Шинэчлэх</span></td></tr>
+            <tr><td>Ноутбук A-0245</td><td>МТ</td><td>2020.05.10</td><td>6 жил</td><td>2026.05.10</td><td>0.5</td><td><span class="badge badge-warn">Шинэчлэх</span></td></tr>
+            <tr><td>Ноутбук A-0246</td><td>МТ</td><td>2020.05.10</td><td>6 жил</td><td>2026.05.10</td><td>0.5</td><td><span class="badge badge-warn">Шинэчлэх</span></td></tr>
+            <tr><td>Сервер A-0002a</td><td>МТ</td><td>2018.07.20</td><td>8 жил</td><td>2026.07.20</td><td>3.8</td><td><span class="badge badge-danger">Солих</span></td></tr>
+            <tr><td>Hyundai H1 A-0038</td><td>Тээвэр</td><td>2018.09.15</td><td>8 жил</td><td>2026.09.15</td><td>8.2</td><td><span class="badge badge-warn">Үнэлгээ хийх</span></td></tr>
+            <tr><td>Багтаамж хэмжих хэрэгсэл</td><td>Тоног</td><td>2018.11.05</td><td>8 жил</td><td>2026.11.05</td><td>0.4</td><td><span class="badge badge-ok">Хадгалах</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ ГЭРЭЭ БҮРТГЭХ ══ -->
+    <div class="sub-page" id="subp-asset-contract">
+      <div class="status-grid" style="margin-bottom:18px;">
+        <div class="status-card"><span class="status-icon">📄</span><div class="status-info"><div class="status-val">34</div><div class="status-lbl">Нийт гэрээ</div></div><span class="status-badge sb-ok">2026 он</span></div>
+        <div class="status-card"><span class="status-icon">✅</span><div class="status-info"><div class="status-val">28</div><div class="status-lbl">Хүчинтэй</div></div><span class="status-badge sb-ok">Идэвхтэй</span></div>
+        <div class="status-card"><span class="status-icon">⏳</span><div class="status-info"><div class="status-val">6</div><div class="status-lbl">Хугацаа дуусах</div></div><span class="status-badge sb-warn">30 хоногт</span></div>
+        <div class="status-card"><span class="status-icon">💰</span><div class="status-info"><div class="status-val">₮840M</div><div class="status-lbl">Нийт дүн</div></div><span class="status-badge sb-ok">2026</span></div>
+      </div>
+
+      <div class="contract-tabs">
+        <div class="ctab active" onclick="switchCtab('ac-list',this)">📋 Гэрээний жагсаалт</div>
+        <div class="ctab" onclick="switchCtab('ac-calc',this)">🧮 Тооцоол</div>
+        <div class="ctab" onclick="switchCtab('ac-geree',this)">➕ Шинэ гэрээ</div>
+      </div>
+
+      <!-- LIST -->
+      <div class="ctab-content active" id="ctab-ac-list">
+        <div class="card">
+          <div class="card-title">Гэрээний жагсаалт <span>34 нийт</span></div>
+          <div class="table-toolbar">
+            <input type="text" class="tbl-search" id="ac-search" placeholder="🔍 Гэрээ хайх..." oninput="filterAssetContracts()" />
+            <select class="tbl-filter" id="ac-filter-type" onchange="filterAssetContracts()">
+              <option value="">Бүх төрөл</option>
+              <option value="Түрээс">Түрээс</option>
+              <option value="Худалдан авах">Худалдан авах</option>
+              <option value="Засвар">Засвар</option>
+              <option value="Лизинг">Лизинг</option>
+              <option value="Хамтын ажиллагаа">Хамтын ажиллагаа</option>
+            </select>
+            <select class="tbl-filter" id="ac-filter-status" onchange="filterAssetContracts()">
+              <option value="">Бүх төлөв</option>
+              <option value="Хүчинтэй">Хүчинтэй</option>
+              <option value="Дуусах">Дуусах</option>
+              <option value="Дууссан">Дууссан</option>
+            </select>
+            <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📄 Гэрээ бүртгэх — Хөрөнгө',section:'Asset',block:'AssetContracts',tableSelector:'#asset-contracts-table',fields:[{id:'code',label:'Гэрээний дугаар',placeholder:'HC-2026-010'},{id:'name',label:'Гэрээний нэр',placeholder:'Гэрээний нэр',required:true},{id:'type',label:'Гэрээний төрөл',type:'select',options:['Түрээс','Худалдан авах','Засвар','Лизинг','Хамтын ажиллагаа']},{id:'party',label:'Харилцагч',placeholder:'ХХК нэр',required:true},{id:'amount',label:'Дүн (сая₮)',type:'number',placeholder:'120'},{id:'start',label:'Эхлэх огноо',type:'date'},{id:'end',label:'Дуусах огноо',type:'date'},{id:'specialist',label:'Хариуцсан мэргэжилтэн',placeholder:'Б. Болд'},{id:'status',label:'Төлөв',type:'select',options:['Хүчинтэй','Дуусах','Дууссан']}]})">➕ Гэрээ бүртгэх</button>
+            <button class="tbl-action-btn" onclick="(function(){document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.ctab-content').forEach(c=>c.classList.remove('active'));var btn=document.querySelector('[onclick*=\'ac-geree\']');if(btn)btn.classList.add('active');var el=document.getElementById('ctab-ac-geree');if(el)el.classList.add('active');})()">📝 Гэрээний маягт</button>
+          </div>
+          <table class="data-table" id="asset-contracts-table" data-live-table="asset.assetcontracts" data-live-cols="code,name,type,party,amount,start,end,specialist,status" data-live-local-section="Asset" data-live-local-block="AssetContracts">
+            <thead><tr><th>№</th><th>Гэрээний нэр</th><th>Төрөл</th><th>Харилцагч</th><th>Дүн (сая₮)</th><th>Эхлэх</th><th>Дуусах</th><th>Мэргэжилтэн</th><th>Төлөв</th><th></th></tr></thead>
+            <tbody id="ac-tbody">
+              <tr><td>HC-2026-001</td><td>Захиргааны барилгын түрээсийн гэрээ</td><td>Түрээс</td><td>А Properties ХХК</td><td>120</td><td>2026.01.01</td><td>2028.12.31</td><td>Б. Болд</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn" onclick="loadToAssetCalc('HC-2026-001','Барилгын түрээс','А Properties ХХК',120)">🧮</button></td></tr>
+              <tr><td>HC-2026-002</td><td>Toyota Prado худалдан авах гэрээ</td><td>Худалдан авах</td><td>Toyota Mongolia</td><td>150</td><td>2026.02.10</td><td>2026.03.01</td><td>Д. Сарнай</td><td><span class="badge badge-info">Дууссан</span></td><td><button class="annex-act-btn" onclick="loadToAssetCalc('HC-2026-002','Toyota Prado','Toyota Mongolia',150)">🧮</button></td></tr>
+              <tr><td>HC-2026-003</td><td>Konica хэвлэгчийн засвар үйлчилгээний гэрээ</td><td>Засвар</td><td>Konica Minolta</td><td>12</td><td>2026.01.20</td><td>2026.12.31</td><td>Т. Мөнх</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn" onclick="loadToAssetCalc('HC-2026-003','Засвар үйлчилгээ','Konica Minolta',12)">🧮</button></td></tr>
+              <tr><td>HC-2025-045</td><td>Дата төвийн тоног төхөөрөмжийн лизингийн гэрээ</td><td>Лизинг</td><td>Г Лизинг ХХК</td><td>280</td><td>2025.06.01</td><td>2027.05.31</td><td>Н. Эрдэнэ</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn" onclick="loadToAssetCalc('HC-2025-045','Тоног лизинг','Г Лизинг ХХК',280)">🧮</button></td></tr>
+              <tr><td>HC-2025-046</td><td>Сервер room-ийн агаар хөргөлтийн засвар</td><td>Засвар</td><td>HVAC Сервис</td><td>8</td><td>2025.10.01</td><td>2026.09.30</td><td>О. Номун</td><td><span class="badge badge-warn">Дуусах</span></td><td><button class="annex-act-btn" onclick="loadToAssetCalc('HC-2025-046','Агаар хөргөлт','HVAC Сервис',8)">🧮</button></td></tr>
+              <tr><td>HC-2026-004</td><td>Оффисын тавилгын хамтын ажиллагааны гэрээ</td><td>Хамтын ажиллагаа</td><td>Office Furniture ХХК</td><td>45</td><td>2026.03.01</td><td>2027.02.28</td><td>Ж. Бат</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn" onclick="loadToAssetCalc('HC-2026-004','Тавилга гэрээ','Office Furniture',45)">🧮</button></td></tr>
+              <tr><td>HC-2026-005</td><td>Барилгын дээврийн засвар гэрээ</td><td>Засвар</td><td>Барилгын бригад</td><td>18</td><td>2026.04.01</td><td>2026.05.30</td><td>Б. Болд</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn" onclick="loadToAssetCalc('HC-2026-005','Дээврийн засвар','Барилгын бригад',18)">🧮</button></td></tr>
+              <tr><td>HC-2026-006</td><td>Нарийн хэмжих багажны калибрацийн гэрээ</td><td>Засвар</td><td>Measurement Lab</td><td>4.5</td><td>2026.03.15</td><td>2026.09.15</td><td>Т. Мөнх</td><td><span class="badge badge-ok">Хүчинтэй</span></td><td><button class="annex-act-btn" onclick="loadToAssetCalc('HC-2026-006','Калибраци','Measurement Lab',4.5)">🧮</button></td></tr>
+            </tbody>
+          </table>
+          <div class="tbl-pagination">
+            <div class="tbl-page-info">1–8 / 34 гэрээ · Нийт: ₮637.5M</div>
+            <div class="tbl-page-ctrls">
+              <button class="tbl-page-btn" disabled>‹</button>
+              <button class="tbl-page-btn active">1</button>
+              <button class="tbl-page-btn">2</button>
+              <button class="tbl-page-btn">3</button>
+              <button class="tbl-page-btn">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW CONTRACT -->
+      <!-- ANNEX -->
+      <div class="ctab-content" id="ctab-ac-calc">
+        <div class="card">
+          <div class="card-title">Гэрээний хавсралт <span>Орон сууцны түрээс · 180 сар · 15 жил</span></div>
+
+          <div class="form-grid" style="margin-bottom:18px;">
+            <div class="form-group">
+              <label class="form-label">Хавсралтын дугаар</label>
+              <input class="form-input" id="calc-ref" placeholder="Хавсралт 1" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Огноо</label>
+              <input class="form-input" id="calc-date" type="date" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Түрээслэгч (нэгдүгээр тал)</label>
+              <input class="form-input" id="calc-party1" placeholder="Байгууллагын нэр" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Түрээсэлдэгч (хоёрдугаар тал)</label>
+              <input class="form-input" id="calc-party" placeholder="Иргэний нэр" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Байрны хаяг</label>
+              <input class="form-input" id="calc-address" placeholder="Дүүрэг, хороо, байр, тоот" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Талбайн хэмжээ (мКв)</label>
+              <input class="form-input" id="calc-area" type="number" min="0" step="any" placeholder="0" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Нэгж үнэ (₮/мКв)</label>
+              <input class="form-input" id="calc-unit-price" type="number" min="0" step="any" placeholder="0" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Эхний төлбөрийн огноо</label>
+              <input class="form-input" id="calc-start" type="date" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Тогтмол өдөр (1–28)</label>
+              <input class="form-input" id="calc-pay-day" type="number" min="1" max="28" step="1" value="16" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Түрээсийн ханш (₮/мКв/сар)</label>
+              <input class="form-input" id="calc-rent-rate" type="number" min="0" step="any" value="1650" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">НӨАТ хөнгөлөлтийн хугацаа (сар)</label>
+              <input class="form-input" id="calc-grace" type="number" min="0" max="180" step="1" value="36" oninput="recalcAsset()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">НӨАТ-ын үлдэгдэл /сард/ (₮)</label>
+              <input class="form-input" id="calc-vat-monthly" type="number" min="0" step="any" placeholder="Автомат тооцоолно" oninput="recalcAsset()" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:18px;">
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;">
+              <div class="annex-sum-title" style="margin-bottom:8px;">Тооцооллын хураангуй</div>
+              <table style="width:100%;border-collapse:collapse;" id="annex-summary-body">
+                <tr><td colspan="2" style="color:var(--text3);font-size:12px;padding:6px 0;">Өгөгдөл оруулна уу</td></tr>
+              </table>
+            </div>
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:hidden;">
+              <div class="annex-sum-title" style="margin-bottom:8px;">Хуваарийн урдчилсан харагдац</div>
+              <div style="overflow-x:auto;" id="annex-preview-tbl">
+                <span style="color:var(--text3);font-size:12px;">Өгөгдөл оруулна уу</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px dashed var(--border);padding-top:14px;">
+            <div id="calc-sheets-status" style="font-size:11px;color:var(--text3);margin-bottom:10px;">Google Sheets тохиргоогүй байна</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary" onclick="printCalcView()" style="font-size:12px;padding:8px 16px;">🖨️ Хавсралт хэвлэх / PDF</button>
+              <button class="btn-secondary" onclick="saveCalcToSheets()" style="font-size:12px;padding:8px 14px;">📊 Sheets-т хадгалах</button>
+              <button class="btn-secondary" onclick="downloadCalcAsCsv()" style="font-size:12px;padding:8px 14px;">⬇️ CSV татах</button>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:14px;">
+            <div class="annex-sum-title" style="margin-bottom:10px;">Хадгалсан хавсралтууд</div>
+            <div class="annex-saved-list" id="calc-saved-list">
+              <div style="font-size:12px;color:var(--text3);font-family:var(--mono);">Хадгалсан хавсралт байхгүй</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FULL CONTRACT -->
+      <div class="ctab-content" id="ctab-ac-geree">
+        <div class="card">
+          <div class="card-title">НОСК Гэрээ үүсгэх <span>Түрээсийн орон сууцыг өмчлүүлэх гэрээ · PDF / Word</span></div>
+
+          <div class="annex-sum-title" style="font-size:11px;font-weight:600;color:var(--accent);font-family:var(--mono);margin-bottom:10px;letter-spacing:.04em;">📋 ГЭРЭЭНИЙ МЭДЭЭЛЭЛ</div>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="form-group"><label class="form-label">Он</label><input class="form-input" id="gc-year" type="number" placeholder="2023" /></div>
+            <div class="form-group"><label class="form-label">Сар</label><input class="form-input" id="gc-month" type="number" min="1" max="12" placeholder="06" /></div>
+            <div class="form-group"><label class="form-label">Өдөр</label><input class="form-input" id="gc-day" type="number" min="1" max="31" placeholder="20" /></div>
+            <div class="form-group"><label class="form-label">Гэрээний дугаар</label><input class="form-input" id="gc-num" placeholder="Н/56" /></div>
+            <div class="form-group span2"><label class="form-label">Гүйцэтгэх захирал (БАТЛАВ)</label><input class="form-input" id="gc-director" value="М.Говьсайхан" /></div>
+          </div>
+
+          <div class="annex-sum-title" style="font-size:11px;font-weight:600;color:var(--accent);font-family:var(--mono);margin-bottom:10px;letter-spacing:.04em;">👤 ТҮРЭЭСЛЭГЧ</div>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="form-group"><label class="form-label">Ургийн овог</label><input class="form-input" id="gc-t-urgiyn" placeholder="Хорийн буриад" /></div>
+            <div class="form-group"><label class="form-label">Эцгийн нэр</label><input class="form-input" id="gc-t-ecseg" placeholder="Ганбаатар" /></div>
+            <div class="form-group"><label class="form-label">Өөрийн нэр</label><input class="form-input" id="gc-t-ner" placeholder="Алтанхуяг" /></div>
+            <div class="form-group"><label class="form-label">Регистрийн дугаар</label><input class="form-input" id="gc-t-rd" placeholder="НЧ84021717" /></div>
+            <div class="form-group span2"><label class="form-label">Оршин суугаа хаяг</label><input class="form-input" id="gc-t-hayag" placeholder="Дүүрэг, хороо, гудамж, байр, тоот" /></div>
+            <div class="form-group"><label class="form-label">Утас</label><input class="form-input" id="gc-t-utgas" placeholder="8007XXXX" /></div>
+          </div>
+
+          <div class="annex-sum-title" style="font-size:11px;font-weight:600;color:var(--accent);font-family:var(--mono);margin-bottom:10px;letter-spacing:.04em;">👥 ХАМТРАН ҮҮРЭГ ГҮЙЦЭТГЭГЧ <span style="font-weight:400;opacity:.7;">(заавал биш)</span></div>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="form-group"><label class="form-label">Ургийн овог</label><input class="form-input" id="gc-h-urgiyn" placeholder="Хорийн буриад" /></div>
+            <div class="form-group"><label class="form-label">Эцгийн нэр</label><input class="form-input" id="gc-h-ecseg" placeholder="Наранбаатар" /></div>
+            <div class="form-group"><label class="form-label">Өөрийн нэр</label><input class="form-input" id="gc-h-ner" placeholder="Наранцацралт" /></div>
+            <div class="form-group"><label class="form-label">Регистрийн дугаар</label><input class="form-input" id="gc-h-rd" placeholder="ТИ84041463" /></div>
+            <div class="form-group span2"><label class="form-label">Оршин суугаа хаяг</label><input class="form-input" id="gc-h-hayag" placeholder="Дүүрэг, хороо, гудамж, байр, тоот" /></div>
+            <div class="form-group"><label class="form-label">Утас</label><input class="form-input" id="gc-h-utgas" placeholder="8681XXXX" /></div>
+          </div>
+
+          <div class="annex-sum-title" style="font-size:11px;font-weight:600;color:var(--accent);font-family:var(--mono);margin-bottom:10px;letter-spacing:.04em;">🏢 ОРОН СУУЦ (2.1 заалт)</div>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="form-group"><label class="form-label">Улсын бүртгэлийн дугаар</label><input class="form-input" id="gc-apt-ulsreg" placeholder="Y-2201067193" /></div>
+            <div class="form-group"><label class="form-label">Гэрчилгээний дугаар</label><input class="form-input" id="gc-apt-cert" placeholder="001124541" /></div>
+            <div class="form-group"><label class="form-label">Дүүрэг</label><input class="form-input" id="gc-apt-duyreg" placeholder="Сонгинохайрхан дүүрэг" /></div>
+            <div class="form-group"><label class="form-label">Хороо</label><input class="form-input" id="gc-apt-horoo" placeholder="37-р хороо" /></div>
+            <div class="form-group span2"><label class="form-label">Гудамж</label><input class="form-input" id="gc-apt-gudamj" placeholder="Ханын материал /18062/ үйлдвэрчний эвлэлийн" /></div>
+            <div class="form-group"><label class="form-label">Байр</label><input class="form-input" id="gc-apt-bayr" placeholder="116 байр" /></div>
+            <div class="form-group"><label class="form-label">Давхар</label><input class="form-input" id="gc-apt-davhar" placeholder="3 давхар" /></div>
+            <div class="form-group"><label class="form-label">Тоот</label><input class="form-input" id="gc-apt-toot" placeholder="11 тоот" /></div>
+            <div class="form-group"><label class="form-label">Өрөөний тоо</label><input class="form-input" id="gc-apt-ornoo" placeholder="2 өрөө" /></div>
+            <div class="form-group"><label class="form-label">Талбайн хэмжээ (мкв)</label><input class="form-input" id="gc-area" type="number" step="any" placeholder="49.99" oninput="calcGCPayments()" /></div>
+          </div>
+
+          <div class="annex-sum-title" style="font-size:11px;font-weight:600;color:var(--accent);font-family:var(--mono);margin-bottom:10px;letter-spacing:.04em;">💰 ТӨЛБӨРИЙН МЭДЭЭЛЭЛ (3.1.1 заалт)</div>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="form-group"><label class="form-label">1 мкв үнэ (₮)</label><input class="form-input" id="gc-unit-price" type="number" step="any" placeholder="1,700,000" oninput="calcGCPayments()" /></div>
+            <div class="form-group"><label class="form-label">Нийт үнэ (₮) — автомат</label><input class="form-input" id="gc-niyts-une" readonly style="opacity:.7;" /></div>
+            <div class="form-group"><label class="form-label">НӨАТ 10% — автомат</label><input class="form-input" id="gc-noat" readonly style="opacity:.7;" /></div>
+            <div class="form-group"><label class="form-label">НӨАТ-тай нийт — автомат</label><input class="form-input" id="gc-niyts-noat" readonly style="opacity:.7;" /></div>
+            <div class="form-group"><label class="form-label">Түрээс/мкв НӨАТ-тай (₮)</label><input class="form-input" id="gc-turees-sqm" type="number" step="any" placeholder="82,483" /></div>
+            <div class="form-group"><label class="form-label">Орон сууц хүлээн авсан огноо</label><input class="form-input" id="gc-huleen-ognoo" type="date" /></div>
+          </div>
+
+          <div class="annex-sum-title" style="font-size:11px;font-weight:600;color:var(--accent);font-family:var(--mono);margin-bottom:10px;letter-spacing:.04em;">✍️ ГАРЫН ҮСГИЙН МЭДЭЭЛЭЛ</div>
+          <div class="form-grid" style="margin-bottom:18px;">
+            <div class="form-group"><label class="form-label">Боловсруулсан мэргэжилтэн</label><input class="form-input" id="gc-specialist" placeholder="хххххххххххххххх" /></div>
+            <div class="form-group"><label class="form-label">Албан тушаал</label><input class="form-input" id="gc-specialist-job" value="Мэргэжилтэн" /></div>
+            <div class="form-group"><label class="form-label">Хянасан хуульч</label><input class="form-input" id="gc-lawyer" placeholder="хххххххххххххххх" /></div>
+            <!-- <div class="form-group"><label class="form-label">Хуульчийн утас</label><input class="form-input" id="gc-lawyer-phone" placeholder="99001122" /></div> -->
+            <div class="form-group"><label class="form-label">НОСК утас</label><input class="form-input" id="gc-nosk-phone" value="70006953" /></div>
+            <div class="form-group span2"><label class="form-label">НОСК хаяг</label><input class="form-input" id="gc-nosk-hayag" value="Улаанбаатар хот, Сүхбаатар дүүрэг, 5-р хороо, Үндсэн хуулийн гудамж, Таван өндөр, 3 давхар" /></div>
+          </div>
+
+          <div class="form-actions" style="flex-wrap:wrap;gap:10px;">
+            <button class="btn-secondary" onclick="resetNOSKContractForm()">🔄 Цэвэрлэх</button>
+            <button class="btn-primary" onclick="printNOSKContract()">🖨️ PDF хэвлэх / татах</button>
+            <button class="btn-primary" style="background:linear-gradient(135deg,#0F9D58,#0b7a45);" onclick="downloadNOSKContractWord()">📄 Word (.doc) татах</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+</main>
+
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-dept-title">Файл хавсаргах</div>
+    <div class="modal-sub" id="modal-dept-sub">Хэлтсийн тайлан, мэдээллийн файл оруулна уу</div>
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+      ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+      <div class="drop-icon">📂</div>
+      <div class="drop-text">Файлыг энд чирч тавих эсвэл товших</div>
+      <div class="drop-hint">.xlsx, .csv, .pdf, .docx — дээд тал 10MB</div>
+    </div>
+    <input type="file" class="file-input" id="file-input" multiple accept=".xlsx,.csv,.pdf,.docx,.xls" onchange="handleFileSelect(event)" />
+    <div class="file-list" id="file-list"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeUploadModal()">Болих</button>
+      <button class="modal-confirm" id="confirm-upload" onclick="confirmUpload()" disabled>Хавсаргах</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.PAGE_ID = 'asset';
+</script>
+<script src="app.js"></script>
+<script>
+// ─── ASSET CONTRACT MODULE ───
+
+function updateAcVat() {
+  const amount = parseFloat(document.getElementById('ac-amount').value) || 0;
+  document.getElementById('ac-vat').value = (amount * 0.1).toFixed(2);
+  document.getElementById('ac-total').value = (amount * 1.1).toFixed(2);
+}
+
+function resetAssetContractForm() {
+  ['ac-name','ac-party2','ac-reg','ac-address','ac-amount','ac-vat','ac-total','ac-start','ac-end','ac-note'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const s = document.getElementById('ac-form-success');
+  if (s) { s.classList.remove('show'); s.style.cssText = ''; }
+  const g = document.getElementById('ac-gdocs-status');
+  if (g) g.style.display = 'none';
+}
+
+function getAssetContractData() {
+  const g = id => (document.getElementById(id) || {}).value || '';
+  return {
+    num: g('ac-num'), type: g('ac-type'), name: g('ac-name'),
+    party1: g('ac-party1'), party2: g('ac-party2'), reg: g('ac-reg'),
+    address: g('ac-address'), amount: g('ac-amount'), currency: g('ac-currency') || 'MNT',
+    vat: g('ac-vat'), total: g('ac-total'), start: g('ac-start'), end: g('ac-end'),
+    specialist: g('ac-specialist'), note: g('ac-note'),
+    dept: 'Хөрөнгийн удирдлагын хэлтэс', createdAt: new Date().toISOString()
+  };
+}
+
+async function saveAssetContractToGoogleDocs() {
+  const d = getAssetContractData();
+  if (!d.name) { alert('Гэрээний нэр оруулна уу'); return; }
+  const cfg = loadLiveConfig();
+  if (!cfg.url || !cfg.key) {
+    downloadAssetContract();
+    showAcMsg('⬇️ Google Docs тохиргоогүй тул файл татагдлаа. Settings-т Apps Script URL тохируулна уу.', 'warn');
+    return;
+  }
+  try {
+    const r = await fetch(cfg.url, {
+      method: 'POST', mode: 'cors', redirect: 'follow',
+      body: JSON.stringify({ key: cfg.key, action: 'createContractDoc', contract: d, dept: 'asset' })
+    });
+    const res = await r.json();
+    if (res.ok && res.docUrl) {
+      document.getElementById('ac-gdocs-link').href = res.docUrl;
+      document.getElementById('ac-gdocs-status').style.display = 'block';
+      showAcMsg('✅ Google Docs-т амжилттай хадгалагдлаа!', 'ok');
+    } else { throw new Error(res.error || '?'); }
+  } catch(e) {
+    downloadAssetContract();
+    showAcMsg('⚠️ Google Docs холболт алдаатай. Файл татагдлаа.', 'warn');
+  }
+}
+
+async function saveAssetContractToSheets() {
+  const d = getAssetContractData();
+  const cfg = loadLiveConfig();
+  if (!cfg.url || !cfg.key) {
+    showAcMsg('⚠️ Google Sheets тохиргоогүй байна. Settings-т тохируулна уу.', 'warn');
+    return;
+  }
+  try {
+    const r = await fetch(cfg.url, {
+      method: 'POST', mode: 'cors', redirect: 'follow',
+      body: JSON.stringify({ key: cfg.key, action: 'logContract', contract: d, dept: 'asset' })
+    });
+    const res = await r.json();
+    if (res.ok) showAcMsg('✅ Google Sheets-т амжилттай бүртгэгдлээ!', 'ok');
+    else throw new Error(res.error || '?');
+  } catch(e) { showAcMsg('❌ Алдаа: ' + e.message, 'err'); }
+}
+
+function showAcMsg(msg, type) {
+  const el = document.getElementById('ac-form-success');
+  if (!el) return;
+  el.textContent = msg;
+  const colors = { warn: ['rgba(245,166,35,0.1)','rgba(245,166,35,0.3)','var(--accent3)'], err: ['rgba(224,92,92,0.1)','rgba(224,92,92,0.3)','var(--accent4)'], ok: ['','',''] };
+  const c = colors[type] || colors.ok;
+  el.style.background = c[0]; el.style.borderColor = c[1]; el.style.color = c[2];
+  el.classList.add('show');
+  setTimeout(() => { el.classList.remove('show'); el.style.cssText = ''; }, 5000);
+}
+
+function printAssetContract() {
+  const d = getAssetContractData();
+  const w = window.open('', '_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${d.num}</title>
+  <style>body{font-family:Arial,sans-serif;margin:40px;color:#111;line-height:1.7;}h1{font-size:18px;text-align:center;}h2{font-size:14px;text-align:center;font-weight:normal;margin-bottom:24px;}.section{margin-bottom:20px;}.st{font-weight:bold;border-bottom:1px solid #333;padding-bottom:4px;margin-bottom:10px;}.row{display:flex;gap:20px;margin-bottom:8px;}.lbl{min-width:180px;font-weight:bold;font-size:13px;}.val{font-size:13px;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #ccc;padding:8px 12px;font-size:12px;}th{background:#f5f5f5;}.sigs{display:flex;justify-content:space-between;margin-top:60px;}.sig{text-align:center;min-width:200px;}.sigl{border-top:1px solid #333;margin-top:50px;padding-top:6px;font-size:12px;}@media print{body{margin:20px;}}</style>
+  </head><body>
+  <h1>ГЭРЭЭ</h1><h2>${d.num} | ${d.type}</h2>
+  <p style="text-align:right;font-size:12px;">Огноо: ${d.start||'____/____/____'}</p>
+  <div class="section"><div class="st">1. ТАЛУУДЫН МЭДЭЭЛЭЛ</div>
+  <table><tr><th>Тал</th><th>Нэр</th><th>РД/ТТД</th><th>Хаяг</th></tr>
+  <tr><td>Нэгдүгээр тал</td><td>${d.party1}</td><td>—</td><td>—</td></tr>
+  <tr><td>Хоёрдугаар тал</td><td>${d.party2||'—'}</td><td>${d.reg||'—'}</td><td>${d.address||'—'}</td></tr></table></div>
+  <div class="section"><div class="st">2. ГЭРЭЭНИЙ МЭДЭЭЛЭЛ</div>
+  <div class="row"><div class="lbl">Гэрээний нэр:</div><div class="val">${d.name||'—'}</div></div>
+  <div class="row"><div class="lbl">Хугацаа:</div><div class="val">${d.start||'—'} — ${d.end||'—'}</div></div>
+  <div class="row"><div class="lbl">Мэргэжилтэн:</div><div class="val">${d.specialist||'—'}</div></div></div>
+  <div class="section"><div class="st">3. САНХҮҮГИЙН МЭДЭЭЛЭЛ</div>
+  <div class="row"><div class="lbl">Гэрээний дүн:</div><div class="val">${d.amount||'0'} сая ${d.currency}</div></div>
+  <div class="row"><div class="lbl">НӨАТ (10%):</div><div class="val">${d.vat||'0'} сая ${d.currency}</div></div>
+  <div class="row"><div class="lbl">Нийт дүн:</div><div class="val"><strong>${d.total||'0'} сая ${d.currency}</strong></div></div></div>
+  ${d.note?`<div class="section"><div class="st">4. НЭМЭЛТ НӨХЦӨЛ</div><p>${d.note}</p></div>`:''}
+  <div class="sigs">
+    <div class="sig"><div class="sigl">Нэгдүгээр тал<br>${d.party1}</div></div>
+    <div class="sig"><div class="sigl">Хоёрдугаар тал<br>${d.party2||'—'}</div></div>
+  </div>
+  <script>window.print();<\/script></body></html>`);
+  w.document.close();
+}
+
+function downloadAssetContract() {
+  const d = getAssetContractData();
+  const txt = `ГЭРЭЭ\n${d.num} — ${d.type}\nОгноо: ${d.start||'—'}\n\n1. ТАЛУУДЫН МЭДЭЭЛЭЛ\nНэгдүгээр тал: ${d.party1}\nХоёрдугаар тал: ${d.party2||'—'}\nРД/ТТД: ${d.reg||'—'}\nХаяг: ${d.address||'—'}\n\n2. ГЭРЭЭНИЙ МЭДЭЭЛЭЛ\nГэрээний нэр: ${d.name||'—'}\nХугацаа: ${d.start||'—'} — ${d.end||'—'}\nМэргэжилтэн: ${d.specialist||'—'}\n\n3. САНХҮҮГИЙН МЭДЭЭЛЭЛ\nГэрээний дүн: ${d.amount||'0'} сая ${d.currency}\nНӨАТ (10%): ${d.vat||'0'} сая ${d.currency}\nНийт дүн: ${d.total||'0'} сая ${d.currency}\n\n4. НЭМЭЛТ НӨХЦӨЛ\n${d.note||'—'}\nБүртгэсэн: ${new Date().toLocaleString('mn')}`;
+  const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (d.num||'gerree') + '.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+// ─── ANNEX TAB ───
+function _buildAnnexCalc() {
+  const area      = parseFloat(document.getElementById('calc-area')?.value) || 0;
+  const unitPrice = parseFloat(document.getElementById('calc-unit-price')?.value) || 0;
+  const rentRate  = parseFloat(document.getElementById('calc-rent-rate')?.value) || 1650;
+  const grace     = parseInt(document.getElementById('calc-grace')?.value) || 36;
+  const payDay    = parseInt(document.getElementById('calc-pay-day')?.value) || 16;
+  const assetPrice     = area * unitPrice;
+  const vat            = Math.round(assetPrice * 0.1);
+  const contractAmount = assetPrice + vat;
+  const rentMonthly    = Math.round(area * rentRate);
+  const monthly        = Math.round(contractAmount / 180);
+  const monthlyTotal   = monthly + rentMonthly;
+  const deposit        = monthlyTotal * 2;          // Барьцаа = (үндсэн + түрээс) × 2
+  const niyts          = deposit + monthly;          // Нийт = барьцаа + үндсэн
+  const vatMInput      = parseInt(document.getElementById('calc-vat-monthly')?.value) || 0;
+  const vatMonthly     = vatMInput > 0 ? vatMInput : Math.round(monthly * 0.0235);
+  return { area, unitPrice, rentRate, grace, payDay, assetPrice, vat, contractAmount,
+           rentMonthly, monthly, monthlyTotal, deposit, niyts, vatMonthly };
+}
+
+function generatePaymentSchedule(c, rentMonthly, vatMonthly, grace, startStr, payDay) {
+  const monthly = Math.round(c / 180);
+  const rows = [];
+  let balance = c;
+  let date = startStr ? new Date(startStr) : new Date();
+  for (let i = 1; i <= 180; i++) {
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const principal = i < 180 ? monthly : balance;
+    const vat = i > grace ? vatMonthly : 0;
+    const total = principal + rentMonthly + vat;
+    balance = Math.max(0, balance - principal);
+    rows.push({ n: i, year, month, day: payDay, principal, rent: rentMonthly, vat, total, balance });
+    const nd = new Date(date); nd.setMonth(nd.getMonth() + 1); date = nd;
+  }
+  return rows;
+}
+
+function recalcAsset() {
+  const c = _buildAnnexCalc();
+  const fmt = v => v.toLocaleString('mn-MN', { maximumFractionDigits: 0 });
+  const sb = document.getElementById('annex-summary-body');
+  if (sb) {
+    if (!c.area || !c.unitPrice) {
+      sb.innerHTML = '<tr><td colspan="2" style="color:var(--text3);font-size:12px;padding:6px 0;">Өгөгдөл оруулна уу</td></tr>';
+    } else {
+      const td = 'padding:5px 4px;font-size:12px;';
+      sb.innerHTML = [
+        ['Байрны үнэ',           fmt(c.assetPrice)],
+        ['НӨАТ',                 fmt(c.vat)],
+        ['Гэрээ байгуулах дүн',  fmt(c.contractAmount), true],
+        ['Урьдчилгаа',           '—'],
+        ['Түрээсийн нийт /сар/', fmt(c.rentMonthly)],
+        ['Барьцаа /2сар/',       fmt(c.deposit)],
+        ['Сард төлөх дүн',       fmt(c.monthly)],
+        ['Үйлчилгээний хураамж', '20,000'],
+        ['Нийт',                 fmt(c.niyts)],
+      ].map(([l, v, bold]) => `<tr><td style="${td}color:var(--text3);">${l}</td><td style="${td}text-align:right;font-family:var(--mono);${bold?'font-weight:700;color:var(--accent);':''}">${v}</td></tr>`).join('');
+    }
+  }
+  const pt = document.getElementById('annex-preview-tbl');
+  if (pt) {
+    if (!c.area || !c.unitPrice) { pt.innerHTML = '<span style="color:var(--text3);font-size:12px;">Өгөгдөл оруулна уу</span>'; return; }
+    const sched = generatePaymentSchedule(c.contractAmount, c.rentMonthly, c.vatMonthly, c.grace,
+      document.getElementById('calc-start')?.value, c.payDay);
+    const th = 'border:1px solid var(--border);padding:3px 5px;background:var(--bg3);font-size:10px;white-space:nowrap;text-align:center;';
+    const td = 'border:1px solid var(--border);padding:3px 5px;font-size:10px;text-align:right;';
+    const tc = 'border:1px solid var(--border);padding:3px 5px;font-size:10px;text-align:center;';
+    let html = `<table style="border-collapse:collapse;min-width:480px;width:100%;">
+      <thead><tr><th style="${th}">№</th><th style="${th}">Жил</th><th style="${th}">Сар</th>
+      <th style="${th}">Үндсэн</th><th style="${th}">Түрээс</th><th style="${th}">НӨАТ</th>
+      <th style="${th}">Нийт</th><th style="${th}">Үлдэгдэл</th></tr></thead><tbody>`;
+    [...sched.slice(0,5), null, ...sched.slice(-2)].forEach(r => {
+      if (!r) { html += `<tr><td colspan="8" style="${tc}color:var(--text3);">· · ·</td></tr>`; return; }
+      html += `<tr><td style="${tc}">${r.n}</td><td style="${tc}">${r.year}</td><td style="${tc}">${r.month}</td>
+        <td style="${td}">${fmt(r.principal)}</td><td style="${td}">${fmt(r.rent)}</td>
+        <td style="${td}">${r.vat ? fmt(r.vat) : '—'}</td><td style="${td}">${fmt(r.total)}</td>
+        <td style="${td}">${r.balance>0?fmt(r.balance):'0'}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    pt.innerHTML = html;
+  }
+}
+
+function _getAnnexData() {
+  const c = _buildAnnexCalc();
+  const startStr = document.getElementById('calc-start')?.value || '';
+  const sched = generatePaymentSchedule(c.contractAmount, c.rentMonthly, c.vatMonthly, c.grace, startStr, c.payDay);
+  const totalPrincipal = sched.reduce((s,r) => s+r.principal, 0);
+  const totalRent      = sched.reduce((s,r) => s+r.rent, 0);
+  const totalVat       = sched.reduce((s,r) => s+r.vat, 0);
+  return {
+    ref:     document.getElementById('calc-ref')?.value || '',
+    date:    document.getElementById('calc-date')?.value || '',
+    party1:  document.getElementById('calc-party1')?.value || '',
+    party2:  document.getElementById('calc-party')?.value || '',
+    address: document.getElementById('calc-address')?.value || '',
+    start:   startStr,
+    ...c, sched, totalPrincipal, totalRent, totalVat,
+    grandTotal: totalPrincipal + totalRent + totalVat
+  };
+}
+
+async function saveCalcToSheets() {
+  const cfg = loadLiveConfig();
+  const d = _getAnnexData();
+  const st = document.getElementById('calc-sheets-status');
+  if (!cfg.url || !cfg.key) {
+    if (st) { st.style.color='var(--accent3)'; st.textContent='⚠️ Google Sheets тохиргоогүй байна. Settings-т тохируулна уу.'; }
+    return;
+  }
+  const fmt = v => v.toLocaleString('mn-MN', { maximumFractionDigits: 0 });
+  const payload = { ref:d.ref, date:d.date, party1:d.party1, party2:d.party2, address:d.address,
+    start:d.start, area:d.area, unitPrice:d.unitPrice, assetPrice:d.assetPrice, vat:d.vat,
+    contractAmount:d.contractAmount, rentMonthly:d.rentMonthly, monthly:d.monthly,
+    deposit:d.deposit, niyts:d.niyts, vatMonthly:d.vatMonthly, grace:d.grace,
+    totalPrincipal:d.totalPrincipal, totalRent:d.totalRent, totalVat:d.totalVat,
+    grandTotal:d.grandTotal, savedAt:new Date().toISOString(), dept:'asset' };
+  try {
+    const r = await fetch(cfg.url, { method:'POST', mode:'cors', redirect:'follow',
+      body: JSON.stringify({ key:cfg.key, action:'logCalc', data:payload }) });
+    const res = await r.json();
+    if (res.ok) {
+      if (st) { st.style.color='var(--accent2)'; st.textContent='✅ Google Sheets-т амжилттай хадгалагдлаа!'; }
+      saveCalcLocally(d.ref, d.party2, '₮'+fmt(d.contractAmount));
+    }
+  } catch(e) {
+    if (st) { st.style.color='var(--accent4)'; st.textContent='❌ Алдаа: '+e.message; }
+  }
+}
+
+function saveCalcLocally(ref, party, total) {
+  const saved = JSON.parse(localStorage.getItem('asset_calcs_v1') || '[]');
+  saved.unshift({ ref, party, total, savedAt: new Date().toLocaleString('mn') });
+  if (saved.length > 10) saved.pop();
+  localStorage.setItem('asset_calcs_v1', JSON.stringify(saved));
+  renderSavedCalcs();
+}
+
+function renderSavedCalcs() {
+  const el = document.getElementById('calc-saved-list');
+  if (!el) return;
+  const saved = JSON.parse(localStorage.getItem('asset_calcs_v1') || '[]');
+  if (!saved.length) { el.innerHTML = '<div style="font-size:12px;color:var(--text3);font-family:var(--mono);">Хадгалсан тооцоолол байхгүй</div>'; return; }
+  el.innerHTML = saved.map(s => `<div class="annex-saved-item"><div class="annex-saved-info"><div class="annex-saved-name">${s.ref||'—'} · ${s.party||'—'}</div><div class="annex-saved-meta">Нийт: ${s.total} · ${s.savedAt}</div></div></div>`).join('');
+}
+
+function downloadCalcAsCsv() {
+  const d = _getAnnexData();
+  const fmt = v => v.toLocaleString('mn-MN', { maximumFractionDigits: 0 });
+  let csv = '№,Жил,Сар,Өдөр,Үндсэн төлбөр,Түрээс төлбөр,НӨАТ-ын үлдэгдэл,Нийт төлбөр,Үлдэгдэл\n';
+  d.sched.forEach(r => {
+    csv += `${r.n},${r.year},${r.month},${r.day},${r.principal},${r.rent},${r.vat||0},${r.total},${r.balance}\n`;
+  });
+  csv += `\nБайрны үнэ,${fmt(d.assetPrice)}\nНӨАТ,${fmt(d.vat)}\nГэрээ байгуулах дүн,${fmt(d.contractAmount)}\n`;
+  csv += `Түрээсийн нийт /сар/,${fmt(d.rentMonthly)}\nБарьцаа /2сар/,${fmt(d.deposit)}\nСард төлөх дүн,${fmt(d.monthly)}\n`;
+  csv += `Нийт дүн,${fmt(d.grandTotal)}\n`;
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (d.ref || 'havsralt') + '.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function printCalcView() {
+  const d = _getAnnexData();
+  const fmt = v => v.toLocaleString('mn-MN', { maximumFractionDigits: 0 });
+  const baseRentPerSqm = Math.round(d.rentRate / 1.1);
+  const vatPerSqm = d.rentRate - baseRentPerSqm;
+
+  // Build payment rows with year-rowspan
+  const yearCount = {};
+  d.sched.forEach(r => { yearCount[r.year] = (yearCount[r.year]||0)+1; });
+  let prevYear = null;
+  const schedRows = d.sched.map(r => {
+    const showYear = r.year !== prevYear;
+    prevYear = r.year;
+    const B = 'border:1px solid #000;';
+    return `<tr>
+      <td style="${B}text-align:center;padding:2px 4px;">${r.n}</td>
+      ${showYear ? `<td rowspan="${yearCount[r.year]}" style="${B}text-align:center;font-weight:bold;vertical-align:middle;padding:2px 4px;">${r.year}</td>` : ''}
+      <td style="${B}text-align:center;padding:2px 4px;">${r.month}</td>
+      <td style="${B}text-align:center;padding:2px 4px;">${r.day}</td>
+      <td style="${B}text-align:right;padding:2px 5px;">${fmt(r.principal)}</td>
+      <td style="${B}text-align:right;padding:2px 5px;">${fmt(r.rent)}</td>
+      <td style="${B}text-align:right;padding:2px 5px;">${r.vat ? fmt(r.vat) : ''}</td>
+      <td style="${B}text-align:right;padding:2px 5px;">${fmt(r.total)}</td>
+      <td style="${B}text-align:right;padding:2px 5px;">${r.balance > 0 ? fmt(r.balance) : '0'}</td>
+    </tr>`;
+  }).join('');
+  const B = 'border:1px solid #000;';
+  const totRow = `<tr style="font-weight:bold;">
+    <td colspan="4" style="${B}text-align:right;padding:3px 6px;"></td>
+    <td style="${B}text-align:right;padding:3px 5px;">${fmt(d.totalPrincipal)}</td>
+    <td style="${B}text-align:right;padding:3px 5px;">${fmt(d.totalRent)}</td>
+    <td style="${B}text-align:right;padding:3px 5px;">${fmt(d.totalVat)}</td>
+    <td style="${B}text-align:right;padding:3px 5px;">${fmt(d.grandTotal)}</td>
+    <td style="${B}"></td>
+  </tr>`;
+
+  const w = window.open('', '_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>${d.ref||'Хавсралт'}</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:15mm 12mm;color:#000;font-size:10px;}
+    .title{text-align:right;font-size:11px;font-weight:bold;margin-bottom:8px;}
+    .intro{font-size:10px;margin:10px 0;}
+    table.main{width:100%;border-collapse:collapse;font-size:9px;}
+    table.main th{background:#FFD700;border:1px solid #000;text-align:center;padding:3px 4px;font-size:9px;}
+    @page{size:A4 portrait;margin:10mm;}
+    @media print{body{margin:0;}}
+  </style>
+  </head><body>
+  <div class="title">${d.ref||'Хавсралт 1'}</div>
+  <p class="intro" style="font-weight:bold;margin-top:12px;">ТӨЛБӨР ТӨЛӨХ ХУВААРЬ</p>
+  <p class="intro">1. ${d.party2||'Түрээсэлдэгч'} нь ${d.party1||'Түрээслэгч'}-тай ${d.date||'____'} өдөр байгуулсан ${d.ref||'____'} тоот "Орон сууц түрээслэсэн гэрээ"-ний төлбөрийг доорх хуваарийн дагуу төлж барагдуулна. Үүнд:</p>
+  <table class="main"><thead>
+    <tr>
+      <th rowspan="2">№</th><th rowspan="2">Жил</th><th rowspan="2">Сар</th><th rowspan="2">Өдөр</th>
+      <th rowspan="2">Үндсэн<br>төлбөр</th>
+      <th rowspan="2">Түрээс<br>/1мКв ${fmt(baseRentPerSqm)}/<br>НӨАТ ${fmt(vatPerSqm)}</th>
+      <th rowspan="2">НӨАТ-ын<br>үлдэгдэл</th>
+      <th rowspan="2">Нийт<br>төлбөр</th>
+      <th rowspan="2">Үлдэгдэл</th>
+    </tr><tr></tr>
+  </thead><tbody>${schedRows}${totRow}</tbody></table>
+  <div style="margin-top:14px;font-size:10px;">2. ${d.party1||'Түрээслэгч'}-ийн дансанд төлбөрийг төлнө.</div>
+  <div style="text-align:center;font-weight:bold;font-size:10px;margin-top:12px;">ТӨЛБӨР ТӨЛӨХ ХУВААРИЙГ БАТАЛГААЖУУЛСАН:</div>
+  <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:10px;">
+    <div style="width:46%;">${d.party1||'Нэгдүгээр тал'}-ийг төлөөлж:<br><br>
+      Овог нэр: ${d.party1||'.....................'}<br><br>Албан тушаал: .......................<br><br>
+      <span style="display:inline-block;margin-top:30px;">/гарын үсэг/ .......................</span>
+    </div>
+    <div style="width:46%;">Түрээсэлдэгч:<br><br>
+      Овог нэр: ${d.party2||'.....................'}<br><br>Албан тушаал: .......................<br><br>
+      <span style="display:inline-block;margin-top:30px;">/гарын үсэг/ .......................</span>
+    </div>
+  </div>
+  <script>window.print();<\/script></body></html>`);
+  w.document.close();
+}
+
+function loadToAssetCalc(num, name, party, amount) {
+  document.querySelectorAll('.ctab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.ctab-content').forEach(c => c.classList.remove('active'));
+  const tabs = document.querySelectorAll('#subp-asset-contract .ctab');
+  if (tabs[2]) tabs[2].classList.add('active');
+  const content = document.getElementById('ctab-ac-calc');
+  if (content) content.classList.add('active');
+  const refEl = document.getElementById('calc-ref');
+  const partyEl = document.getElementById('calc-party');
+  if (refEl) refEl.value = num;
+  if (partyEl) partyEl.value = party;
+  recalcAsset();
+}
+
+function filterAssetContracts() {
+  const search = (document.getElementById('ac-search')?.value || '').toLowerCase();
+  const typeF = document.getElementById('ac-filter-type')?.value || '';
+  const statusF = document.getElementById('ac-filter-status')?.value || '';
+  document.querySelectorAll('#ac-tbody tr').forEach(row => {
+    const text = row.textContent.toLowerCase();
+    const type = row.cells[2]?.textContent || '';
+    const status = row.cells[8]?.textContent || '';
+    row.style.display = (!search || text.includes(search)) && (!typeF || type.includes(typeF)) && (!statusF || status.includes(statusF)) ? '' : 'none';
+  });
+}
+
+// ─── НОСК ГЭРЭЭ ҮҮСГЭХ ───
+function calcGCPayments() {
+  const area = parseFloat(document.getElementById('gc-area')?.value) || 0;
+  const up   = parseFloat(document.getElementById('gc-unit-price')?.value) || 0;
+  const n = Math.round(area * up), vat = Math.round(n * 0.1);
+  const fr = v => v > 0 ? v.toLocaleString('mn-MN',{maximumFractionDigits:0}) : '';
+  const s = id => { const el=document.getElementById(id); if(el) el.value=fr(id==='gc-niyts-une'?n:id==='gc-noat'?vat:n+vat); };
+  ['gc-niyts-une','gc-noat','gc-niyts-noat'].forEach(s);
+}
+
+function resetNOSKContractForm() {
+  ['gc-year','gc-month','gc-day','gc-num','gc-t-urgiyn','gc-t-ecseg','gc-t-ner','gc-t-rd','gc-t-hayag','gc-t-utgas',
+   'gc-h-urgiyn','gc-h-ecseg','gc-h-ner','gc-h-rd','gc-h-hayag','gc-h-utgas','gc-apt-ulsreg','gc-apt-cert',
+   'gc-apt-duyreg','gc-apt-horoo','gc-apt-gudamj','gc-apt-bayr','gc-apt-davhar','gc-apt-toot','gc-apt-ornoo',
+   'gc-area','gc-unit-price','gc-niyts-une','gc-noat','gc-niyts-noat','gc-turees-sqm','gc-huleen-ognoo',
+   'gc-specialist','gc-lawyer','gc-lawyer-phone']
+  .forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  const def = {'gc-director':'М.Говьсайхан','gc-specialist-job':'Мэргэжилтэн','gc-nosk-phone':'70006953',
+    'gc-nosk-hayag':'Улаанбаатар хот, Хан-Уул дүүрэг, 1-р хороо, 120 мянгат, Чингисийн өргөн чөлөө, Мөнх тауэр оффис 12 давхар'};
+  Object.entries(def).forEach(([id,v]) => { const el=document.getElementById(id); if(el) el.value=v; });
+}
+
+function buildNOSKContractData() {
+  const g  = id => (document.getElementById(id)?.value || '').trim();
+  const gn = id => parseFloat((document.getElementById(id)?.value||'0').replace(/,/g,'')) || 0;
+  const area=gn('gc-area'), up=gn('gc-unit-price');
+  const niyts=Math.round(area*up), noat=Math.round(niyts*0.1), ts=gn('gc-turees-sqm');
+  const fm = v => Math.round(v||0).toLocaleString('mn-MN',{maximumFractionDigits:0});
+  const hd = g('gc-huleen-ognoo');
+  return {
+    year:g('gc-year')||new Date().getFullYear(), month:g('gc-month'), day:g('gc-day'), num:g('gc-num'),
+    director:g('gc-director')||'М.Говьсайхан',
+    t_urgiyn:g('gc-t-urgiyn'), t_ecseg:g('gc-t-ecseg'), t_ner:g('gc-t-ner'), t_rd:g('gc-t-rd'), t_hayag:g('gc-t-hayag'), t_utgas:g('gc-t-utgas'),
+    h_urgiyn:g('gc-h-urgiyn'), h_ecseg:g('gc-h-ecseg'), h_ner:g('gc-h-ner'), h_rd:g('gc-h-rd'), h_hayag:g('gc-h-hayag'), h_utgas:g('gc-h-utgas'),
+    apt_uls_reg:g('gc-apt-ulsreg'), apt_cert:g('gc-apt-cert'), apt_duyreg:g('gc-apt-duyreg'), apt_horoo:g('gc-apt-horoo'),
+    apt_gudamj:g('gc-apt-gudamj'), apt_bayr:g('gc-apt-bayr'), apt_davhar:g('gc-apt-davhar'), apt_toot:g('gc-apt-toot'),
+    apt_ornoo:g('gc-apt-ornoo'), apt_talbayn:area,
+    unitPrice:up, niytsUne:niyts, noat, niytsUneNoat:niyts+noat, tureesSqm:ts,
+    huleenDate: hd ? (()=>{ const dt=new Date(hd); return `${dt.getFullYear()} оны ${dt.getMonth()+1} дугаар сарын ${dt.getDate()}-ны өдөр`; })() : '______ оны __ дугаар сарын __-ны өдөр',
+    specialist:g('gc-specialist'), specialist_job:g('gc-specialist-job')||'Мэргэжилтэн',
+    lawyer:g('gc-lawyer'), lawyer_phone:g('gc-lawyer-phone'),
+    nosk_phone:g('gc-nosk-phone')||'70006953', nosk_hayag:g('gc-nosk-hayag'), fm,
+  };
+}
+
+function buildNOSKContractHTML(d, isWord) {
+  const f = v => (v||'').toString().trim()||'____';
+  const fm = v => d.fm(v);
+  const pCSS = isWord ? `@page{size:21.0cm 29.7cm;margin:2cm 1.5cm 2cm 3cm;}` : `@page{size:A4 portrait;margin:20mm 15mm 20mm 30mm;}@media print{body{margin:0;}}`;
+  const wNS  = isWord ? `xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'` : '';
+  const wMeta= isWord ? `<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>90</w:Zoom></w:WordDocument></xml><![endif]-->` : '';
+  const css  = `body{font-family:'Times New Roman',serif;font-size:11pt;line-height:1.6;color:#000;margin:0;}.batlaw{margin-bottom:24pt;}h1{font-size:13pt;text-align:center;font-weight:bold;margin:10pt 0 4pt;}.dt{text-align:center;margin-bottom:12pt;}p{margin:3pt 0;font-size:11pt;text-align:justify;}.ind{margin-left:36pt;text-align:justify;}.chapter{font-weight:bold;text-align:center;margin:14pt 0 5pt;font-size:11pt;text-transform:uppercase;}b{font-weight:bold;}u{text-decoration:underline;}table{width:100%;border-collapse:collapse;margin:5pt 0;}td,th{border:1px solid #000;padding:3pt 5pt;font-size:10pt;vertical-align:top;}th{background:#f0f0f0;font-weight:bold;}${pCSS}`;
+  const co = (t,v) => `<tr><td style="width:8%">${t}</td>`;
+  return `<!DOCTYPE html><html ${wNS}><head><meta charset="UTF-8">${wMeta}<title>Гэрээ ${f(d.num)}</title><style>${css}</style></head><body>
+<div class="batlaw"><p>БАТЛАВ.</p><p>"НИЙСЛЭЛИЙН ОРОН СУУЦНЫ КОРПОРАЦИ" ХК-ИЙН<br>ГҮЙЦЭТГЭХ ЗАХИРАЛ</p><p style="margin-top:20pt">.................................... /${f(d.director)}/</p></div>
+<h1>ТҮРЭЭСИЙН ОРОН СУУЦЫГ ӨМЧЛҮҮЛЭХ ГЭРЭЭ</h1>
+<div class="dt">${f(d.year)} оны ${f(d.month)}-р сарын ${f(d.day)}-ны өдөр &nbsp;&nbsp;&nbsp;&nbsp; № ${f(d.num)} &nbsp;&nbsp;&nbsp;&nbsp; Улаанбаатар хот</div>
+<p>Энэхүү Орон сууц түрээслээд, өмчлөх гэрээ (цаашид "гэрээ" гэх)-г:</p>
+<p class="ind">Нэг талаас "Нийслэлийн Орон Сууцны Корпораци" ХК, тус компанийг төлөөлж Гүйцэтгэх захирал албан тушаалтай ${f(d.director)} /цаашид "<b>НОСК</b>" гэх/,</p>
+<p class="ind">Нөгөө талаас Монгол Улсын иргэн (ургийн овог) <u><b>${f(d.t_urgiyn)}</b></u> , (эцэг/эхийн нэр) <b>${f(d.t_ecseg)}</b> , (өөрийн нэр) <b>${f(d.t_ner)}</b> , Регистрийн дугаар:<u><b>${f(d.t_rd)}</b></u> , Оршин суугаа хаяг: ${f(d.t_hayag)} /цаашид "<b>Түрээслэгч</b>" гэх/,</p>
+${d.h_ner?`<p class="ind">Нөгөө талаас Монгол Улсын иргэн (ургийн овог) <u><b>${f(d.h_urgiyn)}</b></u> , (эцэг/эхийн нэр) <b>${f(d.h_ecseg)}</b> , (өөрийн нэр) <b>${f(d.h_ner)}</b> , Регистрийн дугаар:<u><b>${f(d.h_rd)}</b></u> , Оршин суугаа хаяг: ${f(d.h_hayag)} /цаашид "<b>Түрээслэгч</b>" гэх/,</p>`:''}
+<p class="ind">Монгол Улсын Иргэний хууль, Засгийн газрын 2019 оны 138 дугаар тогтоолоор баталсан "Түрээсийн орон сууцыг өмчлүүлэх журам", Нийслэлийн Засаг даргын 2020 оны А/1065 дугаар захирамжийг тус тус үндэслэн дараах нөхцөлөөр харилцан тохиролцож байгуулав.</p>
+<div class="chapter">НЭГ. НИЙТЛЭГ ҮНДЭСЛЭЛ</div>
+<p>1.1. Энэхүү гэрээгээр "Нийслэлийн орон сууцны корпораци" ХК /цаашид НОСК гэнэ/ нь гэрээний 2.1-д заасан орон сууц (цаашид "орон сууц" гэх)-ыг Түрээслэгчид түрээслүүлж, хөлслүүлж, орон сууцны үнийг төлсөн тохиолдолд өмчлүүлэх, Түрээслэгч нь түрээсийн орон сууцыг түрээсэлж, хөлсөлж, түрээсийн төлбөрийг НОСК-д төлөх, орон сууцны үнийг хуваарийн дагуу сар бүр хэсэгчлэн НОСК-д төлж дууссаны дараа орон сууцыг өмчлөхтэй холбогдон үүсэх харилцааг зохицуулна.</p>
+<p>1.2. Энэхүү гэрээнд хэрэглэсэн дараах нэр томьёог дор дурдсан утгаар ойлгоно:</p>
+<p class="ind">1.2.1. "Түрээслэгч" Нийслэлийн төр захиргааны байгууллага, орон нутгийн өмчит үйлдвэрийн газруудын ажилтан, албан хаагчийг;</p>
+<p class="ind">1.2.2. "Түрээслээд өмчлөх хугацаа" гэж Түрээслэгч нь орон сууцыг түрээслээд, хөлслөөд, гэрээнд заасны дагуу орон сууцны үнийг төлж дуусгах 180 хүртэл сарын хугацааг;</p>
+<p class="ind">1.2.3. "Түрээсийн төлбөр" гэж Түрээслэгч орон сууцыг хөлслөн авч, түрээслэн амьдарч байгаагийн хувьд сар бүр төлөх төлбөр, хөлсийг ойлгоно.</p>
+<p class="ind">1.2.4. "Барьцаа" гэж Түрээслэгч нь гэрээний Хавсралт №1-д туссан сар тутамд төлөгдөх үнийн дүнгээс эхний 2 сарын төлбөрийн дүнтэй тэнцэх хэмжээгээр барьцаа болгон гэрээ байгуулахад НОСК-ийн дансанд урьдчилан байршуулсныг;</p>
+<p class="ind">1.2.5. "Орон сууц өмчлөх төлбөр" гэж түрээслээд өмчлөх хугацаанд түрээсийн төлбөрөөс гадна орон сууцыг худалдан авч өмчлөлдөө шилжүүлэх зорилгоор сар бүр хуваарийн дагуу хэсэгчлэн төлж буй орон сууцыг худалдан авах төлбөрийг;</p>
+<p class="ind">1.2.6. "<b>Гэрээний төлбөр</b>" гэж түрээсийн төлбөр ба орон сууц өмчлөх төлбөрийн нийлбэр нийт төлбөрийг;</p>
+<p class="ind">1.2.7. "<b>Урьдчилгаа төлбөр</b>" гэж түрээслэгч гэрээ байгуулахад шаардлага хангасан үнийн дүнгийн гэрээнд заасан тодорхой хувийг урьдчилан төлөх орон сууцны үндсэн төлбөрийг;</p>
+<p class="ind">1.2.8. "<b>Зөрүү төлбөр</b>" гэж НОСК-иас гэрээ байгуулахаар санал болгосон үнийн дүнгээс түрээслэгчийн сонгосон орон сууцны үнийн илүү гарсан зөрүүг;</p>
+<p class="ind">1.2.9. "<b>Зардлын төлбөр</b>" гэж гэрээ байгуулах болон дуусгавар болохтой холбоотой гарсан гэрээнд тусган тохирч түрээслэгчийн төлөх бүх төрлийн зардлыг;</p>
+<p class="ind">1.2.10. "<b>Төлбөр төлөх хуваарь</b>" гэж түрээсийн төлбөр болон орон сууц өмчлөх төлбөрийг төлөх хэмжээ, хугацааг гэрээний Хавсралт №1-д заасан талуудын тохиролцоог;</p>
+<p class="ind">1.2.11. "<b>Даатгал гэж</b>" Түрээслэгч энэ гэрээний нийт хугацаанд орон сууцны аливаа төрлийн эрсдэлээс урьдчилан сэргийлэх зорилгоор сонгосон даатгалын компанид гэрээний дагуу төлөх төлбөрийг;</p>
+<p>1.3. Энэхүү гэрээгээр зохицуулаагүй харилцааг Монгол Улсын Иргэний хууль болон холбогдох бусад хууль тогтоомж, захиргааны хэм хэмжээний актаар зохицуулна.</p>
+<p>1.4. Хамтран үүрэг гүйцэтгэгч нь энэхүү гэрээгээр хүлээсэн Түрээслэгчийн бүхий л үүргийг хүлээх бөгөөд энэхүү гэрээний үүргийн гүйцэтгэлийг Түрээслэгчийн хамтаар НОСК-д хүлээлгэн өгөх үүрэгтэй.</p>
+<div class="chapter">ХОЁР. ОРОН СУУЦ</div>
+<p>2.1. Энэхүү Гэрээний зүйл нь дараах орон сууц байна:</p>
+<table><tr><td style="width:8%"><b>1</b></td><td style="width:32%"><b>Улсын бүртгэлийн дугаар<br>Гэрчилгээний дугаар</b></td><td>${f(d.apt_uls_reg)}<br>${f(d.apt_cert)}</td></tr>
+<tr><td>2</td><td><b>Дүүрэг:</b></td><td>${f(d.apt_duyreg)}</td></tr>
+<tr><td>3</td><td><b>Хороо:</b></td><td>${f(d.apt_horoo)}</td></tr>
+<tr><td>4</td><td><b>Гудамж:</b></td><td>${f(d.apt_gudamj)}</td></tr>
+<tr><td>5</td><td><b>Байр:</b></td><td>${f(d.apt_bayr)}</td></tr>
+<tr><td>6</td><td><b>Давхар:</b></td><td>${f(d.apt_davhar)}</td></tr>
+<tr><td>7</td><td><b>Тоот:</b></td><td>${f(d.apt_toot)}</td></tr>
+<tr><td>8</td><td><b>Өрөөний тоо:</b></td><td>${f(d.apt_ornoo)}</td></tr>
+<tr><td>9</td><td><b>Талбайн хэмжээ:</b></td><td>${d.apt_talbayn} мкв</td></tr></table>
+<p>2.2. Орон сууц нь биет байдлын болон эрхийн доголдолгүй бөгөөд гэрээний үүргийг хангахуйц шаардлага хангасан болно.</p>
+<p>2.3. Түрээслэгч нь орон сууцыг тухайн байгаа нөхцөлөөр нь ямар нэгэн тоноглол, нэмэлт тохижилт, засвар, өөрчлөлтгүйгээр хүлээн авч түрээсэлж, хөлсөлж, орон сууц өмчлөх төлбөрийг төлсний дараа өмчлөлдөө шилжүүлэн авахыг зөвшөөрч байна.</p>
+<p>2.4. Орон сууцны талаарх нэмэлт мэдээлэл, баримт бичгийг энэхүү гэрээнд хавсаргана.</p>
+<p>2.5. Орон сууцны нийт талбайн хэмжээг MNS 6058:2009 стандартын дагуу тооцох ба Түрээслэгч орон сууцаа гэрээ байгуулахдаа талбайн хэмжээг хэмжиж, шалгасан байх үүрэгтэй.</p>
+<div class="chapter">ГУРАВ. ГЭРЭЭНИЙ ТӨЛБӨР, БАРЬЦАА</div>
+<p>3.1. Гэрээний төлбөр, төлөх нөхцөл, хугацаа:</p>
+<p>3.1.1. Орон сууцны хувьд:</p>
+<table><tr><th style="width:8%">Д/д</th><th>Төлбөрийн төрөл</th><th style="width:42%">Төлбөрийн хэмжээ /төгрөг/</th></tr>
+<tr><td>1</td><td>Орон сууцны үнэ 1м.кв тутамд</td><td>${fm(d.unitPrice)} /төгрөг/</td></tr>
+<tr><td>2</td><td>Орон сууцны нийт үнэ</td><td>${fm(d.niytsUne)} /төгрөг/</td></tr>
+<tr><td>3</td><td>Орон сууцны төлбөрийн НӨАТ</td><td>${fm(d.noat)} /төгрөг/</td></tr>
+<tr><td>4</td><td>Орон сууцны урьдчилгаа</td><td>Байхгүй</td></tr>
+<tr><td>5</td><td>Түрээсийн төлбөр 1м.кв тутамд НӨАТ орсон болно.</td><td>${fm(d.tureesSqm)} /төгрөг/</td></tr></table>
+<p>3.1.2. Сард төлөх түрээсийн төлбөрийн хэмжээ нь гэрээний Хавсралт №1 "Төлбөр төлөх хуваарь"-т заасны дагуу сар бүр төлөх түрээсийн төлбөр, хуваарьт төлбөрийн тухайн сарын дүнтэй тэнцүү байх ба орон сууцны өмчлөх төлбөрийг дуустал түрээсийн төлбөрийг түрээслэгч төлнө.</p>
+<p>3.1.3. Түрээслэгч түрээсийн гэрээний 3.1.1-д туссан орон сууцыг ${d.huleenDate} хүлээн авч төлбөрийг гэрээний Хавсралт №1 туссан графикийн дагуу гэрчилгээ гарахаас өмнө төлбөрөө эхлүүлэхээр хүлээн зөвшөөрсөн болно.</p>
+<p>3.1.4. Орон сууцны үнээс сард төлөх дүн нь гэрээний Хавсралт №1-т заасны дагуу сар бүр төлөх орон сууц өмчлөх болон түрээсийн төлбөрийн нийлбэр дүнгээс багагүй ба тэнцүү байна.</p>
+<p>3.1.5. Орон сууцны сар тутамд төлөх түрээсийн төлбөр нь гэрээний Хавсралт №1-д тусгасан тухайн сард хатуу тогтоосон, өөрчлөгдөхгүй үнэ байна.</p>
+<p>3.1.6. Түрээсийн төлбөрийн үнийг эрх бүхий байгууллагаас тогтоосон үнэд НӨАТ ногдуулан гэрээний хавсралт №1-д тусган түрээслэгч тал хариуцан төлнө.</p>
+<p>3.1.7. Түрээслэгч гэрээний дагуу тухайн сард илүү төлсөн төлбөрийг орон сууцны үндсэн үнээс хасан тооцох ба тухайн сарын түрээсийн төлбөрт өөрчлөлт орохгүй, гэрээний нийт хугацааны эцсийн сараас хасах журмаар гэрээний хугацааг багасгана.</p>
+<p>3.1.8. Төлбөрийн илүү төлөлтөөс гэрээний сүүлийн хасагдсан сард ногдох түрээсийн төлбөрийг нийт гэрээний төлбөрөөс хасан тооцно.</p>
+<p>3.1.9. Гэрээний хугацаа: 180 сар буюу 15 жил хүртэл байна. (Түрээслээд өмчлөх хугацаа)</p>
+<p>3.1.10. Түрээсийн зориулалт: Амьдран суух</p>
+<p>3.2. Түрээслэгч нь түрээсийн төлбөр, орон сууц өмчлөх төлбөрийг гэрээний Хавсралт №1-д заасан төлбөр төлөх хуваарийн дагуу хугацаанд нь төлөх үүрэгтэй.</p>
+<p>3.3. Гэрээний төлбөрийг дараах мэдээллийн дагуу бэлэн бусаар НОСК-д төлж төлсөн баримтаа түрээслэгч тал хадгална:<br>Банкны нэр: Төрийн банк &nbsp; Дансны дугаар: <b>108 801 851 167</b> &nbsp; Дансны нэр: "Нийслэлийн орон сууцны корпораци" ХК</p>
+<p>3.4. Түрээслэгч нь энэхүү гэрээ байгуулагдсанаас хойш аливаа шалтгаанаар орон сууцыг ашиглаагүй явдал нь гэрээнд заасан төлбөр, зардал, барьцааг НОСК-д төлөх үүргээс Түрээслэгчийг чөлөөлөхгүй.</p>
+<p>3.5. Түрээслэгч нь гэрээний нийт төлбөрийг алданги, торгуул, ашиглалт, түрээсийн төлбөр, орон сууц өмчлөх төлбөр гэсэн дарааллаар төлнө.</p>
+<p>3.6. Түрээслэгч түрээсийн төлбөрийг гэрээний төлбөр төлөх хуваарийн дагуу төлөх ба гүйлгээний утга агуулгаас үл хамаарч төлсөн төлбөрийг тухайн сарын төлбөрт тооцож бүртгэнэ.</p>
+<p>3.7. Энэхүү гэрээ байгуулагдахаас өмнө Түрээслэгч нь Хавсралт №1-д туссан эхний 2 сарын төлбөртэй тэнцэх барьцааг НОСК-ийн дансанд төлнө. (түрээсийн төлбөр, өмчлөх төлбөрийн нийлбэр дүн хамаарна.)</p>
+<p>3.8. Түрээслэгч нь гэрээний үүргээ бүрэн биелүүлсэн тохиолдолд урьдчилан төлсөн барьцааг сүүлийн саруудад гэрээний төлбөрт тооцож, хуваарьт дүнгээс хасна.</p>
+<p>3.9. Түрээслэгч энэхүү гэрээ болон хууль тогтоомжоор хүлээсэн үүргээ биелүүлээгүй, гэрээг зөрчсөн, орон сууцанд буюу НОСК-д учруулсан хохирлоо бүрэн арилгаагүй зэрэг тохиолдолд НОСК нь өөрт учирсан хохирол, зардлыг үл маргах журмаар барьцаанаас суутган авна.</p>
+<p>3.10. Түрээслэгч гэрээний төлбөрийг төлөхгүй байх, гэрээнд заасан үүргээ биелүүлэхгүй байх тохиолдолд барьцаа нь гэрээний хугацаанд НОСК-д ямар нэгэн хүү тооцогдохгүйгээр хадгалагдана.</p>
+<div class="chapter">ДӨРӨВ. ОРОН СУУЦ ТҮРЭЭСЛЭЭД ӨМЧЛӨХ НӨХЦӨЛ</div>
+<p>4.1. Түрээслэгч нь орон сууцыг түрээсэлж, хөлслөх ба төлбөр төлөх хуваарийн дагуу түрээсийн төлбөр, орон сууц өмчлөх төлбөрийг бүрэн төлснөөр орон сууцыг өмчлөх эрхтэй болно.</p>
+<p>4.2. Түрээслэгч нь орон сууц өмчлөх төлбөрийг гэрээгээр тогтоосон хугацаанаас өмнө хэсэгчлэн, эсхүл бүрэн төлсөн, мөн банкны зээлд хамрагдан төлсөн тохиолдолд орон сууцны өмчлөх эрхийг өөртөө шилжүүлэн авах эрхтэй.</p>
+<p>4.3. Төлбөр төлөх хуваарийн дагуу бүх төлбөр бүрэн төлөгдсөний дараа Түрээслэгч нь орон сууцны өмчлөх эрхийг өөртөө шилжүүлэн авч бүртгүүлэхэд шаардлагатай бүх баримт бичгийг бүрдүүлж холбогдох бүртгэлийг өөрөө хариуцан хийнэ.</p>
+<p>4.4. Орон сууцыг Түрээслэгчид хүлээлгэн өгөх эсхүл НОСК-д буцаан өгөхөд гэрээний Хавсралт №4-т заасан "Орон сууц хүлээлцэх акт" үйлдэнэ.</p>
+<div class="chapter">ТАВ. БАТАЛГАА БА ЗӨВШӨӨРӨЛ</div>
+<p>5.1. НОСК нь дараах баталгааг Түрээслэгчид гаргаж байна: байгуулагдсан хуулийн этгээд мөн бөгөөд гэрээ байгуулахад шаардагдах эрх болон зөвшөөрлийг авсан; холбогдох зөвшөөрлүүд гэрээний хугацаанд хүчин төгөлдөр байна; орон сууц нь НОСК-д хууль журмын дагуу шилжсэн өмч мөн бөгөөд гуравдагч этгээдийн өмнө аливаа үүрэг хүлээгээгүй болно.</p>
+<p>5.2. Түрээслэгч нь дараах баталгааг НОСК-д гаргаж байна: гарган өгсөн аливаа баримт бичиг, мэдээлэл, материал нь үнэн зөв; орон сууцтай холбоотой аливаа өр төлбөр, шүүхийн хэрэг маргаанаас хамааралгүй байлгана; гэрээгээр хүлээсэн үүргээ биелүүлэхэд хангалттай санхүүгийн эх үүсвэртэй болно; НОСК-ын зөвшөөрөлгүйгээр гуравдагч этгээдэд шилжүүлэхгүй; гэрээний зөрчилтэй төлбөрийг заасан хугацаанд төлнө.</p>
+<p>5.3. Түрээслэгч нь дараах зөвшөөрлийг НОСК-д өгч байна. Үүнд:</p>
+<p class="ind">5.3.1. Хүний хувийн мэдээлэл хамгаалах тухай хуулийн 7 дугаар зүйлийн 7.1.1-д заасныг үндэслэн миний хувийн мэдээллийг цуглуулах, ашиглахыг НОСК-д зөвшөөрч байна.</p>
+<p class="ind">5.3.2. Зээлийн мэдээллийн тухай хуулийн 9 дүгээр зүйлийн 9.1.2-д заасан зөвшөөрлийг үндэслэн түрээслэгчийн холбогдох мэдээллийг Монголбанк болон зээлийн мэдээллийн үйлчилгээ үзүүлэгч этгээдэд өгөхийг НОСК-д зөвшөөрч байна.</p>
+<p class="ind">5.3.3. Хууль болон журмын дагуу эрх бүхий хуулийн байгууллага (шүүх, цагдаа, прокурор гэх мэт)-ын шаардлагаар түрээслэгчийн тодорхой мэдээллийг журамд заасны дагуу гарган өгч болохыг НОСК үүгээр мэдэгдсэн ба түрээслэгч зөвшөөрч байна.</p>
+<p class="ind">5.3.4. Энэ гэрээний 5.3.1, 5.3.2-д заасан мэдээлэл нь гэрээний Хавсралт №2, Хавсралт №3-д туссан түрээслэгчийн зөвшөөрсөн мэдээлэл хамаарна.</p>
+<p class="ind">5.3.5. Энэхүү гэрээг гэрчлүүлэхэд гарах бүх төрлийн "<b>Зардлын төлбөр</b>" буюу нотариатын зардал, улсын бүртгэлийн зардал, барьцааны тэмдэглэгээний зардал, бүртгэлийн хураамжууд болон орон сууцны бүртгэлтэй холбоотой бүх зардал, хураамжийг Түрээслэгч хариуцан төлөхийг зөвшөөрч байна.</p>
+<p class="ind">5.3.6–5.3.11. Түрээслэгч нь гэрээгээр хүлээсэн үүргээ биелүүлээгүй тохиолдолд барьцаа болон өмчлөх төлбөрийн хөрөнгөөс үүргийн гүйцэтгэлийг хангуулахыг зөвшөөрч; ШШГЕГ, УБЕГ, татварын алба болон бусад байгууллагаас мэдээлэл авахыг зөвшөөрөв. Түрээслэгч энэхүү 5 дугаар зүйлийн 5.3 дахь хэсэгтэй бүхэлд нь танилцсан ба НОСК-ийн гэрээний мэргэжилтэн бүрэн тайлбарласан болно.</p>
+<div class="chapter">ЗУРГАА. НОСК-ИЙН ЭРХ, ҮҮРЭГ</div>
+<p>6.1. НОСК нь дараах эрхтэй: орон сууцны бүрэн бүтэн байдал, ашиглалтад хяналт тавих; даатгалын нөхөн төлбөрөөр тэргүүн ээлжид гэрээний нийт өр төлбөрийг барагдуулахыг шаардах; гэрээний үүргийг биелүүлэхийг шаардах; гэрээний зөрчилд тохируулан анз тооцон авах; орон сууцанд байгаа Түрээслэгчийн аливаа эд хөрөнгийг НОСК-ийн шаардлагыг хангаж дуусах хүртэл саатуулан барих буюу барьцаалах; Түрээслэгч, хамтран үүрэг гүйцэтгэгчийн алинаас нь ч шаардах эрхтэй.</p>
+<p>6.2. НОСК нь дараах үүрэгтэй: гэрээний дагуу орон сууцыг Түрээслэгчид түрээслүүлж, хөлслүүлж, өмчлүүлнэ; Түрээслэгч гэрээний үүргээ биелүүлж байгаа тохиолдолд орон сууцыг бусдад худалдахгүй, шилжүүлэхгүй, хөлслүүлэхгүй; Түрээслэгчийн төлбөрийн мэдээллийг хадгалах, боловсруулах, гарган өгөх.</p>
+<div class="chapter">ДОЛОО. ТҮРЭЭСЛЭГЧИЙН ЭРХ, ҮҮРЭГ</div>
+<p>7.1. Түрээслэгч дараах эрхтэй: гэрээгээр хүлээсэн үүргээ биелүүлэхийг НОСК-аас шаардах; орон сууцыг түрээсэлж, хөлсөлж, өмчлөх; ямар нэгэн хүндрэл, саадгүйгээр чөлөөтэй амьдрах, эзэмших, ашиглах; орон сууцаа тохижуулж, тавилга байрлуулж, засан сайжруулалт хийх; сууц өмчлөгчдийн холбооны хуралд оролцох.</p>
+<p>7.2. Түрээслэгч дараах үүрэгтэй:</p>
+<p class="ind">7.2.1. Гэрээний Хавсралт №1-д заасан төлбөр төлөх хуваарийн дагуу гэрээний нийт төлбөрийг сар бүр төлөх;</p>
+<p class="ind">7.2.2. Гэрээ байгуулагдахаас өмнө орон сууцтай сайтар танилцаж, чанар, хийц, талбайн хэмжээ, тоноглол, дагалдах эд зүйл зэрэг бүх зүйлийг сайтар шалгах үүрэгтэй;</p>
+<p class="ind">7.2.3. НОСК-ийн зөвшөөрөлгүйгээр орон сууцыг бусдад бэлэглэх, худалдах, арилжих, шилжүүлэхгүй, дамжуулан түрээслүүлэхгүй, хөлслүүлэхгүй, ашиглуулахгүй;</p>
+<p class="ind">7.2.4. Орон сууцыг зориулалтын бусаар ашиглах, нийтийн байрны зориулалтаар ашиглах буюу бусдад ашиглуулах, эвдэж гэмтээхийг хориглоно;</p>
+<p class="ind">7.2.5–7.2.10. Орон сууцны эзэмшил, ашиглалтын талаар үнэн зөв мэдээлэл өгөх; НОСК-ын ажилтныг нэвтрүүлэх; гэнэтийн болон давагдашгүй хүчин зүйлийн улмаас орон сууцанд үүссэн эрсдэлийг бүрэн хариуцах; бүрэн бүтэн байдлыг хариуцах; НОСК-ийн зөвшөөрөлгүй үндсэн хийц, зориулалтыг өөрчлөхгүй байх; орон сууцыг амь нас, эрүүл мэндийн болон эд хөрөнгийн даатгалд жил бүр даатгуулж, хураамжийг хариуцан төлнө;</p>
+<p class="ind">7.2.11. Орон сууцыг зөвхөн амьдран суух зориулалтаар эзэмшиж ашиглах ба мөрийтэй тоглох, тогтмол архидан согтууруулах, мансууруулах болон бусад хууль бус үйл ажиллагааг хатуу хориглоно;</p>
+<p class="ind">7.2.12–7.2.22. Аливаа доголдол, эвдрэлийн талаар НОСК-д шуурхай мэдэгдэнэ; буцаан өгөх нөхцөл бүрдсэн үед орон сууцыг цэвэрхэн засаж сайжруулсан байдлаар хадгалж хамгаална; бүх төлбөр хураамж, ашиглалтын зардлыг бүрэн барагдуулж, бүх түлхүүрийг хүлээлгэн өгнө; гэрээ, гэрээний нөхцөл, холбогдох баримт бичгийг нууцалж, бусдад задруулахгүй байх үүрэгтэй; орон сууц ашиглалтын болон бусад зардлыг сар бүр холбогдох байгууллагуудад шууд хариуцан төлнө.</p>
+<div class="chapter">НАЙМ. ОРОН СУУЦЫГ ХҮЛЭЭН АВАХ, ХҮЛЭЭЛГЭН ӨГӨХ</div>
+<p>8.1. НОСК нь орон сууцыг шалгаж танилцан Түрээслэгчид актаар хүлээлгэн өгнө. Түрээслэгч нь орон сууцыг акт үйлдэн хүлээн авч, коридор, тагт, өрөө бүрийн фото зургийг авч НОСК-д хүлээлгэн өгнө.</p>
+<p>8.2. Орон сууцыг Түрээслэгчид хүлээлгэн өгснөөр орон сууцыг эзэмшиж ашигласны үр дүнд олсон үр шим болон орон сууц тохиолдлоор устаж, гэмтсэний эрсдэл Түрээслэгчид шилжинэ.</p>
+<p>8.3. Түрээслэгч нь орон сууцтай холбоотой гомдлын шаардлага гаргах бол хуульд заасан хугацааны дотор орон сууцыг барьж НОСК-д худалдсан барилгын компанид гомдлын шаардлагаа гаргах ба энэ тухай НОСК-д мэдэгдэнэ.</p>
+<p>8.4–8.8. Төлбөр бүрэн төлөгдсөний дараа өмчлөх эрхийн гэрчилгээг Түрээслэгч өөрийн нэр дээр бүртгүүлж авна; гэрээ байгуулагдахаас өмнө барьцааг бүрэн төлөх үүрэгтэй; буцаан хүлээлгэн өгөх тохиолдолд хэвийн элэгдэл хорогдлыг тооцсон байдлаар буцаан өгөх үүрэгтэй; орон сууцыг орхин явсан, эсэхээс үл хамааран акт үйлдэх хүртэл гэрээ хүчин төгөлдөр байна.</p>
+<div class="chapter">ЕС. ГЭРЭЭНИЙ ХАРИУЦЛАГА</div>
+<p>9.1. Түрээслэгч нь орон сууц өмчлөх болон түрээсийн төлбөрийг хугацаа хэтрүүлсэн хоног тутам гүйцэтгээгүй үүргийн үнийн дүнгийн 0.5 хувьтай тэнцэх алдангийг НОСК-д төлнө.</p>
+<p>9.2. Алданги тооцох үнийн дүнд орон сууц өмчлөх болон түрээсийн төлбөрийн төлөгдөөгүй дүнгийн нийлбэр дүнг оруулан тухайн сарын төлөгдвөл зохих өдрийн дараагийн өдрөөс эхлэн тооцно.</p>
+<p>9.3. Гэрээ хугацаанаас нь өмнө цуцлагдсан тохиолдолд Түрээслэгч нь гэрээний Хавсралт №1-т заасан орон сууцны үлдэгдэл үнийн 20 хувьтай тэнцэх хэмжээний торгуулийг НОСК-д үл маргах журмаар төлнө.</p>
+<p>9.4–9.7. Торгуулийн тооцоо алдангитай хамтатган оруулж тооцохгүй; гэрээний үүргийг зөрчсөн буруутай тал нь хохирлыг хуулийн дагуу нөхөн төлнө; давагдашгүй хүчин зүйлийн улмаас үүрэг гүйцэтгэх боломжгүй болсон тохиолдолд тохиролцсон хугацаагаар хойшлуулна; орон сууцтай холбоотой аливаа эрсдэл, хохирлыг Түрээслэгч бүрэн хариуцна.</p>
+<div class="chapter">АРАВ. ГЭРЭЭ ДУУСГАВАР БОЛОХ, ГЭРЭЭГ ЦУЦЛАХ ҮНДЭСЛЭЛ, ЦУЦАЛСНААС ҮҮСЭХ ҮР ДАГАВАР</div>
+<p>10.1. Энэхүү гэрээ нь дараах үндэслэлээр дуусгавар болно. Үүнд:</p>
+<p class="ind">10.1.1. Түрээслэгч нь төлбөр төлөх хуваарийн дагуу төлбөрөө бүрэн төлж, гэрээнд заасан үүргээ бүрэн биелүүлж, орон сууцны өмчлөх эрхийг шилжүүлэн авч, гэрээг бүрэн хэрэгжүүлж дууссанаар;</p>
+<p class="ind">10.1.2. НОСК-ийн санаачилгаар гэрээг цуцалсан;</p>
+<p class="ind">10.1.3. Түрээслэгч гэрээний 10.2-т заасан хүндэтгэн үзэх шалтгааны улмаас гэрээг цуцалсан;</p>
+<p class="ind">10.1.4. Өвлөгч буюу эрх залгамжлагч байхгүй болох нь иргэний бүртгэлийн байгууллагын лавлагаагаар тогтоогдсон;</p>
+<p class="ind">10.1.5. Түрээслэгч нь Монгол Улсын харьяатаас гарсан;</p>
+<p class="ind">10.1.6. Талууд гэрээг дуусгавар болгохоор харилцан тохиролцсон.</p>
+<p>10.2. Түрээслэгч, түүний гэр бүлийн гишүүн нь хүндээр өвдөж, урт хугацааны турш эмчлүүлэх шаардлагатай хүндэтгэн үзэх шалтгаантай болсон тохиолдолд Түрээслэгч гэрээг дангаар цуцлах эрхтэй. Үүнээс бусад тохиолдолд Түрээслэгч нь гэрээг хугацаанаас нь өмнө цуцлах эрхгүй.</p>
+<p>10.3. Түрээслэгч гэрээний төлбөрийг 2 ба түүнээс дээш сар төлөөгүй тохиолдлыг ноцтой зөрчил гэж үзэх ба энэ тохиолдолд НОСК-ийн санаачилгаар гэрээг дуусгавар болгох үндэслэл болно.</p>
+<p>10.4. Түрээслэгч гэрээнд заасан үүргийг биелүүлэх нэмэлт хугацааг НОСК нэг удаа тогтоож өгөх бөгөөд Түрээслэгч уг хугацаанд үүргийг биелүүлээгүй бол НОСК гэрээг өөрийн санаачилгаар цуцална.</p>
+<p>10.5. Мэдэгдэл, шаардлагыг Түрээслэгч эсхүл хамтран үүрэг гүйцэтгэгчид гардуулан өгөх ба боломжгүй тохиолдолд гэрээнд заасан хаягаар баталгаат шууданд хүлээлгэн өгснөөр хүргүүлсэнд тооцно.</p>
+<p>10.6. Түрээслэгч нь гэрээний шаардлагыг хүлээн авснаас хойш хуанлийн 30 хоногийн дотор хариу өгөх үүрэгтэй ба 30 хоногийн дотор хариу өгөөгүй бол НОСК нь гэрээг цуцлах эрхтэй.</p>
+<p>10.7–10.10.4. Хугацаанаасаа өмнө дуусгавар болсон тохиолдолд барьцаа болон өмчлөх төлбөрийн дүнгээс бүх өр төлбөр, зардал, хохирол, торгууль, алдангийг суутган авч, орон сууцыг чөлөөлнө. Гэрээ дуусгавар болсны дараа Түрээслэгч орон сууцыг сайн дураар чөлөөлөөгүй тохиолдолд НОСК нь орон сууцыг албадан чөлөөлж холбогдох зардлаа Түрээслэгчээр нэхэмжлэх эрхтэй.</p>
+<div class="chapter">АРВАН НЭГ. ЭРХ ЗАЛГАМЖЛАХ</div>
+<p>11.1. Түрээслэгч, хамтран үүрэг гүйцэтгэгч аль аль нь нас барсан, нас барсан гэж зарлагдсан, сураггүй алга болсон, эрх зүйн бүрэн чадамжгүй болсон тохиолдолд түүний хууль ёсны төлөөлөгч болон гэрээслэлээр өв залгамжлагчийг эрх залгамжлагч гэж үзэх ба түрээслэгчийн нэгэн адилаар эрх эдэлж, үүрэг хүлээнэ.</p>
+<p>11.2. Гэрээний өвлөгдөж болох зүйл нь орон сууц бус тус орон сууцыг түрээслээд өмчлүүлэхээр сонгон шалгаруулж эрх бүхий этгээдээс олгосон эрх байна.</p>
+<p>11.3–11.6. Хуулийн өвлөгч нь 3 сарын дотор эрх залгамжлах хүсэлтээ НОСК-д бичгээр гаргах үүрэгтэй; НОСК нь Өвлөх эрхийн гэрчилгээг үндэслэн эрх залгамжлагчтай гэрээг үргэлжлүүлэн адил нөхцөлөөр шинээр байгуулна; гэрээний эрх, үүргийг шилжүүлэхийг хориглоно.</p>
+<div class="chapter">АРВАН ХОЁР. БУСАД ЗҮЙЛ</div>
+<p>12.1. Энэхүү гэрээ нь гэрээний талууд гарын үсэг зурж, тэмдэг дарснаар хүчин төгөлдөр болно.</p>
+<p>12.2. Гэрээг 4 эх хувь үйлдэх бөгөөд НОСК 1 эх хувь, Түрээслэгч 1 эх хувийг тус тус хадгалж, 2 эх хувийг нотариат болон холбогдох байгууллагуудад өгөх ба хувь тус бүр хууль зүйн ижил хүчин чадалтай байна.</p>
+<p>12.3. Гэрээнд нэмэлт, өөрчлөлт оруулах асуудлыг Талууд харилцан тохиролцож шийдвэрлэнэ.</p>
+<p>12.4. Гэрээний аль нэг заалт хүчингүйд тооцогдсон нь энэ гэрээ болон бусад заалтын хүчин төгөлдөр байдлыг хөндөхгүй.</p>
+<p>12.5. Гэрээний хавсралтууд, нэмэлт нөхцөл болон нэмэлт, өөрчлөлт нь гэрээний салшгүй хэсэг байна.</p>
+<p>12.6. Түрээслэгч нь үүрэг зөрчсөнөөс бий болсон түрээсийн төлбөр, орон сууц өмчлөх төлбөр, алданги, торгууль, гэрээнд заасан бусад төлбөр, зардал, НОСК-д учруулсан хохирол болон бусад мөнгөн төлбөрийн үүргээ НОСК-ийн оффис буюу ажлын байран дээр биеэр ирж тооцоо нийлж гүйцэтгэх үүрэгтэй тул НОСК нь эдгээр үүргийг гүйцэтгүүлэх тухай нэхэмжлэл буюу гэрээтэй холбоотой аливаа нэхэмжлэл, шаардлагыг өөрийн оршин байгаа газрын шүүхэд гаргана.</p>
+<p>12.7. Түрээслүүлэгч НОСК-д хүсэлт гарган зөвшөөрөл авсны үндсэн дээр орон сууцыг гуравдагч этгээдэд дамжуулан түрээсэлж болно. НОСК хүсэлтийг хүлээн авч хүндэтгэн үзэх шалтгаантай гэж үзвэл түрээслүүлэгч талд гуравдагч этгээдэд дамжуулан түрээслүүлэхийг зөвшөөрнө.</p>
+<p>12.8. Гэрээтэй холбоотой аливаа маргааныг талууд Монгол Улсын шүүхэд хандан шийдвэрлүүлнэ.</p>
+<p>12.9. Талууд энэхүү гэрээнд заасан аливаа нөхцөлийг урьдчилан гүйцэд уншиж танилцсан, гэрээний бүх нөхцөлийн талаар харилцан саналаа илэрхийлж, эцэслэн тохиролцсон бөгөөд талууд гэрээний нөхцөл, зүйл, заалтын утга, агуулгыг бүрэн дүүрэн ойлгож байгаа болно. Талууд нь сайн дурын үндсэн дээр өөрийн саналаар энэ гэрээг байгуулж байгаа ба гэрээ байгуулах үедээ эрх зүйн бүрэн чадвар, чадамжтай байсан болно.</p>
+<div class="chapter" style="margin-top:16pt">ГЭРЭЭ БАЙГУУЛСАН:</div>
+<p>Утас: ${f(d.nosk_phone)}</p>
+<p>Хаяг: ${f(d.nosk_hayag)}</p>
+<table style="border:none;width:100%;page-break-inside:avoid;">
+<tr>
+<td style="border:none;width:48%;vertical-align:top">
+<p><b>НОСК-ийг төлөөлж:</b></p>
+<p>Албан тушаал: Гүйцэтгэх захирал</p>
+<p>Овог нэр: ${f(d.director)}</p>
+<br><br>
+<p>.......................................<br><em>/гарын үсэг/</em></p><br>
+<p>Боловсруулсан:<br>Албан тушаал: ${f(d.specialist_job)}<br>Овог нэр: ${f(d.specialist)}</p>
+<br><br>
+<p>.......................................<br><em>/гарын үсэг/</em></p><br>
+<p>Хянасан хуульч:<br>Овог нэр: ${f(d.lawyer)}</p>
+<br><br>
+<p>.......................................<br><em>/гарын үсэг/</em></p>
+</td>
+<td style="border:none;width:4%"></td>
+<td style="border:none;width:48%;vertical-align:top">
+<p><b>Түрээслэгч:</b></p>
+<p>Овог: <b>${f(d.t_ecseg)}</b><br>Нэр: <b>${f(d.t_ner)}</b></p>
+<p>________________________________</p><br>
+<p>.......................................<br><em>/гарын үсэг/</em></p>
+<p>Утас: ${f(d.t_utgas)}</p>
+${d.h_ner?`<br>
+<p><b>Хамтран үүрэг гүйцэтгэгч:</b></p>
+<p>Овог: <b>${f(d.h_ecseg)}</b><br>Нэр: <b>${f(d.h_ner)}</b></p>
+<p>________________________________</p><br>
+<p>.......................................<br><em>/гарын үсэг/</em></p>
+<p>Утас: ${f(d.h_utgas)}</p>`:''}
+</td>
+</tr>
+</table>
+${isWord?'':'<script>window.print();<\/script>'}
+</body></html>`;
+}
+
+function printNOSKContract() {
+  const d = buildNOSKContractData();
+  const html = buildNOSKContractHTML(d, false);
+  const w = window.open('', '_blank');
+  if (!w) { alert('Попап хаагдсан байна. Попапыг зөвшөөрнө үү.'); return; }
+  w.document.write(html); w.document.close();
+}
+
+function downloadNOSKContractWord() {
+  const d = buildNOSKContractData();
+  const html = buildNOSKContractHTML(d, true);
+  const blob = new Blob(['﻿' + html], { type: 'application/msword;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Geree_' + (d.num||'НОСК').replace(/[\/\\:*?"<>|]/g,'_') + '.doc';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+(function initAssetContract() {
+  renderSavedCalcs();
+  const today = new Date().toISOString().split('T')[0];
+  const dateEl = document.getElementById('calc-date');
+  if (dateEl && !dateEl.value) dateEl.value = today;
+  const cfg = loadLiveConfig();
+  const st = document.getElementById('calc-sheets-status');
+  if (st) {
+    if (cfg.url && cfg.key) { st.style.color = 'var(--accent2)'; st.textContent = '✅ Google Sheets холбогдсон байна'; }
+    else { st.textContent = '⚠️ Google Sheets тохиргоогүй байна. Settings-т тохируулна уу.'; }
+  }
+})();
+</script>
+<script src="./css-bundle.js"></script>
+</body>
+</html>

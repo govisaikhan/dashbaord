@@ -1,0 +1,665 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Санхүү — Байгууллагын нэгдсэн систем</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- ══ MOBILE OVERLAY ══ -->
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">🏛</div>
+    <div class="logo-texts">
+      <div class="logo-tag">Dashboard v2.1</div>
+      <div class="logo-name">Байгууллагын нэгдсэн систем</div>
+    </div>
+    <button class="collapse-btn" id="collapse-btn" onclick="toggleSidebar()" title="Sidebar хумих">‹</button>
+  </div>
+
+  <!-- Search -->
+  <div class="sidebar-search" style="position:relative;">
+    <div class="search-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="sidebar-search" placeholder="Хайх..." oninput="handleSearch(this.value)" onfocus="showSearchResults()" onblur="setTimeout(hideSearchResults,200)" />
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Нүүр</div>
+    <div class="nav-item active" onclick="showPage('home', this)">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-text">Нийт тойм</span>
+      <span class="nav-tooltip">Нийт тойм</span>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Хэлтсүүд</div>
+
+    <!-- Хүний нөөц -->
+    <div class="nav-group" id="group-hr">
+      <div class="nav-item-parent" onclick="toggleGroup('hr', 'hr')" id="parent-hr">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text">Хүний нөөц</span>
+        <span class="nav-badge">42</span>
+        <span class="file-dot" id="nav-dot-hr" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хүний нөөцийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-hr">
+        <div class="sub-item active" onclick="showSubPage('hr', 'hr-overview', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-staff', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Ажилтны бүртгэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-training', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Сургалт хөгжил</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-docs', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Бичиг хэрэг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-archive', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Архив</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-procurement', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Худалдан авалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('hr', 'hr-report', this, 'group-hr')">
+          <span class="sub-dot"></span><span>Тайлан биелэлт</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хуулийн -->
+    <div class="nav-group" id="group-legal">
+      <div class="nav-item-parent" onclick="toggleGroup('legal', 'legal')" id="parent-legal">
+        <span class="nav-icon">⚖️</span>
+        <span class="nav-text">Хуулийн</span>
+        <span class="nav-badge">18</span>
+        <span class="file-dot" id="nav-dot-legal" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хуулийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-legal">
+        <div class="sub-item active" onclick="showSubPage('legal', 'legal-overview', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-regulations', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Дүрэм журам тушаал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-contracts', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Гэрээ хэлцэл</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('legal', 'legal-disputes', this, 'group-legal')">
+          <span class="sub-dot"></span><span>Маргаан өргөдөл гомдол</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- МТ -->
+    <div class="nav-group" id="group-it">
+      <div class="nav-item-parent" onclick="toggleGroup('it', 'it')" id="parent-it">
+        <span class="nav-icon">💻</span>
+        <span class="nav-text">Мэдээлэл, технологи</span>
+        <span class="nav-badge">31</span>
+        <span class="file-dot" id="nav-dot-it" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">МТ хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-it">
+        <div class="sub-item active" onclick="showSubPage('it', 'it-overview', this, 'group-it')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-helpdesk', this, 'group-it')">
+          <span class="sub-dot"></span><span>Helpdesk</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-callpro', this, 'group-it')">
+          <span class="sub-dot"></span><span>Callpro дуудлага</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('it', 'it-social', this, 'group-it')">
+          <span class="sub-dot"></span><span>Сошиал медиа</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Санхүү -->
+    <div class="nav-group" id="group-finance">
+      <div class="nav-item-parent" onclick="toggleGroup('finance', 'finance')" id="parent-finance">
+        <span class="nav-icon">💰</span>
+        <span class="nav-text">Санхүүгийн</span>
+        <span class="nav-badge">24</span>
+        <span class="file-dot" id="nav-dot-finance" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Санхүүгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-finance">
+        <div class="sub-item active" onclick="showSubPage('finance', 'finance-overview', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-budget', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Төсөв, зардал</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-income', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Орлого, ашиг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('finance', 'finance-report', this, 'group-finance')">
+          <span class="sub-dot"></span><span>Санхүүгийн тайлан</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хөрөнгийн -->
+    <div class="nav-group" id="group-asset">
+      <div class="nav-item-parent" onclick="toggleGroup('asset', 'asset')" id="parent-asset">
+        <span class="nav-icon">🏛️</span>
+        <span class="nav-text">Хөрөнгийн удирдлага</span>
+        <span class="nav-badge">19</span>
+        <span class="file-dot" id="nav-dot-asset" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Хөрөнгийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-asset">
+        <div class="sub-item active" onclick="showSubPage('asset', 'asset-overview', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-list', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Хөрөнгийн бүртгэл</span><span class="sub-badge">19</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-maintenance', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Засвар, үйлчилгээ</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('asset', 'asset-depreciation', this, 'group-asset')">
+          <span class="sub-dot"></span><span>Элэгдэл тооцоо</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Барилга -->
+    <div class="nav-group" id="group-construction">
+      <div class="nav-item-parent" onclick="toggleGroup('construction', 'construction')" id="parent-construction">
+        <span class="nav-icon">🏗️</span>
+        <span class="nav-text">Барилга, захиалагч</span>
+        <span class="nav-badge">35</span>
+        <span class="file-dot" id="nav-dot-construction" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Барилга хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-construction">
+        <div class="sub-item active" onclick="showSubPage('construction', 'const-overview', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-objects', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Объектийн жагсаалт</span><span class="sub-badge">35</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-progress', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гүйцэтгэлийн явц</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('construction', 'const-contracts', this, 'group-construction')">
+          <span class="sub-dot"></span><span>Гэрээ, захиалга</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Төслийн менежмент -->
+    <div class="nav-group" id="group-pm">
+      <div class="nav-item-parent" onclick="toggleGroup('pm', 'pm')" id="parent-pm">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">Төслийн менежмент</span>
+        <span class="nav-badge">28</span>
+        <span class="file-dot" id="nav-dot-pm" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Төслийн хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-pm">
+        <div class="sub-item active" onclick="showSubPage('pm', 'pm-overview', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-active', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Идэвхтэй төслүүд</span><span class="sub-badge">28</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-timeline', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Хуваарь</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-resources', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Нөөц хуваарилалт</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('pm', 'pm-risk', this, 'group-pm')">
+          <span class="sub-dot"></span><span>Эрсдэлийн удирдлага</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Газрын -->
+    <div class="nav-group" id="group-land">
+      <div class="nav-item-parent" onclick="toggleGroup('land', 'land')" id="parent-land">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-text">Газрын менежмент</span>
+        <span class="nav-badge">22</span>
+        <span class="file-dot" id="nav-dot-land" style="display:none;"></span>
+        <span class="nav-chevron">›</span>
+        <span class="nav-tooltip">Газрын хэлтэс</span>
+      </div>
+      <div class="submenu" id="submenu-land">
+        <div class="sub-item active" onclick="showSubPage('land', 'land-overview', this, 'group-land')">
+          <span class="sub-dot"></span><span>Тойм</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-register', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын бүртгэл</span><span class="sub-badge">22</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-map', this, 'group-land')">
+          <span class="sub-dot"></span><span>Газрын зураг</span>
+        </div>
+        <div class="sub-item" onclick="showSubPage('land', 'land-lease', this, 'group-land')">
+          <span class="sub-dot"></span><span>Эзэмшил, хэрэглээ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-label" style="margin-top:6px;">Тохиргоо</div>
+    <div class="nav-item" onclick="showPage('config', this)">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-text">Google Sheets тохиргоо</span>
+      <span class="nav-tooltip">Тохиргоо</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="live-dot"></span>
+    <div class="sidebar-footer-text">
+      <div class="sidebar-clock" id="sidebar-clock"></div>
+      <div style="font-size:10px;margin-top:1px;" id="sidebar-date"></div>
+    </div>
+  </div>
+</aside>
+
+
+<!-- ══ MAIN ══ -->
+<main class="main" id="main">
+    <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-titles">
+        <div class="topbar-page" id="topbar-title">Нийт тойм</div>
+        <div class="topbar-crumb" id="topbar-crumb">home / overview</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <!-- Print -->
+      <button class="tb-btn" onclick="window.print()" title="Хэвлэх">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span class="hide-sm">Хэвлэх</span>
+      </button>
+
+      <!-- Upload -->
+      <button class="tb-btn" id="upload-trigger" onclick="openUploadModal()" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hide-sm">Файл</span>
+      </button>
+
+      <!-- Sheets link -->
+      <a class="tb-btn accent" id="global-sheets-btn" href="#" target="_blank" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" width="13" height="13">
+          <rect width="24" height="24" rx="4" fill="#0F9D58"/>
+          <rect x="5" y="7" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="11" width="14" height="2" rx="1" fill="white"/>
+          <rect x="5" y="15" width="9" height="2" rx="1" fill="white"/>
+        </svg>
+        <span class="hide-sm">Sheets</span>
+      </a>
+
+      <!-- Notifications -->
+      <div class="topbar-notif-wrap">
+        <button class="tb-btn notif-btn" id="notif-btn" onclick="toggleNotif()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-badge" id="notif-count">3</span>
+        </button>
+        <div class="notif-panel" id="notif-panel">
+          <div class="notif-header">
+            <span class="notif-title">Мэдэгдэл</span>
+            <span class="notif-clear" onclick="clearNotifs()">Бүгдийг унших</span>
+          </div>
+          <div id="notif-list">
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent4);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Барилгын хэлтэс 2 объект хоцрогдолтой байна</div>
+                <div class="notif-time">10 минутын өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent3);"></div>
+              <div class="notif-body">
+                <div class="notif-text">Санхүүгийн гүйцэтгэл -5% буурсан байна</div>
+                <div class="notif-time">1 цагийн өмнө</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot" style="background:var(--accent2);"></div>
+              <div class="notif-body">
+                <div class="notif-text">МТ систем 99.8% ажиллагаатай — Шилдэг</div>
+                <div class="notif-time">3 цагийн өмнө</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme -->
+      <button class="tb-btn" id="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀</span>
+        <span id="theme-label" class="hide-sm">Цайлган</span>
+      </button>
+
+      <!-- User -->
+      <div class="user-badge" onclick="toggleUserMenu()" id="user-badge-wrap">
+        <div class="user-avatar" id="user-avatar" style="background:var(--accent);">A</div>
+        <span id="user-badge-name" class="hide-sm">Admin</span>
+        <div class="user-menu" id="user-menu">
+          <div class="user-menu-header">
+            <div class="user-menu-name" id="umenu-name">Администратор</div>
+            <div class="user-menu-role" id="umenu-role">admin · Бүх хэлтэс</div>
+          </div>
+          <div class="user-menu-item" onclick="toggleTheme();closeUserMenu()">
+            <span id="umenu-theme-icon">☀</span> Өнгөний горим
+          </div>
+          <div class="user-menu-item danger" onclick="doLogout()">
+            <span>⎋</span> Гарах
+          </div>
+        </div>
+      </div>
+
+      <div class="tag" id="topbar-date"></div>
+      <div class="tag" id="live-last-update" style="display:none;background:rgba(45,212,160,0.08);border-color:rgba(45,212,160,0.3);color:var(--accent2);cursor:pointer;" onclick="fetchLiveData(true)" title="Дарж одоо шинэчилнэ"></div>
+    </div>
+  </div>
+
+
+  <div class="page" id="page-finance">
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="showSubTab('finance','finance-overview',this)">📊 Тойм</div>
+      <div class="sub-tab" onclick="showSubTab('finance','finance-budget',this)">📋 Төсөв, зардал</div>
+      <div class="sub-tab" onclick="showSubTab('finance','finance-income',this)">📈 Орлого, ашиг</div>
+      <div class="sub-tab" onclick="showSubTab('finance','finance-report',this)">📄 Санхүүгийн тайлан</div>
+    </div>
+    <div class="sub-page active" id="subp-finance-overview">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'💰 KPI шинэчлэх — Санхүүгийн хэлтэс',section:'Finance',kpiMode:true,fields:[{id:'revenue',label:'Нийт орлого (сая₮)',type:'number',placeholder:'1200'},{id:'expenses',label:'Нийт зардал (сая₮)',type:'number',placeholder:'1065'},{id:'profit',label:'Нийт ашиг (сая₮)',type:'number',placeholder:'140'},{id:'margin',label:'Ашгийн хувь %',type:'number',placeholder:'11.6'},{id:'performance',label:'Гүйцэтгэл %',type:'number',placeholder:'74'},{id:'totalEmployees',label:'Нийт ажилтан',type:'number',placeholder:'24'}]})">📊 KPI шинэчлэх</button>
+        <button class="tbl-action-btn" onclick="openChartPanel({title:'📈 Санхүүгийн хэлтэс — График',section:'Finance',pageId:'finance',charts:[{key:'incomeVsExpense',canvasId:'finance-bar',datasets:[{name:'Орлого',fallback:[280,310,295,320]},{name:'Зардал',fallback:[245,270,260,290]}]},{key:'cashflow',canvasId:'finance-cashflow',datasets:[{name:'Үйл ажиллагаа',fallback:[42,48,38,45]},{name:'Хөрөнгө оруулалт',fallback:[-18,-24,-32,-28]},{name:'Санхүүжилт',fallback:[-8,-10,-6,-9]}]}]})">📈 График шинэчлэх</button>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card c-amber"><div class="metric-label">Нийт орлого</div><div class="metric-value" data-live="finance.kpis.revenue">₮1.2Т</div><div class="metric-sub">Жилийн нийт</div><div class="metric-trend trend-flat">→ Хэвийн</div></div>
+        <div class="metric-card c-blue"><div class="metric-label">Гүйцэтгэл</div><div class="metric-value" data-live="finance.kpis.performance" data-fmt="percent">74%</div><div class="metric-sub">IV улирал</div><div class="metric-trend trend-down">↓ -5% өмнөхөөс</div></div>
+        <div class="metric-card c-green"><div class="metric-label">Нийт ашиг</div><div class="metric-value" data-live="finance.kpis.profit">₮1.1Т</div><div class="metric-sub">Жилийн нийт</div><div class="metric-trend trend-up">↑ Сайн</div></div>
+        <div class="metric-card c-red"><div class="metric-label">Ашгийн хувь (Margin)</div><div class="metric-value" data-live="finance.kpis.margin" data-fmt="percent">26%</div><div class="metric-sub">Нийт орлогоос</div><div class="metric-trend trend-down">↓ -14%</div></div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card c-blue"><div class="metric-label">Нийт зардал</div><div class="metric-value" data-live="finance.kpis.expenses">₮3.1Т</div><div class="metric-sub">Жилийн нийт</div><div class="metric-trend trend-up">↑ +12%</div></div>
+        <div class="metric-card c-green"><div class="metric-label">Нийт ажилтан</div><div class="metric-value" data-live="finance.kpis.totalEmployees">24</div><div class="metric-sub">Санхүүгийн хэлтэс</div><div class="metric-trend trend-up">↑ +3%</div></div>
+        <div class="metric-card c-red"><div class="metric-label">Өглөг</div><div class="metric-value">₮142M</div><div class="metric-sub">30 хоногт: 95M</div><div class="metric-trend trend-down">↓ -7%</div></div>
+        <div class="metric-card c-purple"><div class="metric-label">Өөрийн хөрөнгө</div><div class="metric-value">₮8.4Т</div><div class="metric-sub">2025 он эцэс</div><div class="metric-trend trend-up">↑ +6%</div></div>
+      </div>
+
+      <div class="alert-strip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Ашгийн дүн ₮35M-аас ₮30M болж буурсан. Зардлын хяналт шаардлагатай.</div>
+
+      <div class="two-col">
+        <div class="card"><div class="card-title">Орлого vs Зардал <span>сая₮</span></div><div class="chart-wrap"><canvas id="finance-bar"></canvas></div></div>
+        <div class="card"><div class="card-title">Ашгийн өөрчлөлт <span>сая₮</span></div><div class="chart-wrap"><canvas id="finance-line"></canvas></div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Мөнгөн гүйлгээний урсгал (Cash Flow) <span>сая₮</span></div>
+          <div class="chart-wrap"><canvas id="finance-cashflow"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Зардлын бүтэц <span>2025 нийт</span></div>
+          <div class="chart-wrap"><canvas id="finance-expense-pie"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ашиг / Алдагдлын тайлан (P&L) <span>сая₮ · 2025 жил</span></div>
+        <table class="data-table">
+          <thead><tr><th>Үзүүлэлт</th><th>I улирал</th><th>II улирал</th><th>III улирал</th><th>IV улирал</th><th>Нийт жил</th><th>Өмнөх он</th><th>Өөрчлөлт</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Нийт орлого</strong></td><td>280</td><td>310</td><td>295</td><td>320</td><td><strong>1,205</strong></td><td>1,168</td><td><span style="color:var(--accent2);">+3.2%</span></td></tr>
+            <tr style="color:var(--text2);"><td>— Үндсэн үйл ажиллагаа</td><td>245</td><td>268</td><td>258</td><td>278</td><td>1,049</td><td>1,018</td><td><span style="color:var(--accent2);">+3.1%</span></td></tr>
+            <tr style="color:var(--text2);"><td>— Түрээс, зээлийн орлого</td><td>28</td><td>32</td><td>29</td><td>33</td><td>122</td><td>115</td><td><span style="color:var(--accent2);">+6.1%</span></td></tr>
+            <tr style="color:var(--text2);"><td>— Бусад орлого</td><td>7</td><td>10</td><td>8</td><td>9</td><td>34</td><td>35</td><td><span style="color:var(--accent4);">-2.9%</span></td></tr>
+            <tr><td><strong>Нийт зардал</strong></td><td>245</td><td>270</td><td>260</td><td>290</td><td><strong>1,065</strong></td><td>988</td><td><span style="color:var(--accent4);">+7.8%</span></td></tr>
+            <tr style="color:var(--text2);"><td>— Цалин, хөлс</td><td>108</td><td>112</td><td>110</td><td>118</td><td>448</td><td>412</td><td><span style="color:var(--accent4);">+8.7%</span></td></tr>
+            <tr style="color:var(--text2);"><td>— Барилга, засвар</td><td>65</td><td>72</td><td>68</td><td>85</td><td>290</td><td>268</td><td><span style="color:var(--accent4);">+8.2%</span></td></tr>
+            <tr style="color:var(--text2);"><td>— МТ, програм хангамж</td><td>24</td><td>25</td><td>24</td><td>25</td><td>98</td><td>92</td><td><span style="color:var(--accent4);">+6.5%</span></td></tr>
+            <tr style="color:var(--text2);"><td>— Захиргаа, бусад</td><td>48</td><td>61</td><td>58</td><td>62</td><td>229</td><td>216</td><td><span style="color:var(--accent4);">+6.0%</span></td></tr>
+            <tr style="background:rgba(45,212,160,0.08);font-weight:600;"><td><strong>Нийт ашиг</strong></td><td>35</td><td>40</td><td>35</td><td>30</td><td><strong>140</strong></td><td>180</td><td><span style="color:var(--accent4);">-22.2%</span></td></tr>
+            <tr style="color:var(--text2);"><td>Ашгийн хувь</td><td>12.5%</td><td>12.9%</td><td>11.9%</td><td>9.4%</td><td>11.6%</td><td>15.4%</td><td><span style="color:var(--accent4);">-3.8%</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-finance-budget">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📋 Зардал / Төсөв бүртгэх',section:'Finance',block:'Budget',tableSelector:'#finance-budget-table',fields:[{id:'category',label:'Зардлын төрөл',required:true,placeholder:'Цалин, хөдөлмөрийн хөлс'},{id:'dept',label:'Хэлтэс',type:'select',options:['Бүгд','HR','МТ','Барилга','Санхүү','Захиргаа','Хөрөнгө','Хуулийн','Бусад']},{id:'planned',label:'Төлөвлөсөн (сая₮)',type:'number',placeholder:'100'},{id:'actual',label:'Гүйцэтгэл (сая₮)',type:'number',placeholder:'95'},{id:'quarter',label:'Улирал',type:'select',options:['I','II','III','IV','Жилийн нийт']},{id:'year',label:'Жил',type:'number',placeholder:'2026'},{id:'status',label:'Төлөв',type:'select',options:['Хэвийн','Хянах','Хэтэрсэн']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт тайлбар...'}]})">➕ Зардал нэмэх</button>
+      </div>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-icon">💼</span><div class="status-info"><div class="status-val">₮1.2Т</div><div class="status-lbl">Нийт төсөв</div></div><span class="status-badge sb-ok">Батлагдсан</span></div>
+        <div class="status-card"><span class="status-icon">💸</span><div class="status-info"><div class="status-val">₮890M</div><div class="status-lbl">Зарцуулалт</div></div><span class="status-badge sb-warn">74%</span></div>
+        <div class="status-card"><span class="status-icon">💰</span><div class="status-info"><div class="status-val">₮310M</div><div class="status-lbl">Үлдэгдэл</div></div><span class="status-badge sb-ok">26%</span></div>
+        <div class="status-card"><span class="status-icon">📊</span><div class="status-info"><div class="status-val">4</div><div class="status-lbl">Төсвийн зөрчил</div></div><span class="status-badge sb-warn">Хянах</span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Төсөв vs Гүйцэтгэл <span>хэлтэсээр</span></div>
+          <div class="chart-wrap"><canvas id="finance-budget-dept"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Сарын зарцуулалт <span>сая₮</span></div>
+          <div class="chart-wrap"><canvas id="finance-monthly"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Зардлын ангиллаар <span>сая₮ · дэлгэрэнгүй</span></div>
+        <div class="table-toolbar">
+          <select class="tbl-filter"><option>Бүх хэлтэс</option><option>HR</option><option>МТ</option><option>Барилга</option><option>Санхүү</option></select>
+          <select class="tbl-filter"><option>Бүх улирал</option><option>I</option><option>II</option><option>III</option><option>IV</option></select>
+          <button class="tbl-action-btn primary">📥 Excel татах</button>
+          <button class="tbl-action-btn" onclick="openRecordModal({title:'📋 Зардал / Төсөв бүртгэх',section:'Finance',block:'Budget',tableSelector:'#finance-budget-table',fields:[{id:'category',label:'Зардлын төрөл',required:true,placeholder:'Цалин, хөдөлмөрийн хөлс'},{id:'dept',label:'Хэлтэс',type:'select',options:['Бүгд','HR','МТ','Барилга','Санхүү','Захиргаа','Хөрөнгө','Хуулийн','Бусад']},{id:'planned',label:'Төлөвлөсөн (сая₮)',type:'number',placeholder:'100'},{id:'actual',label:'Гүйцэтгэл (сая₮)',type:'number',placeholder:'95'},{id:'quarter',label:'Улирал',type:'select',options:['I','II','III','IV','Жилийн нийт']},{id:'year',label:'Жил',type:'number',placeholder:'2026'},{id:'status',label:'Төлөв',type:'select',options:['Хэвийн','Хянах','Хэтэрсэн']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт тайлбар...'}]})">➕ Зардал нэмэх</button>
+        </div>
+        <table class="data-table" id="finance-budget-table" data-live-table="finance.budget" data-live-cols="category,dept,planned,actual,quarter,year,status,notes" data-live-local-section="Finance" data-live-local-block="Budget">
+          <thead><tr><th>Зардлын төрөл</th><th>Хэлтэс</th><th>Төлөвлөсөн</th><th>Гүйцэтгэл</th><th>Зөрүү</th><th>Хувь</th><th>Явц</th></tr></thead>
+          <tbody>
+            <tr><td>Цалин, хөдөлмөрийн хөлс</td><td>Бүгд</td><td>450</td><td>438</td><td><span style="color:var(--accent2);">-12</span></td><td><span class="badge badge-ok">97%</span></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:97%;"></div></div><span class="progress-inline-val">97</span></div></td></tr>
+            <tr><td>Барилга, засвар</td><td>Барилга</td><td>320</td><td>290</td><td><span style="color:var(--accent2);">-30</span></td><td><span class="badge badge-ok">91%</span></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:91%;"></div></div><span class="progress-inline-val">91</span></div></td></tr>
+            <tr><td>МТ зардал (SaaS, hardware)</td><td>МТ</td><td>95</td><td>98</td><td><span style="color:var(--accent4);">+3</span></td><td><span class="badge badge-warn">103%</span></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-red" style="width:100%;"></div></div><span class="progress-inline-val">103</span></div></td></tr>
+            <tr><td>Захиргааны зардал</td><td>Захиргаа</td><td>85</td><td>64</td><td><span style="color:var(--accent2);">-21</span></td><td><span class="badge badge-ok">75%</span></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:75%;"></div></div><span class="progress-inline-val">75</span></div></td></tr>
+            <tr><td>Тээвэр, түлш</td><td>Хөрөнгө</td><td>48</td><td>52</td><td><span style="color:var(--accent4);">+4</span></td><td><span class="badge badge-warn">108%</span></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-red" style="width:100%;"></div></div><span class="progress-inline-val">108</span></div></td></tr>
+            <tr><td>Сургалт, хөгжил</td><td>HR</td><td>42</td><td>34</td><td><span style="color:var(--accent2);">-8</span></td><td><span class="badge badge-ok">81%</span></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill" style="width:81%;"></div></div><span class="progress-inline-val">81</span></div></td></tr>
+            <tr><td>Маркетинг, харилцаа</td><td>Захиргаа</td><td>25</td><td>18</td><td><span style="color:var(--accent2);">-7</span></td><td><span class="badge badge-ok">72%</span></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-amber" style="width:72%;"></div></div><span class="progress-inline-val">72</span></div></td></tr>
+            <tr><td>Хуулийн үйлчилгээ</td><td>Хууль</td><td>55</td><td>49</td><td><span style="color:var(--accent2);">-6</span></td><td><span class="badge badge-ok">89%</span></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:89%;"></div></div><span class="progress-inline-val">89</span></div></td></tr>
+            <tr><td>Хөрөнгийн засвар</td><td>Хөрөнгө</td><td>65</td><td>72</td><td><span style="color:var(--accent4);">+7</span></td><td><span class="badge badge-danger">111%</span></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-red" style="width:100%;"></div></div><span class="progress-inline-val">111</span></div></td></tr>
+            <tr><td>Даатгал</td><td>Санхүү</td><td>18</td><td>17</td><td><span style="color:var(--accent2);">-1</span></td><td><span class="badge badge-ok">94%</span></td><td><div class="progress-inline"><div class="progress-inline-track"><div class="progress-inline-fill pf-green" style="width:94%;"></div></div><span class="progress-inline-val">94</span></div></td></tr>
+            <tr style="background:var(--bg3);font-weight:600;"><td><strong>Нийт</strong></td><td>—</td><td><strong>1,203</strong></td><td><strong>1,132</strong></td><td><span style="color:var(--accent2);"><strong>-71</strong></span></td><td><span class="badge badge-ok"><strong>94%</strong></span></td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-finance-income">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'💳 Гүйлгээ нэмэх',section:'Finance',block:'Transactions',tableSelector:'#finance-transactions-table',fields:[{id:'txnId',label:'Гүйлгээний дугаар',placeholder:'TXN-25143'},{id:'date',label:'Огноо',type:'date',required:true},{id:'desc',label:'Агуулга',required:true,placeholder:'Гүйлгээний тайлбар',span2:true},{id:'amount',label:'Дүн (сая₮)',type:'number',placeholder:'10'},{id:'type',label:'Төрөл',type:'select',options:['Орлого','Зардал','Шилжүүлэг']},{id:'category',label:'Хэлтэс/Ангилал',placeholder:'Барилга'},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Гүйлгээ нэмэх</button>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card c-green"><div class="metric-label">Нийт орлого</div><div class="metric-value">₮1.2Т</div><div class="metric-sub">2025 он</div><div class="metric-trend trend-up">↑ +3%</div></div>
+        <div class="metric-card c-red"><div class="metric-label">Нийт зардал</div><div class="metric-value">₮1.07Т</div><div class="metric-sub">2025 он</div><div class="metric-trend trend-down">↓ Хяналт хэрэгтэй</div></div>
+        <div class="metric-card c-amber"><div class="metric-label">Нийт ашиг</div><div class="metric-value">₮140M</div><div class="metric-sub">2025 он</div><div class="metric-trend trend-down">↓ -8%</div></div>
+        <div class="metric-card c-blue"><div class="metric-label">Ашгийн хувь</div><div class="metric-value">11.6%</div><div class="metric-sub">Нийт орлогоос</div><div class="metric-trend trend-down">↓ -1.2%</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Орлогын эх үүсвэр <span>2025</span></div>
+          <div class="chart-wrap"><canvas id="finance-income-pie"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ашгийн хувь <span>улирлаар</span></div>
+          <div class="chart-wrap"><canvas id="finance-margin-line"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Улирлын орлого / зардал / ашиг <span>сая₮</span></div>
+        <table class="data-table">
+          <thead><tr><th>Үзүүлэлт</th><th>I</th><th>II</th><th>III</th><th>IV</th><th>Нийт</th></tr></thead>
+          <tbody>
+            <tr><td>Орлого</td><td>280</td><td>310</td><td>295</td><td>320</td><td><strong>1,205</strong></td></tr>
+            <tr><td>Зардал</td><td>245</td><td>270</td><td>260</td><td>290</td><td><strong>1,065</strong></td></tr>
+            <tr><td>Ашиг</td><td>35</td><td>40</td><td>35</td><td>30</td><td><strong>140</strong></td></tr>
+            <tr><td>Ашгийн хувь</td><td>12.5%</td><td>12.9%</td><td>11.9%</td><td>9.4%</td><td><strong>11.6%</strong></td></tr>
+            <tr><td>EBITDA</td><td>52</td><td>58</td><td>51</td><td>48</td><td><strong>209</strong></td></tr>
+            <tr><td>EBIT</td><td>42</td><td>47</td><td>41</td><td>37</td><td><strong>167</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Сүүлийн санхүүгийн гүйлгээ <span>бодит цагийн</span></div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Гүйлгээ хайх..." />
+          <select class="tbl-filter"><option>Бүх төрөл</option><option>Орлого</option><option>Зардал</option><option>Шилжүүлэг</option></select>
+          <select class="tbl-filter"><option>Сүүлийн 7 хоног</option><option>Сүүлийн 30 хоног</option><option>Энэ улирал</option><option>Энэ жил</option></select>
+          <button class="tbl-action-btn primary">📥 Экспорт</button>
+          <button class="tbl-action-btn" onclick="openRecordModal({title:'💳 Гүйлгээ нэмэх',section:'Finance',block:'Transactions',tableSelector:'#finance-transactions-table',fields:[{id:'txnId',label:'Гүйлгээний дугаар',placeholder:'TXN-25143'},{id:'date',label:'Огноо',type:'date',required:true},{id:'desc',label:'Агуулга',required:true,placeholder:'Гүйлгээний тайлбар',span2:true},{id:'amount',label:'Дүн (сая₮)',type:'number',placeholder:'10'},{id:'type',label:'Төрөл',type:'select',options:['Орлого','Зардал','Шилжүүлэг']},{id:'category',label:'Хэлтэс/Ангилал',placeholder:'Барилга'},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Гүйлгээ нэмэх</button>
+        </div>
+        <table class="data-table" id="finance-transactions-table" data-live-table="finance.transactions" data-live-cols="txnId,date,desc,amount,type,category,notes" data-live-local-section="Finance" data-live-local-block="Transactions">
+          <thead><tr><th>Огноо</th><th>Гүйлгээний дугаар</th><th>Агуулга</th><th>Төрөл</th><th>Хэлтэс</th><th>Орлого</th><th>Зардал</th><th>Үлдэгдэл</th></tr></thead>
+          <tbody>
+            <tr><td>2026.04.21</td><td>TXN-25142</td><td>А Компанийн барилгын төлбөр</td><td><span class="badge badge-ok">Орлого</span></td><td>Барилга</td><td style="color:var(--accent2);font-weight:600;">+₮45M</td><td>—</td><td>₮485M</td></tr>
+            <tr><td>2026.04.20</td><td>TXN-25141</td><td>Цалин — 2-р сарын ээлж</td><td><span class="badge badge-danger">Зардал</span></td><td>HR</td><td>—</td><td style="color:var(--accent4);font-weight:600;">-₮112M</td><td>₮440M</td></tr>
+            <tr><td>2026.04.20</td><td>TXN-25140</td><td>Office 365 жилийн лиценз</td><td><span class="badge badge-danger">Зардал</span></td><td>МТ</td><td>—</td><td style="color:var(--accent4);font-weight:600;">-₮8.4M</td><td>₮552M</td></tr>
+            <tr><td>2026.04.19</td><td>TXN-25139</td><td>Д Банкны зээлийн хүү</td><td><span class="badge badge-ok">Орлого</span></td><td>Санхүү</td><td style="color:var(--accent2);font-weight:600;">+₮2.8M</td><td>—</td><td>₮560M</td></tr>
+            <tr><td>2026.04.18</td><td>TXN-25138</td><td>Барилгын материалын худалдан авалт</td><td><span class="badge badge-danger">Зардал</span></td><td>Барилга</td><td>—</td><td style="color:var(--accent4);font-weight:600;">-₮24M</td><td>₮558M</td></tr>
+            <tr><td>2026.04.18</td><td>TXN-25137</td><td>Е Компанийн хангамжийн төлбөр</td><td><span class="badge badge-ok">Орлого</span></td><td>Хангамж</td><td style="color:var(--accent2);font-weight:600;">+₮18M</td><td>—</td><td>₮582M</td></tr>
+            <tr><td>2026.04.17</td><td>TXN-25136</td><td>Дансны хоорондох шилжүүлэг</td><td><span class="badge badge-info">Шилжүүлэг</span></td><td>Санхүү</td><td>—</td><td>—</td><td>₮564M</td></tr>
+            <tr><td>2026.04.16</td><td>TXN-25135</td><td>Ж ХХК-ийн түрээсийн орлого</td><td><span class="badge badge-ok">Орлого</span></td><td>Хөрөнгө</td><td style="color:var(--accent2);font-weight:600;">+₮4.2M</td><td>—</td><td>₮564M</td></tr>
+            <tr><td>2026.04.15</td><td>TXN-25134</td><td>Засварын зардал — A-0045 Prado</td><td><span class="badge badge-danger">Зардал</span></td><td>Хөрөнгө</td><td>—</td><td style="color:var(--accent4);font-weight:600;">-₮850K</td><td>₮560M</td></tr>
+            <tr><td>2026.04.15</td><td>TXN-25133</td><td>НД шимтгэлийн шилжүүлэг</td><td><span class="badge badge-danger">Зардал</span></td><td>HR</td><td>—</td><td style="color:var(--accent4);font-weight:600;">-₮9.8M</td><td>₮561M</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="sub-page" id="subp-finance-report">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📄 Санхүүгийн тайлан нэмэх',section:'Finance',block:'Reports',tableSelector:'#finance-reports-table',fields:[{id:'name',label:'Тайлангийн нэр',required:true,placeholder:'2026 I улирлын санхүүгийн тайлан',span2:true},{id:'type',label:'Төрөл',type:'select',options:['Улирал','Жил','Аудит','Татвар','Нийгмийн даатгал','Статистик','Төсөв','Бусад']},{id:'date',label:'Огноо',type:'date'},{id:'responsible',label:'Хариуцсан',placeholder:'Ерөнхий нягтлан'},{id:'period',label:'Тайлант хугацаа',placeholder:'2026 I улирал'},{id:'status',label:'Төлөв',type:'select',options:['Батлагдсан','Явагдаж байна','Тушаасан','Төлөвлөсөн']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Тайлан нэмэх</button>
+      </div>
+      <div class="status-grid">
+        <div class="status-card"><span class="status-icon">📑</span><div class="status-info"><div class="status-val">4</div><div class="status-lbl">Улирлын тайлан</div></div><span class="status-badge sb-ok">Бүрэн</span></div>
+        <div class="status-card"><span class="status-icon">🔍</span><div class="status-info"><div class="status-val">1</div><div class="status-lbl">Аудитын тайлан</div></div><span class="status-badge sb-ok">Батлагдсан</span></div>
+        <div class="status-card"><span class="status-icon">📊</span><div class="status-info"><div class="status-val">12</div><div class="status-lbl">Сарын тайлан</div></div><span class="status-badge sb-ok">Бүрэн</span></div>
+        <div class="status-card"><span class="status-icon">🧾</span><div class="status-info"><div class="status-val">₮28M</div><div class="status-lbl">Татварын тайлан</div></div><span class="status-badge sb-ok">Тушаасан</span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Баланс хуудас <span>2025 он эцэс · сая₮</span></div>
+          <table class="data-table">
+            <thead><tr><th>Зүйл</th><th>2025 он эцэс</th><th>2024 он эцэс</th><th>Өөрчлөлт</th></tr></thead>
+            <tbody>
+              <tr style="color:var(--text);font-weight:600;"><td>Хөрөнгө</td><td></td><td></td><td></td></tr>
+              <tr><td>Эргэлтийн хөрөнгө</td><td>785</td><td>702</td><td><span style="color:var(--accent2);">+11.8%</span></td></tr>
+              <tr><td>Эргэлтийн бус хөрөнгө</td><td>12,400</td><td>11,850</td><td><span style="color:var(--accent2);">+4.6%</span></td></tr>
+              <tr style="background:var(--bg3);font-weight:500;"><td>Нийт хөрөнгө</td><td><strong>13,185</strong></td><td><strong>12,552</strong></td><td><span style="color:var(--accent2);"><strong>+5.0%</strong></span></td></tr>
+              <tr style="color:var(--text);font-weight:600;"><td>Өр төлбөр</td><td></td><td></td><td></td></tr>
+              <tr><td>Богино хугацаат</td><td>342</td><td>385</td><td><span style="color:var(--accent2);">-11.2%</span></td></tr>
+              <tr><td>Урт хугацаат</td><td>4,420</td><td>4,280</td><td><span style="color:var(--accent4);">+3.3%</span></td></tr>
+              <tr style="background:var(--bg3);font-weight:500;"><td>Нийт өр төлбөр</td><td><strong>4,762</strong></td><td><strong>4,665</strong></td><td><span style="color:var(--accent4);"><strong>+2.1%</strong></span></td></tr>
+              <tr style="color:var(--text);font-weight:600;"><td>Өөрийн хөрөнгө</td><td><strong>8,423</strong></td><td><strong>7,887</strong></td><td><span style="color:var(--accent2);"><strong>+6.8%</strong></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Гол санхүүгийн харьцаа <span>2025</span></div>
+          <table class="data-table">
+            <thead><tr><th>Харьцаа</th><th>Утга</th><th>Үнэлгээ</th></tr></thead>
+            <tbody>
+              <tr><td>Одоогийн харьцаа (Current)</td><td>2.30</td><td><span class="badge badge-ok">Сайн (&gt;2)</span></td></tr>
+              <tr><td>Хурдан харьцаа (Quick)</td><td>1.85</td><td><span class="badge badge-ok">Сайн (&gt;1)</span></td></tr>
+              <tr><td>Өрийн харьцаа (D/A)</td><td>0.36</td><td><span class="badge badge-ok">Хэвийн</span></td></tr>
+              <tr><td>Өр / өөрийн хөрөнгө (D/E)</td><td>0.57</td><td><span class="badge badge-ok">Хэвийн</span></td></tr>
+              <tr><td>Хөрөнгийн өгөөж (ROA)</td><td>1.1%</td><td><span class="badge badge-warn">Дунд</span></td></tr>
+              <tr><td>Өөрийн хөрөнгийн өгөөж (ROE)</td><td>1.7%</td><td><span class="badge badge-warn">Дунд</span></td></tr>
+              <tr><td>Ашгийн хувь (NPM)</td><td>11.6%</td><td><span class="badge badge-ok">Сайн</span></td></tr>
+              <tr><td>Хөрөнгийн эргэц</td><td>0.09</td><td><span class="badge badge-warn">Сайжруулах</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Тайлангийн жагсаалт</div>
+        <div class="table-toolbar">
+          <input type="text" class="tbl-search" placeholder="🔍 Тайлан хайх..." />
+          <select class="tbl-filter"><option>Бүх төрөл</option><option>Улирал</option><option>Жил</option><option>Аудит</option><option>Татвар</option><option>Нийгмийн даатгал</option><option>Статистик</option><option>Төсөв</option></select>
+          <select class="tbl-filter"><option>Бүх төлөв</option><option>Батлагдсан</option><option>Явагдаж байна</option><option>Тушаасан</option><option>Төлөвлөсөн</option></select>
+          <button class="tbl-action-btn primary" onclick="openRecordModal({title:'📄 Санхүүгийн тайлан нэмэх',section:'Finance',block:'Reports',tableSelector:'#finance-reports-table',fields:[{id:'name',label:'Тайлангийн нэр',required:true,placeholder:'2026 I улирлын санхүүгийн тайлан',span2:true},{id:'type',label:'Төрөл',type:'select',options:['Улирал','Жил','Аудит','Татвар','Нийгмийн даатгал','Статистик','Төсөв','Бусад']},{id:'date',label:'Огноо',type:'date'},{id:'responsible',label:'Хариуцсан',placeholder:'Ерөнхий нягтлан'},{id:'period',label:'Тайлант хугацаа',placeholder:'2026 I улирал'},{id:'status',label:'Төлөв',type:'select',options:['Батлагдсан','Явагдаж байна','Тушаасан','Төлөвлөсөн']},{id:'notes',label:'Тайлбар',type:'textarea',span2:true,placeholder:'Нэмэлт мэдээлэл...'}]})">➕ Тайлан нэмэх</button>
+        </div>
+        <table class="data-table" id="finance-reports-table" data-live-table="finance.reports" data-live-cols="name,type,date,responsible,period,status,notes" data-live-local-section="Finance" data-live-local-block="Reports">
+          <thead><tr><th>Тайлангийн нэр</th><th>Төрөл</th><th>Огноо</th><th>Хариуцсан</th><th>Файл</th><th>Төлөв</th></tr></thead>
+          <tbody>
+            <tr><td>2025 IV улирлын санхүүгийн тайлан</td><td>Улирал</td><td>2026.01.15</td><td>Ерөнхий нягтлан</td><td>📄 PDF · 📊 Excel</td><td><span class="badge badge-ok">Батлагдсан</span></td></tr>
+            <tr><td>2025 оны жилийн эцсийн тайлан</td><td>Жил</td><td>2026.02.20</td><td>Ерөнхий нягтлан</td><td>📄 PDF · 📊 Excel</td><td><span class="badge badge-ok">Батлагдсан</span></td></tr>
+            <tr><td>2025 оны аудитын тайлан</td><td>Аудит</td><td>2026.03.01</td><td>Гадаад аудит — KPMG</td><td>📄 PDF</td><td><span class="badge badge-warn">Явагдаж байна</span></td></tr>
+            <tr><td>Татварын тайлан 2025</td><td>Татвар</td><td>2026.02.15</td><td>Нягтлан бодогч</td><td>📄 PDF</td><td><span class="badge badge-ok">Тушаасан</span></td></tr>
+            <tr><td>НДШ тайлан — IV улирал</td><td>Нийгмийн даатгал</td><td>2026.01.20</td><td>HR нягтлан</td><td>📄 PDF</td><td><span class="badge badge-ok">Тушаасан</span></td></tr>
+            <tr><td>ҮХАА статистикийн тайлан</td><td>Статистик</td><td>2026.01.25</td><td>Нягтлан</td><td>📄 PDF</td><td><span class="badge badge-ok">Тушаасан</span></td></tr>
+            <tr><td>2026 оны I улирлын таамаглал</td><td>Төсөв</td><td>2026.03.10</td><td>Санхүүгийн захирал</td><td>📊 Excel</td><td><span class="badge badge-info">Төлөвлөсөн</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+</main>
+
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-dept-title">Файл хавсаргах</div>
+    <div class="modal-sub" id="modal-dept-sub">Хэлтсийн тайлан, мэдээллийн файл оруулна уу</div>
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+      ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+      <div class="drop-icon">📂</div>
+      <div class="drop-text">Файлыг энд чирч тавих эсвэл товших</div>
+      <div class="drop-hint">.xlsx, .csv, .pdf, .docx — дээд тал 10MB</div>
+    </div>
+    <input type="file" class="file-input" id="file-input" multiple accept=".xlsx,.csv,.pdf,.docx,.xls" onchange="handleFileSelect(event)" />
+    <div class="file-list" id="file-list"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeUploadModal()">Болих</button>
+      <button class="modal-confirm" id="confirm-upload" onclick="confirmUpload()" disabled>Хавсаргах</button>
+    </div>
+  </div>
+
+
+
+
+<script>
+  // Энэ хуудсанд идэвхтэй байх page id
+  window.PAGE_ID = 'finance';
+</script>
+<script src="app.js"></script>
+<script src="./css-bundle.js"></script>
+</body>
+</html>
